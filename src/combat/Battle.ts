@@ -147,6 +147,11 @@ export class Battle {
     this.combat.view(alpha);
   }
 
+  /** Zeitlupe nach perfektem Ausweichen läuft. Nur für die Darstellung. */
+  get slowMotion(): boolean {
+    return this.time.slowed;
+  }
+
   /** Echtzeit-Effekte und HUD. `rawSeconds` ist die Frame-Dauer ohne Zeitlupe. */
   frame(rawSeconds: number): void {
     this.shake.update(rawSeconds);

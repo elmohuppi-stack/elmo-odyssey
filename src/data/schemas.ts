@@ -39,6 +39,8 @@ export type Binding = z.infer<typeof BindingSchema>;
 
 export const ControlsConfigSchema = z.object({
   deadzone: z.number().min(0).max(1),
+  /** Wie lange die Startnotiz mit den wichtigsten Tasten sichtbar bleibt. */
+  menuHintSeconds: z.number().positive(),
   actions: z.record(z.string().min(1), z.array(BindingSchema).min(1)),
 });
 export type ControlsConfig = z.infer<typeof ControlsConfigSchema>;

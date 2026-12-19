@@ -38,6 +38,11 @@ export class TimeEffects {
     return this.freezeLeft > 0;
   }
 
+  /** Zeitlupe läuft gerade (für die Darstellung, nicht für die Simulation). */
+  get slowed(): boolean {
+    return this.slowLeft > 0 && this.freezeLeft <= 0;
+  }
+
   reset(): void {
     this.freezeLeft = 0;
     this.slowLeft = 0;

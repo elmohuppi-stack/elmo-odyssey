@@ -1,5 +1,6 @@
 {
   "deadzone": 0.25,
+  "menuHintSeconds": 15,
   "actions": {
     "moveForward": [
       {
@@ -189,6 +190,16 @@
       {
         "type": "pad",
         "button": 2
+      }
+    ],
+    "menu": [
+      {
+        "type": "key",
+        "code": "Escape"
+      },
+      {
+        "type": "pad",
+        "button": 9
       }
     ]
   }
