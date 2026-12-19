@@ -269,3 +269,12 @@ Diese Regeln stehen zusätzlich in `CLAUDE.md`:
 7. Keine neuen Abhängigkeiten ohne Begründung.
 8. Keine fremden Marken, Figuren, Namen oder Assets ohne Lizenz (siehe REVIEW K1); jede Fremd-Datei in `ASSETS_LICENSES.md`.
 9. Nach jeder Aufgabe: Status aktualisieren, bekannte Fehler eintragen.
+
+---
+
+## 13. Menü, Hilfe und Zeitlupen-Darstellung (Phase 2)
+
+- **Pausenmenü** (`ui/PauseMenu.ts`, `ui/styles/menu.css`): Esc bzw. Gamepad-Start (Taste `menu` in `controls.json`) öffnet das Menü und pausiert die Simulation. Es zeigt alle Tasten, die Schaltflächen „Weiter“ und „Neustart“. Schließen stellt den vorherigen Pausenzustand wieder her.
+- **Startnotiz:** Beim Start blendet das Menü für `controls.json` → `menuHintSeconds` Sekunden eine Kurzhilfe ein. Die Dauer kommt aus den Daten.
+- **Zeitlupen-Darstellung:** `Battle.slowMotion` zeigt, ob die Zeitlupe nach perfektem Ausweichen läuft. `Game` setzt dann die CSS-Klasse `slowmo` am Body (entsättigtes Bild, dunkler Rand). Die Simulation ändert sich dadurch nicht.
+- **Menü und Kampf:** Das Menü liest den Zustand nicht selbst. Es sendet nur Befehle an `Game` (`toggleMenu`, `closeMenu`, Neustart über `resetPlayer`).

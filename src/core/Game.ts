@@ -16,6 +16,7 @@ import type { LookConfig } from '../data/lookSchemas';
 import { ActionMap } from '../input/ActionMap';
 import { InputManager } from '../input/InputManager';
 import { DebugOverlay } from '../debug/DebugOverlay';
+import { PauseMenu } from '../ui/PauseMenu';
 import { PhysicsDebugDraw } from '../debug/PhysicsDebugDraw';
 import { CameraCollision } from '../physics/CameraCollision';
 import { PhysicsWorld } from '../physics/PhysicsWorld';
@@ -77,6 +78,7 @@ interface GameParts {
   readonly debugDraw: PhysicsDebugDraw;
   readonly overlay: DebugOverlay;
   readonly battle: Battle;
+  readonly menu: PauseMenu;
 }
 
 /**
@@ -89,6 +91,8 @@ export class Game {
   private readonly loop: GameLoop;
   private readonly detachFns: Array<() => void> = [];
   private jumpQueued = false;
+  /** Pausenzustand vor dem Öffnen des Menüs. Beim Schließen wird er wiederhergestellt. */
+  private pausedBeforeMenu = false;
 
   private constructor(
     private readonly parts: GameParts,
@@ -104,6 +108,13 @@ export class Game {
         this.handleCommand(command);
       }),
     );
+    parts.menu.onResume = () => {
+      this.closeMenu();
+    };
+    parts.menu.onRestart = () => {
+      this.resetPlayer();
+      this.closeMenu();
+    };
   }
 
   static async create(options: GameOptions): Promise<Game> {
@@ -158,6 +169,9 @@ export class Game {
     );
     const debugDraw = new PhysicsDebugDraw(renderer.scene);
     const overlay = new DebugOverlay(events, options.overlayParent);
+    const menu = new PauseMenu(options.overlayParent, {
+      hintSeconds: data.controls.menuHintSeconds,
+    });
     const actions = new ActionMap(data.controls);
     const input = new InputManager(actions, options.canvas);
 
@@ -180,6 +194,7 @@ export class Game {
         debugDraw,
         overlay,
         battle,
+        menu,
       },
       events,
     );
@@ -187,6 +202,7 @@ export class Game {
 
   start(): void {
     this.parts.input.attach();
+    this.parts.menu.showHint();
     this.emitState();
     this.loop.start();
   }
@@ -200,6 +216,7 @@ export class Game {
     this.stop();
     for (const fn of this.detachFns.splice(0)) fn();
     this.parts.battle.dispose();
+    this.parts.menu.dispose();
     this.parts.overlay.dispose();
     this.parts.debugDraw.dispose();
     this.parts.figure.dispose();
@@ -304,6 +321,7 @@ export class Game {
 
     figure.root.position.set(center.x, center.y, center.z);
     figure.root.rotation.y = player.facingYaw;
+    document.body.classList.toggle('slowmo', battle.slowMotion);
     const combatClip = battle.playerClip();
     if (combatClip) animator.setClip(combatClip);
     else animator.setState(player.state);
@@ -343,6 +361,7 @@ export class Game {
   /** Tasten für Debug-Aktionen, Sprung und Kampf. Sprung und Kampf werden bis zum nächsten Schritt gepuffert. */
   private handleActions(): void {
     const { input, overlay, battle } = this.parts;
+    if (input.pressed('menu')) this.toggleMenu();
     if (input.pressed('debugOverlay')) overlay.toggle();
     if (input.pressed('debugPause')) this.setPaused(!this.time.paused);
     if (input.pressed('debugStep')) this.singleStep();
@@ -352,6 +371,23 @@ export class Game {
     if (input.pressed('heavyAttack')) battle.queue('heavy');
     if (input.pressed('dodge')) battle.queue('dodge');
     if (input.pressed('guard')) battle.queue('parry');
+  }
+
+  /** Menü öffnen oder schließen. Offen heißt Pause; beim Schließen gilt der alte Pausenzustand. */
+  private toggleMenu(): void {
+    if (this.parts.menu.isOpen) {
+      this.closeMenu();
+      return;
+    }
+    this.pausedBeforeMenu = this.time.paused;
+    this.parts.menu.show();
+    this.setPaused(true);
+  }
+
+  private closeMenu(): void {
+    if (!this.parts.menu.isOpen) return;
+    this.parts.menu.hide();
+    this.setPaused(this.pausedBeforeMenu);
   }
 
   private handleCommand(command: DebugCommand): void {

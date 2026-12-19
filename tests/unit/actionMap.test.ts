@@ -5,6 +5,7 @@ import controlsJson from '../../src/data/controls.json';
 
 const controls = parseControlsConfig({
   deadzone: 0.2,
+  menuHintSeconds: 15,
   actions: {
     moveRight: [
       { type: 'key', code: 'KeyD' },

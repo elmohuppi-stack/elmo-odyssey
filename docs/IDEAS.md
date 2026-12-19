@@ -11,3 +11,7 @@ Alles, was nicht im aktuellen Meilenstein steht. Wird bei jedem Meilenstein-Absc
 - Neues Spiel+ mit höheren Gegnerstufen
 - Figuren: Helm nur im Kampf, beim Erkunden Haar mit Stirnband und Zopf (Persönlichkeit der Hauptfigur)
 - Figuren: dünne dunkle Konturlinie (Inverted Hull, ohne Post-Processing) und Klarlack-Glanz (`MeshPhysicalMaterial`)
+- Kampf-Manöver: Schildstoß (bricht Haltung), Sprintangriff, Sprungangriff, Finisher bei gebrochener Haltung, Konter-Finisher nach Parade (Multiplikator 2,5 ist in den Daten)
+- Kill-Cam-Zeitlupe beim letzten Gegner einer Welle
+- Kamerazoom und Trefferfunken bei Zeitlupe und Finishern
+- Ausweichen: Rolle, die sich mit der Richtung dreht (aktuell nur Pose, Bewegung über `dodge.distance`)

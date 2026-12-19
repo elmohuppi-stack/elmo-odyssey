@@ -3,9 +3,9 @@
 Letzte Aktualisierung: 19.12.2026
 
 ## Aktuelle Phase
-**Phase 2 – Kampf-Arena, Schritt 2a** (umgesetzt, nicht committet; Spielgefühl, Gruppenkampf und FPS-Messung offen – siehe unten). Spezifikation: [specs/COMBAT_ARENA.md](specs/COMBAT_ARENA.md)
+**Phase 2 – Kampf-Arena, Schritt 2a** (umgesetzt und committet; Playtest, Gruppenkampf und FPS-Messung auf Zielhardware offen – siehe unten). Spezifikation: [specs/COMBAT_ARENA.md](specs/COMBAT_ARENA.md)
 
-Parallel: **Optik-Runde O1–O4** vorgezogen (Licht, Boden, Props, Figuren, nicht committet). Spezifikation: [specs/ART_PASS.md](specs/ART_PASS.md)
+Parallel: **Optik-Runde O1–O4** vorgezogen (Licht, Boden, Props, Figuren; committet, O5 HUD-Look offen). Spezifikation: [specs/ART_PASS.md](specs/ART_PASS.md)
 
 Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 
@@ -108,6 +108,16 @@ Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 | Parade (kurz tippen) / Block (halten) | Q | LB |
 
 Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder frei.
+
+### Kampf-Feinschliff (Runde nach Playtest-Eindruck)
+- [x] Pausen- und Hilfemenü über Esc bzw. Gamepad-Start: alle Tasten, Weiter, Neustart; Startnotiz mit den Basistasten (`ui/PauseMenu.ts`, `controls.json` → `menuHintSeconds`)
+- [x] Speer: Lauf-Arm mit fester Haltung (walk, run, sprint), damit der Speer nicht mehr schlägt
+- [x] Stoß-Clip `thrust` für die beiden leichten Schläge; der dritte Schlag bleibt Schwung
+- [x] Ausweichen als Rollen-Pose (Oberkörper vor, Beine angezogen, kurz tiefer)
+- [x] Zeitlupen-Darstellung nach perfektem Ausweichen (entsättigtes Bild, dunkler Rand, nur Darstellung)
+- [ ] Adrenalin-Fähigkeiten (Stierstoß, Wirbel der Winde) – Phase 2b laut Spezifikation §2
+- [ ] Kampf-Manöver, Finisher, Kill-Cam – nach `docs/IDEAS.md` verschoben
+- [ ] Animation im Spiel geprüft: Browser-Pane war während der Umsetzung versteckt, daher keine Sichtprüfung der neuen Posen. Bitte im Fenster ansehen.
 
 ## Offene Entscheidungen
 - [x] E1 Klötzchen-Look bestätigen: ja, griechische Krieger im Spielzeug-Look mit Gesichtern und Ausrüstung (19.12.2026, [specs/ART_PASS.md](specs/ART_PASS.md))

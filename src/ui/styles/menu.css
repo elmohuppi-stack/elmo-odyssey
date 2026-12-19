@@ -1,0 +1,114 @@
+/* Pausen- und Hilfemenü sowie Startnotiz. Liegt über dem Spiel und dem HUD. */
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(10, 8, 6, 0.55);
+  color: #f4efe6;
+  font-family: system-ui, sans-serif;
+}
+
+.menu[hidden] {
+  display: none;
+}
+
+.menu-panel {
+  width: min(520px, 92vw);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 22px 26px;
+  background: rgba(24, 18, 12, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+}
+
+.menu-panel h2 {
+  margin: 0 0 14px;
+  font-size: 22px;
+  letter-spacing: 0.04em;
+}
+
+.menu-buttons {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.menu-buttons button {
+  padding: 8px 14px;
+  background: #b5452e;
+  color: #fff8ee;
+  border: 0;
+  border-radius: 4px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.menu-buttons button:hover {
+  background: #cc5a40;
+}
+
+.menu-keys {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.menu-keys dt {
+  font-weight: 600;
+  color: #e8c27a;
+}
+
+.menu-keys dd {
+  margin: 0;
+}
+
+.menu-hint {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #f4efe6;
+  border-radius: 6px;
+  font-size: 14px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.menu-hint.visible {
+  opacity: 1;
+}
+
+/* Zeitlupe: Bild wird ruhiger und dunkler, Ränder ziehen sich zu. Nur die Darstellung. */
+canvas {
+  transition: filter 0.25s;
+}
+
+body.slowmo canvas {
+  filter: saturate(0.55) contrast(1.08);
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.55) 100%);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+body.slowmo::after {
+  opacity: 1;
+}
