@@ -85,7 +85,7 @@ Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder frei.
 
 ## Offene Entscheidungen
-- [ ] E1 Klötzchen-Look bestätigen (Empfehlung: ja) – der aktuelle Look ist umgesetzt
+- [ ] E1 Klötzchen-Look bestätigen (Empfehlung: ja, mit Gesichtern und Details) – Voraussetzung für die Optik-Runde, siehe [specs/ART_PASS.md](specs/ART_PASS.md)
 - [ ] E2 Endgültiger Titel (bis Release)
 - [ ] E3 Gamepad ab MVP (Empfehlung: ja) – angebunden, noch nicht am Gerät geprüft
 - [ ] E4 Sprachen DE + EN von Anfang an
@@ -93,6 +93,7 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 ## Nächste Aufgaben
 - [ ] Phase 2 abnehmen: Playtest mit 5 Testern (Parieren, Ausweichen, Gruppe, Gefühl), 60 FPS mit 8 Gegnern messen
 - [ ] Phase 2 committen und pushen (auf Wunsch)
+- [ ] Optik-Runde nach der Phase-2-Abnahme (Licht, Boden, Props, Figuren): Entwurf in [specs/ART_PASS.md](specs/ART_PASS.md), vorher E1 und Palette entscheiden
 - [ ] Phase 2b (später, Spezifikation §2): Bogenschütze, Stierstoß, Sound und Funken, Zielwechsel per Stick, aufgeladener Angriff
 - [ ] Phase 1 abnehmen: Gamepad am Gerät testen, Hügel und enge Gänge prüfen, Spielgefühl (Playtest, 15 min)
 - [ ] Commit und Push des Phase-1-Stands (auf Wunsch)

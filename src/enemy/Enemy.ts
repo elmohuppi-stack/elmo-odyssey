@@ -67,7 +67,7 @@ export class Enemy {
       spawn,
       controller: player.controller,
     });
-    this.figure = new FigureRig(hexToNumber(type.tint));
+    this.figure = new FigureRig(hexToNumber(type.tint), 'grim');
     this.vitals = new Vitals({
       maxHealth: type.maxHealth,
       maxStance: type.maxStance,
