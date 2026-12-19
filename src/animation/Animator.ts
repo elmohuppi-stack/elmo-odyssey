@@ -21,12 +21,23 @@ export class Animator {
   }
 
   setState(state: LocomotionStateName): void {
-    const nextClip = this.config.stateClips[state];
-    if (nextClip === this.clipName) return;
+    this.setClip(this.config.stateClips[state]);
+  }
+
+  /** Spielt einen beliebigen Clip ab (z. B. Angriff). Gleicher Clip startet nicht neu. */
+  setClip(name: string): void {
+    if (name === this.clipName) return;
+    if (!(name in this.config.clips)) throw new Error(`Unbekannter Clip: ${name}`);
     this.from = this.pose();
-    this.clipName = nextClip;
+    this.clipName = name;
     this.time = 0;
     this.blendElapsed = 0;
+  }
+
+  /** Clip ist bis zum Ende gelaufen (nur für Clips ohne Schleife aussagekräftig). */
+  get finished(): boolean {
+    const clip = this.config.clips[this.clipName];
+    return clip !== undefined && !clip.loop && this.time >= clip.duration;
   }
 
   update(dt: number): void {

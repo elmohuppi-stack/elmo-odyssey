@@ -1,0 +1,45 @@
+{
+  "walls": [
+    {
+      "id": "arena_north",
+      "center": [0, 1.5, -20.25],
+      "halfExtents": [20.5, 1.5, 0.25],
+      "rotationXDeg": 0,
+      "color": "#7a7468"
+    },
+    {
+      "id": "arena_south",
+      "center": [0, 1.5, 20.25],
+      "halfExtents": [20.5, 1.5, 0.25],
+      "rotationXDeg": 0,
+      "color": "#7a7468"
+    },
+    {
+      "id": "arena_west",
+      "center": [-20.25, 1.5, 0],
+      "halfExtents": [0.25, 1.5, 20.5],
+      "rotationXDeg": 0,
+      "color": "#7a7468"
+    },
+    {
+      "id": "arena_east",
+      "center": [20.25, 1.5, 0],
+      "halfExtents": [0.25, 1.5, 20.5],
+      "rotationXDeg": 0,
+      "color": "#7a7468"
+    }
+  ],
+  "spawnRing": {
+    "radius": 11,
+    "anglesDeg": [180, 135, 225, 90, 270, 160]
+  },
+  "maxAttackers": 2,
+  "nextWaveDelaySeconds": 2,
+  "waves": [
+    { "enemies": ["soldier", "soldier"] },
+    { "enemies": ["soldier", "soldier", "soldier"] },
+    { "enemies": ["soldier", "soldier", "soldier", "soldier"] },
+    { "enemies": ["soldier", "soldier", "heavy"] },
+    { "enemies": ["soldier", "soldier", "soldier", "heavy"] }
+  ]
+}

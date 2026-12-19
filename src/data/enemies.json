@@ -1,0 +1,32 @@
+{
+  "enemies": [
+    {
+      "id": "soldier",
+      "maxHealth": 40,
+      "maxStance": 0,
+      "moveSpeed": 2.6,
+      "detectRange": 14,
+      "attackRange": 1.7,
+      "cooldownSeconds": 0.9,
+      "staggerSeconds": 0,
+      "attack": "enemy_soldier",
+      "tint": "#6b8fa3"
+    },
+    {
+      "id": "heavy",
+      "maxHealth": 90,
+      "maxStance": 80,
+      "moveSpeed": 1.8,
+      "detectRange": 14,
+      "attackRange": 2.1,
+      "cooldownSeconds": 1.5,
+      "staggerSeconds": 2,
+      "attack": "enemy_heavy",
+      "tint": "#5a5f3a"
+    }
+  ],
+  "steering": {
+    "avoidSeconds": 0.8,
+    "avoidAngleDeg": 60
+  }
+}

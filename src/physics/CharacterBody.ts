@@ -2,6 +2,7 @@ import RAPIER, {
   type Collider,
   type KinematicCharacterController,
   type RigidBody,
+  type World,
 } from '@dimforge/rapier3d-compat';
 import { DEG_TO_RAD, type Vec3 } from '../core/math';
 import type { PlayerConfig } from '../data/schemas';
@@ -23,6 +24,7 @@ export class CharacterBody {
   private readonly body: RigidBody;
   private readonly collider: Collider;
   private readonly controller: KinematicCharacterController;
+  private readonly world: World;
   private isGrounded = false;
 
   constructor(
@@ -30,6 +32,7 @@ export class CharacterBody {
     private readonly options: CharacterBodyOptions,
   ) {
     const world = physics.world;
+    this.world = world;
     const { spawn, controller: c } = options;
 
     this.body = world.createRigidBody(
@@ -47,6 +50,11 @@ export class CharacterBody {
     this.controller.enableSnapToGround(c.snapToGround);
     this.controller.setMaxSlopeClimbAngle(c.maxSlopeClimbDeg * DEG_TO_RAD);
     this.controller.setMinSlopeSlideAngle(c.minSlopeSlideDeg * DEG_TO_RAD);
+  }
+
+  /** Entfernt Körper und Collider aus der Physik-Welt (z. B. für einen besiegten Gegner). */
+  remove(): void {
+    this.world.removeRigidBody(this.body);
   }
 
   /** Der Körper-Collider, z. B. um ihn bei Kameraabfragen auszunehmen. */

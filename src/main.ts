@@ -8,6 +8,13 @@ import {
   loadPlayerConfig,
   loadTestWorld,
 } from './data/loadData';
+import {
+  loadArenaConfig,
+  loadAttacksConfig,
+  loadCombatConfig,
+  loadEnemiesConfig,
+  validateCombatReferences,
+} from './data/combatData';
 
 function showFatalError(message: string): void {
   const box = document.createElement('pre');
@@ -16,14 +23,26 @@ function showFatalError(message: string): void {
   document.body.appendChild(box);
 }
 
+/** Lädt alle Daten. Die Arena-Wände kommen zur Testwelt hinzu. */
 function loadAllData(): GameData {
+  const world = loadTestWorld();
+  const arena = loadArenaConfig();
+  const attacks = loadAttacksConfig();
+  const combat = loadCombatConfig();
+  const enemies = loadEnemiesConfig();
+  const animations = loadAnimationsConfig();
+  validateCombatReferences(attacks, combat, enemies, arena, animations);
   return {
     config: loadGameConfig(),
     controls: loadControlsConfig(),
     player: loadPlayerConfig(),
     camera: loadCameraConfig(),
-    animations: loadAnimationsConfig(),
-    world: loadTestWorld(),
+    animations,
+    world: { boxes: [...world.boxes, ...arena.walls], cylinders: world.cylinders },
+    attacks,
+    combat,
+    enemies,
+    arena,
   };
 }
 

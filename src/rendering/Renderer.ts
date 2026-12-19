@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { GameConfig } from '../data/schemas';
+import type { Vec3 } from '../core/math';
 
 export type RenderingConfig = GameConfig['rendering'];
 
@@ -22,6 +23,16 @@ export class Renderer {
     this.addLights();
     this.resize();
     window.addEventListener('resize', this.onResize);
+  }
+
+  /** Weltpunkt auf Bildschirmkoordinaten (CSS-Pixel) abbilden. `visible` = vor der Kamera. */
+  toScreen(point: Vec3, width: number, height: number): { x: number; y: number; visible: boolean } {
+    const v = new THREE.Vector3(point.x, point.y, point.z).project(this.camera);
+    return {
+      x: ((v.x + 1) / 2) * width,
+      y: ((1 - v.y) / 2) * height,
+      visible: v.z > -1 && v.z < 1,
+    };
   }
 
   render(): void {

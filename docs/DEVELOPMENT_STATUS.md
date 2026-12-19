@@ -3,9 +3,9 @@
 Letzte Aktualisierung: 19.12.2026
 
 ## Aktuelle Phase
-**Phase 1 – Bewegung & Kamera** (umgesetzt, Browser-Prüfung teilweise; Gamepad, Ziel-FPS und Spielgefühl offen – siehe unten)
+**Phase 2 – Kampf-Arena, Schritt 2a** (umgesetzt, nicht committet; Spielgefühl, Gruppenkampf und FPS-Messung offen – siehe unten). Spezifikation: [specs/COMBAT_ARENA.md](specs/COMBAT_ARENA.md)
 
-Phase 0 ist auf `origin/main` (Commit `71483aa`).
+Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 
 ## Erledigt
 
@@ -27,6 +27,28 @@ Phase 0 ist auf `origin/main` (Commit `71483aa`).
 - [x] Third-Person-Orbitkamera (`camera/OrbitCamera.ts`), Modi als Daten (`camera/CameraModes.ts`, nur `explore` aktiv), Wandkollision per Kugel-Cast (`physics/CameraCollision.ts`)
 - [x] Steuerung: Tastatur (WASD/Pfeile, Leertaste, Shift, C/Strg), Maus (Klick sperrt den Mauszeiger), Gamepad (linker/rechter Stick, A, L3, B)
 - [x] Tests: 78 Unit-Tests grün (`npm test`), `npm run lint` grün, `npm run build` läuft durch
+
+### Phase 2 – Kampf-Arena, Schritt 2a (Spezifikation: [specs/COMBAT_ARENA.md](specs/COMBAT_ARENA.md))
+- [x] Daten mit Zod-Schemas: `attacks.json` (3er-Kombo, schwerer Angriff, zwei Gegnerangriffe), `combat.json` (Spielerwerte, Ausweichen, Parade, Block), `enemies.json` (Soldat, Schwerer Kämpfer, Umgehung), `arena.json` (Wände, Spawn-Ring, 5 Wellen); Referenzprüfung beim Laden (`data/combatData.ts`)
+- [x] Reine Logik mit Tests: Angriffs-Timeline, Kombo, Ausweichen (I-Frames, perfektes Fenster), Parade, Block, Auflösung (`combat/DamageResolver.ts`), Haltung und Leben, Adrenalin, Kapselabstand, Director-Tokens, Wellen, Zeiteffekte, Gegner-Zustände
+- [x] Spielerkampf (`combat/PlayerCombat.ts`), Kampfsystem mit Gegnern, Wellen, Lock-on und Trefferprüfung mit Wandcheck per Raycast (`combat/CombatSystem.ts`), Kampf-Fassade `combat/Battle.ts`
+- [x] Gegner (`enemy/Enemy.ts`, `enemy/EnemyBrain.ts`): Telegrafie (weiß = parierbar, rot = nur Ausweichen), Konter-Fenster nach Parade, Umgehung bei Hindernissen
+- [x] Trefferrückmeldung: Trefferstopp, Zeitlupe bei perfektem Ausweichen, Kamera-Wackeln, Rückstoß, Gegnerblitz
+- [x] HUD v1 (`ui/Hud.ts`): Leben, Haltung, Adrenalin, Welle, Gegnerleisten, Meldungen („Gefallen“ / „Sieg“)
+- [x] Eingabe auf Tastatur, Maus und Gamepad (`data/controls.json`)
+- [x] Tests: 138 Unit-Tests grün (`npm test`), `npm run lint` grün, `npm run build` läuft durch
+- [x] Browser-Prüfung: Treffer beider Seiten, Parade mit Adrenalin-Gewinn, Ausweichen, Gegnerschaden, Tod mit „Gefallen“, Neustart (R), keine neuen Konsolenfehler
+
+### Abnahme Phase 2 (aus [PLAN.md](PLAN.md) und Spezifikation §1)
+
+| Kriterium | Stand |
+|---|---|
+| Parieren fair (5 Tester) | Timing (Fenster 0,18 s) gegen die Daten geprüft. Urteil von 5 Testern **ausstehend** |
+| Ausweichen: rote Angriffe vermeidbar | I-Frames und Fenster durch Tests abgedeckt. Gegen rote Angriffe im Spiel **nicht gezielt gespielt** |
+| Gruppe: 4 Gegner schwer, aber gewinnbar | Wellen 4 und 5 enthalten einen Schweren Kämpfer. **Nicht gespielt** |
+| Gefühl: 3 von 5 wollen eine zweite Runde | **Playtest ausstehend** |
+| Technik: 60 FPS mit 8 Gegnern | **Nicht gemessen** |
+| Technik: keine Treffer durch Wände | Raycast-Wandcheck implementiert. Im Browser nur stichprobenartig, **nicht gezielt** geprüft |
 
 ## Abnahme Phase 1 (aus [PLAN.md](PLAN.md))
 
@@ -55,6 +77,10 @@ Phase 0 ist auf `origin/main` (Commit `71483aa`).
 | Ducken | C oder Strg | B |
 | Debug-Overlay | F1 | – |
 | Pause / Einzelschritt / Spieler zurücksetzen | P / O / R | – |
+| Leichter Angriff (Kombo, 3 Schläge) | Linke Maustaste | RT |
+| Schwerer Angriff | Rechte Maustaste | RB |
+| Ausweichen | E | X |
+| Parade (kurz tippen) / Block (halten) | Q | LB |
 
 Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder frei.
 
@@ -65,11 +91,18 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [ ] E4 Sprachen DE + EN von Anfang an
 
 ## Nächste Aufgaben
+- [ ] Phase 2 abnehmen: Playtest mit 5 Testern (Parieren, Ausweichen, Gruppe, Gefühl), 60 FPS mit 8 Gegnern messen
+- [ ] Phase 2 committen und pushen (auf Wunsch)
+- [ ] Phase 2b (später, Spezifikation §2): Bogenschütze, Stierstoß, Sound und Funken, Zielwechsel per Stick, aufgeladener Angriff
 - [ ] Phase 1 abnehmen: Gamepad am Gerät testen, Hügel und enge Gänge prüfen, Spielgefühl (Playtest, 15 min)
 - [ ] Commit und Push des Phase-1-Stands (auf Wunsch)
-- [ ] Phase 2 – Kampf-Arena: Spezifikation `docs/specs/COMBAT_SYSTEM.md` zuerst
 
 ## Bekannte Probleme und Vereinfachungen
+- **Gegner** laufen ohne Wegfindung direkt auf den Spieler zu. Bei Hindernissen weichen sie kurz seitlich aus (`steering` in `enemies.json`). Ein Gegner hinter einer Wand kann dort hängen bleiben, bis Phase 3 (Navmesh) kommt.
+- **Gegner** kollidieren nicht miteinander und kreisen nicht um den Spieler (Spezifikation §15).
+- **Erkennung** nur per Distanz (14 m), nicht durch Wände (Spezifikation §15).
+- **Kein Sound, keine Funken.** Treffer zeigen sich nur durch Blitz, Trefferstopp und Kamera-Wackeln.
+- **Spawn-Ring** liegt um den Startpunkt des Spielers (Radius 11 m). Frühere Version war um die Arenamitte gelegt; dort starteten Gegner außerhalb der Erkennung.
 - **Ducken** ändert die Körperhöhe nicht (Collider bleibt gleich). Relevant erst beim Schleichen (Phase 3).
 - **Rampen** sind Quader, deren Unterseite unter dem Boden bzw. frei in der Luft endet. Für die Testwelt genügt das; echte Geländeformen folgen in Phase 4.
 - **Figur** ist 0,8 m hoch über den Füßen, die Capsule 0,9 m. Optisch unbedenklich, aber nicht exakt deckungsgleich.
@@ -94,6 +127,6 @@ Entwicklung:
 - `prettier` – einheitliche Formatierung.
 - `@types/three`, `@types/stats.js` – Typdefinitionen; `stats.js` bringt keine eigenen mit.
 
-Phase 1 hat keine neuen Abhängigkeiten eingeführt.
+Phase 1 und Phase 2 haben keine neuen Abhängigkeiten eingeführt.
 
 Noch nicht eingeführt (bewusst): `recast-navigation-js` (Phase 3), `howler` (Audio), `idb` (Speichern), `@playwright/test` (E2E-Smoke-Test).

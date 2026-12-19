@@ -15,6 +15,8 @@ export interface MoveIntent {
   readonly sprint: boolean;
   readonly crouch: boolean;
   readonly jumpPressed: boolean;
+  /** Erzwingt die Horizontalgeschwindigkeit (Ausweichen, Angriff). Ohne Angabe gilt die normale Bewegung. */
+  readonly forcedVelocity?: { readonly x: number; readonly z: number };
 }
 
 const FACING_THRESHOLD = 0.05;
@@ -84,6 +86,11 @@ export class Player {
     return this.currentCenter.y - (this.config.capsule.halfHeight + this.config.capsule.radius);
   }
 
+  /** Setzt die Blickrichtung direkt (Lock-on: Figur dreht sich zum Ziel). */
+  snapFacing(yaw: number): void {
+    this.facing = yaw;
+  }
+
   teleport(position: Vec3): void {
     this.body.teleport(position);
     this.horizontal = { x: 0, z: 0 };
@@ -108,10 +115,14 @@ export class Player {
     const speed = targetSpeed(strength, intent.sprint, intent.crouch, speeds, intensity.run);
     const goal = { x: dir.x * speed, z: dir.z * speed };
     const accel = (wasGrounded ? acceleration.ground : acceleration.air) * dt;
-    this.horizontal = {
-      x: approach(this.horizontal.x, goal.x, accel),
-      z: approach(this.horizontal.z, goal.z, accel),
-    };
+    if (intent.forcedVelocity) {
+      this.horizontal = { x: intent.forcedVelocity.x, z: intent.forcedVelocity.z };
+    } else {
+      this.horizontal = {
+        x: approach(this.horizontal.x, goal.x, accel),
+        z: approach(this.horizontal.z, goal.z, accel),
+      };
+    }
 
     if (!jumpStarted) {
       if (this.body.grounded && this.verticalVelocity <= 0) {

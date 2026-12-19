@@ -1,0 +1,46 @@
+{
+  "player": {
+    "maxHealth": 100,
+    "maxStance": 100,
+    "stanceRegenPerSecond": 12,
+    "stanceRegenDelay": 1.5,
+    "stanceBreakSeconds": 2,
+    "hurtSeconds": 0.25,
+    "lightChain": ["light1", "light2", "light3"],
+    "heavyAttack": "heavy",
+    "comboTimeout": 0.6,
+    "adrenaline": {
+      "segments": 4,
+      "perHit": 0.5,
+      "perParry": 1,
+      "perPerfectDodge": 1,
+      "perKill": 1
+    },
+    "dodge": {
+      "duration": 0.5,
+      "invulnerable": 0.2,
+      "distance": 4,
+      "perfectWindow": 0.15,
+      "slowMotionSeconds": 0.8,
+      "slowMotionScale": 0.35
+    },
+    "parry": {
+      "window": 0.18,
+      "staggerSeconds": 1.2,
+      "counterWindow": 1.2,
+      "counterMultiplier": 2.5
+    },
+    "block": {
+      "holdSeconds": 0.2,
+      "damageFactor": 0.3,
+      "stanceCost": 15
+    },
+    "lockOnRange": 10
+  },
+  "feedback": {
+    "cameraShakeAmplitude": 0.12,
+    "cameraShakeSeconds": 0.25,
+    "enemyFlashSeconds": 0.12,
+    "knockbackSpeedScale": 4
+  }
+}

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 /** Zod-Schemas für alle Daten in `src/data`. Werte werden beim Laden validiert. */
 
-const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
+export const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
 const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 const NonNegative = z.number().nonnegative();
 const Positive = z.number().positive();
@@ -187,7 +187,7 @@ export type AnimationClip = z.infer<typeof ClipSchema>;
 
 // -------------------------------------------------------- testWorld.json
 
-const BoxSchema = z.object({
+export const BoxSchema = z.object({
   id: z.string().min(1),
   center: Vec3Schema,
   halfExtents: Vec3Schema,

@@ -35,8 +35,10 @@ export class FigureRig {
 
   private readonly geometries: THREE.BufferGeometry[] = [];
   private readonly materials: THREE.Material[] = [];
+  private readonly tunicMaterial: THREE.MeshStandardMaterial;
 
-  constructor() {
+  /** `tunic` färbt die Tunika, damit Gegner von der Spielerfigur zu unterscheiden sind. */
+  constructor(tunic: number = PALETTE.tunic) {
     this.root.add(this.hips);
     this.hips.position.y = HIPS_REST_Y;
     this.hips.add(this.torso, this.legL, this.legR);
@@ -49,17 +51,18 @@ export class FigureRig {
     this.legR.position.set(HIP_X, 0, 0);
 
     const skin = this.material(PALETTE.skin);
-    const tunic = this.material(PALETTE.tunic);
+    const tunicMat = this.material(tunic);
+    this.tunicMaterial = tunicMat;
     const trim = this.material(PALETTE.trim);
     const legs = this.material(PALETTE.legs);
     const helmet = this.material(PALETTE.helmet);
 
-    this.addPart(this.torso, [0.5, 0.6, 0.28], [0, 0.3, 0], tunic);
+    this.addPart(this.torso, [0.5, 0.6, 0.28], [0, 0.3, 0], tunicMat);
     this.addPart(this.torso, [0.52, 0.06, 0.3], [0, 0.03, 0], trim);
     this.addPart(this.head, [0.3, 0.3, 0.3], [0, 0.15, 0], skin);
     this.addPart(this.head, [0.34, 0.1, 0.34], [0, 0.3, 0], helmet);
-    this.addPart(this.armL, [0.14, ARM_LENGTH, 0.14], [0, -ARM_LENGTH / 2, 0], tunic);
-    this.addPart(this.armR, [0.14, ARM_LENGTH, 0.14], [0, -ARM_LENGTH / 2, 0], tunic);
+    this.addPart(this.armL, [0.14, ARM_LENGTH, 0.14], [0, -ARM_LENGTH / 2, 0], tunicMat);
+    this.addPart(this.armR, [0.14, ARM_LENGTH, 0.14], [0, -ARM_LENGTH / 2, 0], tunicMat);
     this.addPart(this.legL, [0.18, LEG_LENGTH, 0.2], [0, -LEG_LENGTH / 2, 0], legs);
     this.addPart(this.legR, [0.18, LEG_LENGTH, 0.2], [0, -LEG_LENGTH / 2, 0], legs);
 
@@ -80,6 +83,17 @@ export class FigureRig {
     setJoint(this.armR, pose.armR);
     setJoint(this.legL, pose.legL);
     setJoint(this.legR, pose.legR);
+  }
+
+  /** Leuchtfarbe für Telegrafie und Treffer. `null` schaltet das Leuchten aus. */
+  setGlow(color: number | null, intensity: number): void {
+    if (color === null || intensity <= 0) {
+      this.tunicMaterial.emissive.setHex(0x000000);
+      this.tunicMaterial.emissiveIntensity = 0;
+      return;
+    }
+    this.tunicMaterial.emissive.setHex(color);
+    this.tunicMaterial.emissiveIntensity = intensity;
   }
 
   dispose(): void {

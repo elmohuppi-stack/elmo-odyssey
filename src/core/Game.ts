@@ -6,6 +6,12 @@ import type {
   PlayerConfig,
   TestWorld,
 } from '../data/schemas';
+import type {
+  ArenaConfig,
+  AttacksConfig,
+  CombatConfig,
+  EnemiesConfig,
+} from '../data/combatSchemas';
 import { ActionMap } from '../input/ActionMap';
 import { InputManager } from '../input/InputManager';
 import { DebugOverlay } from '../debug/DebugOverlay';
@@ -21,6 +27,7 @@ import { CameraModes } from '../camera/CameraModes';
 import { OrbitCamera } from '../camera/OrbitCamera';
 import { Player } from '../player/Player';
 import { buildMoveIntent } from '../player/MoveIntent';
+import { Battle, type ScreenPoint } from '../combat/Battle';
 import { clamp01, lerp, type Vec3 } from './math';
 import { EventBus } from './EventBus';
 import { FixedStepper } from './FixedStepper';
@@ -36,6 +43,10 @@ export interface GameData {
   readonly camera: CameraConfig;
   readonly animations: AnimationsConfig;
   readonly world: TestWorld;
+  readonly attacks: AttacksConfig;
+  readonly combat: CombatConfig;
+  readonly enemies: EnemiesConfig;
+  readonly arena: ArenaConfig;
 }
 
 export interface GameOptions {
@@ -59,11 +70,12 @@ interface GameParts {
   readonly cameraCollision: CameraCollision;
   readonly debugDraw: PhysicsDebugDraw;
   readonly overlay: DebugOverlay;
+  readonly battle: Battle;
 }
 
 /**
  * Verdrahtet die Systeme und führt die Hauptschleife aus (BAU §4):
- * Eingabe → feste Simulationsschritte (Figur, Physik) → Darstellung mit Interpolation (Figur, Kamera).
+ * Eingabe → feste Simulationsschritte (Kampf, Figur, Physik) → Darstellung mit Interpolation.
  */
 export class Game {
   private readonly time = new TimeControl();
@@ -105,6 +117,26 @@ export class Game {
     const figure = new FigureRig();
     renderer.scene.add(figure.root);
 
+    const project = (point: Vec3): ScreenPoint => {
+      const width = options.canvas.clientWidth || window.innerWidth;
+      const height = options.canvas.clientHeight || window.innerHeight;
+      return renderer.toScreen(point, width, height);
+    };
+    const battle = new Battle({
+      physics,
+      scene: renderer.scene,
+      player,
+      playerConfig: data.player,
+      combat: data.combat,
+      attacks: new Map(data.attacks.attacks.map((a) => [a.id, a])),
+      enemyTypes: new Map(data.enemies.enemies.map((e) => [e.id, e])),
+      steering: data.enemies.steering,
+      arena: data.arena,
+      animations: data.animations,
+      hudParent: options.overlayParent,
+      project,
+    });
+
     const orbit = new OrbitCamera(data.camera, data.camera.modes.explore.distance);
     const cameraCollision = new CameraCollision(
       physics,
@@ -132,6 +164,7 @@ export class Game {
         cameraCollision,
         debugDraw,
         overlay,
+        battle,
       },
       events,
     );
@@ -151,6 +184,7 @@ export class Game {
   dispose(): void {
     this.stop();
     for (const fn of this.detachFns.splice(0)) fn();
+    this.parts.battle.dispose();
     this.parts.overlay.dispose();
     this.parts.debugDraw.dispose();
     this.parts.figure.dispose();
@@ -180,6 +214,7 @@ export class Game {
 
     this.updateCamera(rawSeconds);
     this.updateView(simSeconds, rawSeconds, alpha);
+    this.parts.battle.frame(rawSeconds);
     this.parts.debugDraw.update(this.parts.physics);
     this.parts.renderer.render();
     overlay.frameEnd({
@@ -191,9 +226,12 @@ export class Game {
     });
   }
 
-  /** Eine feste Simulationsrunde: Eingabe in Bewegungswunsch übersetzen, Figur und Physik weiterschalten. */
+  /**
+   * Eine feste Simulationsrunde: Kampf, Bewegungswunsch in Weltrichtung, Figur und Physik.
+   * Hit-Stop friert alles ein. Dann bleiben Eingaben gepuffert, bis sie wirksam werden.
+   */
   private fixedUpdate(): void {
-    const { input, orbit, player, physics, data } = this.parts;
+    const { input, orbit, player, physics, data, battle } = this.parts;
     const intent = buildMoveIntent(
       {
         x: input.value('moveRight') - input.value('moveLeft'),
@@ -206,8 +244,23 @@ export class Game {
         jumpPressed: this.jumpQueued,
       },
     );
+    const step = battle.fixedStep(1 / data.config.simulation.hz, input.isDown('guard'), {
+      dirX: intent.dirX,
+      dirZ: intent.dirZ,
+      intensity: intent.intensity,
+    });
+    if (step.frozen) return;
+
     this.jumpQueued = false;
-    player.fixedUpdate(intent, 1 / data.config.simulation.hz);
+    const forced = step.forcedVelocity;
+    player.fixedUpdate(
+      {
+        ...intent,
+        jumpPressed: intent.jumpPressed && forced === undefined,
+        ...(forced ? { forcedVelocity: forced } : {}),
+      },
+      1 / data.config.simulation.hz,
+    );
     physics.step();
   }
 
@@ -227,15 +280,19 @@ export class Game {
 
   /** Figur, Animation und Kameraposition für die Darstellung. `alpha` interpoliert zwischen Schritten. */
   private updateView(simSeconds: number, rawSeconds: number, alpha: number): void {
-    const { player, animator, figure, modes, orbit, cameraCollision, renderer, data } = this.parts;
+    const { player, animator, figure, modes, orbit, cameraCollision, renderer, data, battle } =
+      this.parts;
     const { previous, current } = player.centers;
     const center = lerpVec(previous, current, alpha);
 
     figure.root.position.set(center.x, center.y, center.z);
     figure.root.rotation.y = player.facingYaw;
-    animator.setState(player.state);
+    const combatClip = battle.playerClip();
+    if (combatClip) animator.setClip(combatClip);
+    else animator.setState(player.state);
     animator.update(simSeconds);
     figure.applyPose(animator.pose());
+    battle.view(alpha);
 
     const params = modes.params;
     const { collision } = data.camera;
@@ -250,8 +307,13 @@ export class Game {
     orbit.updateDistance(rawSeconds, params.distance, limit);
 
     const view = orbit.pose(pivot, params);
-    renderer.camera.position.set(view.position.x, view.position.y, view.position.z);
-    renderer.camera.lookAt(view.target.x, view.target.y, view.target.z);
+    const shake = battle.shakeOffset();
+    renderer.camera.position.set(
+      view.position.x + shake.x,
+      view.position.y + shake.y,
+      view.position.z,
+    );
+    renderer.camera.lookAt(view.target.x + shake.x, view.target.y + shake.y, view.target.z);
   }
 
   private footPosition(): { x: number; y: number; z: number } {
@@ -261,14 +323,18 @@ export class Game {
     return { x: c.x, y: c.y - halfTotal, z: c.z };
   }
 
-  /** Tasten für Debug-Aktionen und Sprung. Der Sprung wird als Befehl gepuffert. */
+  /** Tasten für Debug-Aktionen, Sprung und Kampf. Sprung und Kampf werden bis zum nächsten Schritt gepuffert. */
   private handleActions(): void {
-    const { input, overlay } = this.parts;
+    const { input, overlay, battle } = this.parts;
     if (input.pressed('debugOverlay')) overlay.toggle();
     if (input.pressed('debugPause')) this.setPaused(!this.time.paused);
     if (input.pressed('debugStep')) this.singleStep();
     if (input.pressed('debugReset')) this.resetPlayer();
     if (input.pressed('jump')) this.jumpQueued = true;
+    if (input.pressed('attack')) battle.queue('light');
+    if (input.pressed('heavyAttack')) battle.queue('heavy');
+    if (input.pressed('dodge')) battle.queue('dodge');
+    if (input.pressed('guard')) battle.queue('parry');
   }
 
   private handleCommand(command: DebugCommand): void {
@@ -302,10 +368,10 @@ export class Game {
     this.time.requestSingleStep();
   }
 
+  /** Neustart: Spieler am Spawn, Gegner und Wellen zurück. */
   private resetPlayer(): void {
-    const [x, y, z] = this.parts.data.player.spawn;
-    this.parts.player.teleport({ x, y, z });
     this.jumpQueued = false;
+    this.parts.battle.reset();
   }
 
   private emitState(): void {

@@ -1,0 +1,94 @@
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  color: #f4efe6;
+  font-size: 14px;
+  user-select: none;
+}
+
+.hud-panel {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  width: 260px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 6px;
+}
+
+.hud-bar {
+  position: relative;
+  height: 12px;
+  margin: 4px 0 8px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.hud-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 100%;
+  background: #d9503a;
+  transition: width 0.1s linear;
+}
+
+.hud-bar-fill.is-stance {
+  background: #e0c060;
+}
+
+.hud-label {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.hud-adrenaline {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.hud-segment {
+  flex: 1;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+}
+
+.hud-segment.is-filled {
+  background: #5fb6e0;
+}
+
+.hud-wave {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  font-size: 15px;
+  opacity: 0.9;
+}
+
+.hud-message {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 28px;
+  letter-spacing: 0.05em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+.hud-enemy {
+  position: absolute;
+  width: 64px;
+  transform: translate(-50%, -100%);
+}
+
+.hud-enemy .hud-bar {
+  height: 6px;
+  margin: 2px 0;
+}
+
+.hud-enemy .hud-bar-fill {
+  background: #d9503a;
+}

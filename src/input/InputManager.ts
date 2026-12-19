@@ -44,7 +44,9 @@ export class InputManager {
       this.tappedMouseButtons.add(event.button);
       this.heldMouseButtons.add(event.button);
       if (!this.isPointerLocked()) {
-        void this.target.requestPointerLock();
+        // Der Browser lehnt die Sperre bei nicht vertrauenswürdigen Klicks ab (z. B. Tests). Das ist kein Fehler des Spiels.
+        const locked: unknown = this.target.requestPointerLock();
+        if (locked instanceof Promise) locked.catch(() => undefined);
       }
     };
     const onMouseUp = (event: MouseEvent): void => {
@@ -55,6 +57,10 @@ export class InputManager {
       this.mouseDeltaX += event.movementX;
       this.mouseDeltaY += event.movementY;
     };
+    // Rechtsklick ist eine Spielaktion (schwerer Angriff), kein Kontextmenü.
+    const onContextMenu = (event: Event): void => {
+      event.preventDefault();
+    };
     const onBlur = (): void => {
       this.heldKeys.clear();
       this.heldMouseButtons.clear();
@@ -64,6 +70,7 @@ export class InputManager {
     this.win.addEventListener('keyup', onKeyUp);
     this.win.addEventListener('blur', onBlur);
     this.target.addEventListener('mousedown', onMouseDown);
+    this.target.addEventListener('contextmenu', onContextMenu);
     this.win.addEventListener('mouseup', onMouseUp);
     this.win.addEventListener('mousemove', onMouseMove);
 
@@ -79,6 +86,9 @@ export class InputManager {
       },
       () => {
         this.target.removeEventListener('mousedown', onMouseDown);
+      },
+      () => {
+        this.target.removeEventListener('contextmenu', onContextMenu);
       },
       () => {
         this.win.removeEventListener('mouseup', onMouseUp);

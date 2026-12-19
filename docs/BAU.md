@@ -59,17 +59,19 @@ elmo-odyssey/
 │   ├── main.ts
 │   ├── core/          Game.ts  GameLoop.ts  EventBus.ts  Time.ts  Random.ts
 │   ├── input/         InputManager.ts  ActionMap.ts  GamepadSource.ts
+│   ├── ui/            Hud.ts  styles/hud.css                   (DOM-HUD, liest nur Zustand)
 │   ├── rendering/     Renderer.ts  WorldView.ts  SceneManager.ts  Lighting.ts
 │   │                  AssetManager.ts  BrickInstancer.ts  Effects.ts
 │   ├── physics/       PhysicsWorld.ts  CharacterBody.ts  CameraCollision.ts  Debris.ts
-│   ├── camera/        OrbitCamera.ts  CameraModes.ts
+│   ├── camera/        OrbitCamera.ts  CameraModes.ts  CameraShake.ts
 │   ├── animation/     ClipSampler.ts  Animator.ts
 │   ├── figure/        FigureRig.ts  PoseLibrary.ts  EquipmentVisuals.ts
 │   ├── player/        Player.ts  LocomotionState.ts  Locomotion.ts  JumpBuffer.ts  MoveIntent.ts  Climbing.ts
-│   ├── combat/        AttackRunner.ts  HitboxSystem.ts  DamageSystem.ts
-│   │                  ParrySystem.ts  DodgeSystem.ts  AbilitySystem.ts  TargetLock.ts
-│   ├── ai/            Enemy.ts  EnemyBrain.ts  Perception.ts  CombatDirector.ts
-│   │                  Navigation.ts  Patrol.ts  AlertSystem.ts
+│   ├── combat/        Battle.ts  CombatSystem.ts  PlayerCombat.ts  AttackTimeline.ts  Combo.ts
+│   │                  Dodge.ts  Defense.ts  DamageResolver.ts  Vitals.ts  Adrenaline.ts
+│   │                  HitGeometry.ts  Director.ts  WaveTracker.ts  TimeEffects.ts
+│   ├── enemy/         Enemy.ts  EnemyBrain.ts          (Phase 2; Wahrnehmung, Navigation folgen)
+│   ├── ai/            Perception.ts  Navigation.ts  Patrol.ts  AlertSystem.ts  (später)
 │   ├── stealth/       Stealth.ts  Assassination.ts  NoiseEvents.ts  Hiding.ts
 │   ├── world/         TestWorld.ts  WorldManager.ts  ChunkManager.ts  LevelLoader.ts  Markers.ts
 │   │                  Interactables.ts  Discovery.ts  Water.ts  Destructibles.ts
@@ -118,29 +120,34 @@ Reihenfolge in `fixedUpdate`: Eingabe-Befehle → Spieler-Zustandsmaschine → K
 
 ## 5. Kampf-Technik
 
-### 5.1 Angriffsdefinition (Daten)
+### 5.1 Angriffsdefinition (Daten, `src/data/attacks.json`, Schema `AttackSchema`)
 
 ```json
 {
-  "id": "sword_light_1",
-  "windup": 0.12, "active": 0.10, "recovery": 0.22,
+  "id": "light1",
+  "windup": 0.12, "active": 0.1, "recovery": 0.22,
   "cancelInto": { "dodge": 0.6, "light": 0.75 },
   "damage": 10, "stanceDamage": 5,
-  "hitbox": { "shape": "capsule", "radius": 0.35, "length": 1.8, "bone": "hand_r" },
-  "telegraph": "none", "parryable": true,
-  "pose": "sword_slash_r", "hitstop": 0.05, "sfx": "swing_light"
+  "reach": { "radius": 0.35, "length": 1.8 },
+  "parryable": true, "knockback": 0.4, "hitStop": 0.05,
+  "pose": "slash"
 }
 ```
 
+Die Trefferform ist in Phase 2 eine Kapsule (`reach`), die vor dem Spieler startet. Sound und Telegrafie sind noch nicht umgesetzt (siehe `docs/specs/COMBAT_ARENA.md` §15).
+
 ### 5.2 Ablauf
-1. `AttackRunner` startet Angriff → Phase `windup` (Telegrafie-Effekt bei Gegnern).
-2. Phase `active` → Hitbox registriert im `HitboxSystem` (an Gelenk gebunden).
-3. Pro Simulationsschritt: Überlappung Hitbox ↔ Hurtboxen (Rapier-Shape-Query). Jedes Ziel einmal je Angriffs-Instanz.
-4. Treffer → `DamageSystem`: Parade? Block? I-Frames? → Schaden, Haltung, Rückstoß, Events.
-5. Phase `recovery` mit Cancel-Fenstern.
+1. `PlayerCombat` (bzw. `Enemy`) startet einen Angriff → `AttackTimeline` in Phase `windup` (Gegner: Glüh-Telegrafie).
+2. Phase `active`: `CombatSystem` prüft pro Schritt die Kapsule gegen die Gegner (`HitGeometry`, Segment-Abstand). Jedes Ziel höchstens einmal je Angriff (`markHit`).
+3. Vor dem Treffer: Sichtlinie per Raycast (Wände blockieren), Spieler-Charaktere ausgenommen.
+4. Treffer → `DamageResolver`: I-Frames? Parade? Block? → Ergebnis `dodged` / `parried` / `blocked` / `hit`. Schaden, Haltung, Rückstoß und Trefferstopp folgen aus dem Ergebnis.
+5. Phase `recovery`: Cancel nur ab `cancelInto`-Anteil (`Combo` für die Kette, `Dodge` für Ausweichen).
 
 ### 5.3 Parade-Auflösung
-Parade wird **beim Treffer** geprüft: Spieler war im Paradezustand und dessen Start lag ≤ `parryWindow` vor dem Treffer und der Angriff ist `parryable` → Parade-Erfolg. So sind Netz-/Framezeitschwankungen irrelevant.
+Parade wird **beim Treffer** geprüft: Das Paradefenster (`Defense.parryOpen`, Dauer `parry.window`) ist offen und der Angriff ist `parryable` → Parade-Erfolg. Die Prüfung läuft in `DamageResolver`, damit Frame-Schwankungen keine Rolle spielen.
+
+### 5.4 Zeit
+`TimeEffects` verwaltet Trefferstopp (Simulation eingefroren) und Zeitlupe (Ausweichen mit perfektem Timing). Die Kampfsimulation läuft im festen 60-Hz-Takt wie die Bewegung.
 
 ---
 

@@ -1,0 +1,88 @@
+{
+  "attacks": [
+    {
+      "id": "light1",
+      "windup": 0.12,
+      "active": 0.1,
+      "recovery": 0.22,
+      "cancelInto": { "dodge": 0.6, "light": 0.75 },
+      "damage": 10,
+      "stanceDamage": 5,
+      "reach": { "radius": 0.35, "length": 1.8 },
+      "parryable": true,
+      "knockback": 0.4,
+      "hitStop": 0.05,
+      "pose": "slash"
+    },
+    {
+      "id": "light2",
+      "windup": 0.1,
+      "active": 0.1,
+      "recovery": 0.22,
+      "cancelInto": { "dodge": 0.6, "light": 0.75 },
+      "damage": 12,
+      "stanceDamage": 6,
+      "reach": { "radius": 0.35, "length": 1.8 },
+      "parryable": true,
+      "knockback": 0.5,
+      "hitStop": 0.05,
+      "pose": "slash"
+    },
+    {
+      "id": "light3",
+      "windup": 0.16,
+      "active": 0.12,
+      "recovery": 0.3,
+      "cancelInto": { "dodge": 0.6, "light": 1 },
+      "damage": 16,
+      "stanceDamage": 8,
+      "reach": { "radius": 0.35, "length": 1.9 },
+      "parryable": true,
+      "knockback": 1.0,
+      "hitStop": 0.06,
+      "pose": "slash"
+    },
+    {
+      "id": "heavy",
+      "windup": 0.35,
+      "active": 0.12,
+      "recovery": 0.5,
+      "cancelInto": { "dodge": 0.7, "light": 1 },
+      "damage": 24,
+      "stanceDamage": 35,
+      "reach": { "radius": 0.4, "length": 1.9 },
+      "parryable": true,
+      "knockback": 2.0,
+      "hitStop": 0.08,
+      "pose": "heavy"
+    },
+    {
+      "id": "enemy_soldier",
+      "windup": 0.55,
+      "active": 0.14,
+      "recovery": 0.45,
+      "cancelInto": { "dodge": 0.5, "light": 1 },
+      "damage": 10,
+      "stanceDamage": 5,
+      "reach": { "radius": 0.33, "length": 1.6 },
+      "parryable": true,
+      "knockback": 0.4,
+      "hitStop": 0.04,
+      "pose": "slash"
+    },
+    {
+      "id": "enemy_heavy",
+      "windup": 0.9,
+      "active": 0.2,
+      "recovery": 0.7,
+      "cancelInto": { "dodge": 1, "light": 1 },
+      "damage": 22,
+      "stanceDamage": 25,
+      "reach": { "radius": 0.4, "length": 1.8 },
+      "parryable": false,
+      "knockback": 1.8,
+      "hitStop": 0.08,
+      "pose": "heavy"
+    }
+  ]
+}

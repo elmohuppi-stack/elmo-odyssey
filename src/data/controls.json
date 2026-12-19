@@ -150,6 +150,46 @@
         "axis": 3,
         "sign": 1
       }
+    ],
+    "attack": [
+      {
+        "type": "mouse",
+        "button": 0
+      },
+      {
+        "type": "pad",
+        "button": 7
+      }
+    ],
+    "heavyAttack": [
+      {
+        "type": "mouse",
+        "button": 2
+      },
+      {
+        "type": "pad",
+        "button": 5
+      }
+    ],
+    "guard": [
+      {
+        "type": "key",
+        "code": "KeyQ"
+      },
+      {
+        "type": "pad",
+        "button": 4
+      }
+    ],
+    "dodge": [
+      {
+        "type": "key",
+        "code": "KeyE"
+      },
+      {
+        "type": "pad",
+        "button": 2
+      }
     ]
   }
 }
