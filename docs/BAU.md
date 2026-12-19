@@ -1,0 +1,255 @@
+# Bau: Technische Architektur und Bauanleitung
+
+Stand 19.12.2026 · Gilt verbindlich für alle Beiträge (Mensch und KI). Änderungen an diesem Dokument zuerst, dann am Code.
+
+---
+
+## 1. Technologie
+
+| Baustein | Wahl | Zweck |
+|---|---|---|
+| Rendering | **Three.js** (WebGL2) | 3D-Welt |
+| Sprache | **TypeScript** (`strict: true`) | Gesamte Logik |
+| Build | **Vite** | Dev-Server, Build, Asset-Handling |
+| Physik | **Rapier** (`@dimforge/rapier3d-compat`, WASM) | Kollision, Character Controller, Raycasts, Trümmer |
+| Navigation | **recast-navigation-js** | Navmesh + Pfadsuche für Gegner |
+| Daten | JSON + **Zod** | Waffen, Gegner, Fähigkeiten, Quests, Beute – validiert beim Laden |
+| Audio | **Howler.js** (oder WebAudio direkt) | Sound, Musik, 3D-Positionierung |
+| UI | HTML/CSS + kleine TS-Komponenten (kein Framework im MVP) | HUD, Menüs |
+| Speicher | **IndexedDB** (via `idb`) | Spielstände; LocalStorage nur Einstellungen |
+| Debug | **lil-gui**, **stats.js** | Parameter, Overlay |
+| Tests | **Vitest** (Logik), **Playwright** (Smoke-Test im Browser) | |
+| Assets | **Blender** → glTF/GLB, **glTF-Transform** (Meshopt, KTX2) | Pipeline |
+
+Bewusst **nicht**: Game-Engine-Frameworks, vollständiges ECS-Framework, React im MVP, WebGPU als Pflicht. Neue Abhängigkeiten nur mit Begründung in `DEVELOPMENT_STATUS.md`.
+
+---
+
+## 2. Architekturprinzipien
+
+1. **Simulation und Darstellung trennen.** Spiellogik arbeitet mit Daten (Position, Zustand, Zeit), Three.js-Objekte sind nur deren Abbild.
+2. **Fester Takt.** Simulation 60 Hz, Rendering so schnell wie möglich mit Interpolation.
+3. **Systeme statt Gott-Klassen.** Jedes System hat eine klar definierte Schnittstelle und kommuniziert über EventBus oder explizite Abfragen.
+4. **Daten statt Konstanten.** Keine Spielwerte (Schaden, Zeiten, Reichweiten) im Code – alles in `src/data`.
+5. **UI liest nur.** UI abonniert Events/Zustand und sendet Befehle; sie verändert nie direkt Spielobjekte.
+6. **Deterministisch testbar.** Kampf, KI-Entscheidungen, Inventar, Quests laufen ohne Three.js in Unit-Tests.
+
+---
+
+## 3. Projektstruktur
+
+```
+elmo-odyssey/
+├── CLAUDE.md                  # Regeln für KI-Assistenten
+├── README.md
+├── docs/
+│   ├── VISION.md  GAME_DESIGN.md  PLAN.md  BAU.md  REVIEW.md
+│   ├── DEVELOPMENT_STATUS.md  IDEAS.md  ASSETS_LICENSES.md
+│   └── specs/                 # Eine Spezifikation pro System
+│       ├── PLAYER_CONTROLLER.md  COMBAT_SYSTEM.md  ENEMY_AI.md
+│       ├── STEALTH.md  WORLD_STREAMING.md  QUEST_SYSTEM.md  SAVE_SYSTEM.md
+├── public/
+│   └── assets/
+│       ├── bricks/            # Baustein-Set (GLB)
+│       ├── figures/           # Figurteile, Helme, Waffen
+│       ├── worlds/<insel>/    # Level-GLB + Marker
+│       ├── audio/  ui/
+├── tools/                     # Asset-Pipeline-Skripte (glTF-Transform), Level-Validator
+├── src/
+│   ├── main.ts
+│   ├── core/          Game.ts  GameLoop.ts  EventBus.ts  Time.ts  Random.ts
+│   ├── input/         InputManager.ts  ActionMap.ts  GamepadSource.ts
+│   ├── rendering/     Renderer.ts  SceneManager.ts  CameraRig.ts  Lighting.ts
+│   │                  AssetManager.ts  BrickInstancer.ts  Effects.ts
+│   ├── physics/       PhysicsWorld.ts  CharacterBody.ts  Debris.ts
+│   ├── figure/        FigureRig.ts  PoseLibrary.ts  Animator.ts  EquipmentVisuals.ts
+│   ├── player/        Player.ts  PlayerStateMachine.ts  Locomotion.ts  Climbing.ts
+│   ├── combat/        AttackRunner.ts  HitboxSystem.ts  DamageSystem.ts
+│   │                  ParrySystem.ts  DodgeSystem.ts  AbilitySystem.ts  TargetLock.ts
+│   ├── ai/            Enemy.ts  EnemyBrain.ts  Perception.ts  CombatDirector.ts
+│   │                  Navigation.ts  Patrol.ts  AlertSystem.ts
+│   ├── stealth/       Stealth.ts  Assassination.ts  NoiseEvents.ts  Hiding.ts
+│   ├── world/         WorldManager.ts  ChunkManager.ts  LevelLoader.ts  Markers.ts
+│   │                  Interactables.ts  Discovery.ts  Water.ts  Destructibles.ts
+│   ├── rpg/           Stats.ts  Inventory.ts  Equipment.ts  Loot.ts  Leveling.ts  SkillTree.ts
+│   ├── quests/        QuestManager.ts  Conditions.ts  Dialogue.ts  Flags.ts
+│   ├── vehicles/      Ship.ts
+│   ├── audio/         AudioManager.ts
+│   ├── save/          SaveManager.ts  migrations.ts
+│   ├── ui/            Hud.ts  Menus/  MapView.ts  styles/
+│   ├── debug/         DebugOverlay.ts  DebugDraw.ts
+│   └── data/          weapons.json  enemies.json  abilities.json  attacks.json
+│                      loot.json  quests/*.json  poses/*.json  schemas.ts
+└── tests/
+    ├── unit/   (vitest)
+    └── e2e/    (playwright smoke)
+```
+
+---
+
+## 4. Game Loop
+
+```ts
+const STEP = 1 / 60;
+let acc = 0;
+
+function frame(now: number) {
+  const dt = Math.min((now - last) / 1000, 0.25); // Spiralschutz
+  last = now;
+  acc += dt * time.scale;                          // Zeitlupe / Hit-Stop
+  input.poll();
+  while (acc >= STEP) {
+    game.fixedUpdate(STEP);   // Spieler → KI → Kampf → Physik → Quests
+    acc -= STEP;
+  }
+  game.render(acc / STEP);    // Interpolation, Animator, Kamera, UI, Render
+  requestAnimationFrame(frame);
+}
+```
+
+Reihenfolge in `fixedUpdate`: Eingabe-Befehle → Spieler-Zustandsmaschine → KI-Gehirne (gestaffelt nach Distanz) → Combat Director → Angriffe/Hitboxen → Physikschritt → Schadensauflösung → Events → Quests/Discovery.
+
+**Hit-Stop** setzt `time.scale` für 40–80 ms auf ~0,05; **Zeitlupe** nach perfektem Ausweichen auf 0,3.
+
+---
+
+## 5. Kampf-Technik
+
+### 5.1 Angriffsdefinition (Daten)
+
+```json
+{
+  "id": "sword_light_1",
+  "windup": 0.12, "active": 0.10, "recovery": 0.22,
+  "cancelInto": { "dodge": 0.6, "light": 0.75 },
+  "damage": 10, "stanceDamage": 5,
+  "hitbox": { "shape": "capsule", "radius": 0.35, "length": 1.8, "bone": "hand_r" },
+  "telegraph": "none", "parryable": true,
+  "pose": "sword_slash_r", "hitstop": 0.05, "sfx": "swing_light"
+}
+```
+
+### 5.2 Ablauf
+1. `AttackRunner` startet Angriff → Phase `windup` (Telegrafie-Effekt bei Gegnern).
+2. Phase `active` → Hitbox registriert im `HitboxSystem` (an Gelenk gebunden).
+3. Pro Simulationsschritt: Überlappung Hitbox ↔ Hurtboxen (Rapier-Shape-Query). Jedes Ziel einmal je Angriffs-Instanz.
+4. Treffer → `DamageSystem`: Parade? Block? I-Frames? → Schaden, Haltung, Rückstoß, Events.
+5. Phase `recovery` mit Cancel-Fenstern.
+
+### 5.3 Parade-Auflösung
+Parade wird **beim Treffer** geprüft: Spieler war im Paradezustand und dessen Start lag ≤ `parryWindow` vor dem Treffer und der Angriff ist `parryable` → Parade-Erfolg. So sind Netz-/Framezeitschwankungen irrelevant.
+
+---
+
+## 6. KI-Technik
+
+- **EnemyBrain** = hierarchische Zustandsmaschine: oben Wachsamkeit (Patrol/Suspicious/Search/Alert/Combat), darunter im Kampf Taktik (Approach/Circle/Attack/Retreat/Flank).
+- **Perception** prüft Sicht max. 10×/s pro Gegner, Geräusche ereignisgesteuert.
+- **CombatDirector** vergibt Tokens je Frame-Takt (5 Hz), mit Rückfallverzögerung und Zufallsfehlern.
+- **Navigation:** Navmesh je Chunk-Gruppe beim Laden; Pfade gecacht; Crowd-Steering für Gruppen (recast DetourCrowd).
+- **LOD der KI:**
+
+| Distanz | Update |
+|---|---|
+| < 40 m | voll, 60 Hz Bewegung, 10 Hz Wahrnehmung |
+| 40–120 m | 5 Hz, keine Wahrnehmung außer Alarm |
+| > 120 m | eingefroren / nur Patrouillen-Zeitstempel |
+
+---
+
+## 7. Figuren und Animation (Klötzchen)
+
+- **FigureRig:** `Object3D`-Hierarchie: `root → hips → (torso → head, arm_l → hand_l, arm_r → hand_r), leg_l, leg_r`. Jedes Teil ein eigenes Mesh, Materialien geteilt.
+- **Posen** als JSON (Euler-Winkel je Gelenk + Root-Offset). Clips = Folgen von Posen mit Zeiten und Easing.
+- **Animator:** spielt Clips, blendet (Crossfade 0,08–0,15 s), additive Schichten (Atmen, Treffer-Wackler), Squash & Stretch über Skalierung.
+- **Animation Events** (z. B. `hitbox_on`, `footstep`) kommen aus der Angriffsdefinition, **nicht** aus der Animation – Logik bleibt autoritativ.
+- Viele Figuren: gleiche Teilgeometrie → später `InstancedMesh` je Teiltyp (ab > 30 Figuren).
+
+---
+
+## 8. Welt
+
+### 8.1 Bausteine und Instancing
+- Jeder Baustein-Typ = eine Geometrie; Platzierungen als Instanzen pro Chunk (`InstancedMesh`), Farbe pro Instanz.
+- Statische Kollision: zusammengefasste Box-Collider pro Bauwerk, nicht pro Stein.
+- Zerstörbare Objekte: vorgefertigte „Zerlegung" in 10–40 Steine, beim Bruch als Rapier-Dynamikkörper für max. 3 s, dann ausblenden.
+
+### 8.2 Level-Workflow
+1. Insel in Blender bauen (Baustein-Bibliothek als verlinkte Assets).
+2. **Marker-Objekte** mit Custom Properties: `type=spawn|patrol|climb_edge|hide|viewpoint|interact|chest|nav_block`, Parameter als Properties.
+3. Export glTF → `tools/build-level.ts` konvertiert in Chunk-Dateien + `markers.json`, validiert (z. B. jede Patrouille hat ≥ 2 Punkte, jeder Viewpoint erreichbar).
+4. Navmesh-Generierung beim Build (nicht zur Laufzeit) und als Binärdatei gespeichert.
+
+### 8.3 Chunks
+- 64 × 64 m (Startwert), aktiver Radius 2 Chunks, sichtbarer Radius über LOD-Silhouetten.
+- Laden asynchron mit Vorhersage aus Laufrichtung.
+- Inseln = getrennte Pakete, Laden beim Ablegen des Schiffes.
+
+---
+
+## 9. Speichern
+
+```ts
+interface SaveGame {
+  version: number;            // Schema-Version
+  savedAt: string;
+  player: { pos: Vec3; island: string; level: number; xp: number; hp: number };
+  inventory: ItemInstance[]; equipment: Record<Slot, string | null>;
+  skills: string[]; flags: Record<string, boolean | number | string>;
+  quests: Record<string, QuestState>; world: { discovered: string[]; cleared: string[]; control: Record<string, number> };
+  bounty: { level: number; hunters: HunterState[] };
+}
+```
+- `migrations.ts`: Funktion pro Versionssprung (`v1 → v2`), Tests mit gespeicherten Beispiel-Saves.
+- 3 manuelle Slots + Autosave + Export/Import als Datei.
+
+---
+
+## 10. Performance-Budgets (Zielhardware: Mittelklasse-Laptop 2023, integrierte GPU)
+
+| Budget | Wert |
+|---|---|
+| Frame | 16,6 ms (Sim ≤ 4 ms, Render ≤ 10 ms) |
+| Draw Calls | < 300 |
+| Dreiecke sichtbar | < 1,5 Mio |
+| Aktive KI voll | ≤ 12 |
+| Schattenwerfende Lichter | 1 (Sonne, Cascaded/angepasste Shadow-Box) |
+| Texturen | Atlas, KTX2, max. 1024² |
+| Erst-Download | < 25 MB bis spielbar, je weitere Insel < 20 MB |
+| Speicher | < 1 GB |
+
+Messung automatisch: Debug-Overlay + `?bench`-Modus mit festem Kameraflug, Ergebnis in Konsole.
+
+---
+
+## 11. Bauen, Testen, Veröffentlichen
+
+```bash
+npm install          # Abhängigkeiten
+npm run dev          # Dev-Server (http://localhost:5173)
+npm test             # Vitest
+npm run test:e2e     # Playwright-Smoke-Test
+npm run lint         # ESLint + tsc --noEmit
+npm run assets       # Asset-Pipeline (Komprimierung, Level-Build)
+npm run build        # Produktionsbuild nach dist/
+npm run preview      # Build lokal testen
+```
+
+- **Definition of Done** je Aufgabe: Typprüfung grün, Tests grün, keine neuen Konsolenfehler, im Browser gespielt, `DEVELOPMENT_STATUS.md` aktualisiert.
+- Veröffentlichung: `dist/` ist rein statisch → beliebiges statisches Hosting (itch.io, Netlify, eigener Server). WASM mit korrektem MIME-Typ ausliefern.
+
+---
+
+## 12. Regeln für KI-gestützte Entwicklung
+
+Diese Regeln stehen zusätzlich in `CLAUDE.md`:
+
+1. Vor jeder Arbeit: `docs/DEVELOPMENT_STATUS.md` und die zuständige Spezifikation in `docs/specs/` lesen.
+2. Ein Auftrag = ein System oder eine klar umrissene Funktion. Keine Architekturänderungen nebenbei.
+3. Schnittstellen aus diesem Dokument nicht stillschweigend ändern – erst Dokument, dann Code.
+4. Keine Spielwerte im Code; neue Werte in `src/data` + Zod-Schema.
+5. Logik ohne Three.js-Abhängigkeit, wo möglich, und mit Unit-Tests.
+6. Keine Datei über ~400 Zeilen; keine Klasse mit mehr als einer Verantwortung.
+7. Keine neuen Abhängigkeiten ohne Begründung.
+8. Keine fremden Marken, Figuren, Namen oder Assets ohne Lizenz (siehe REVIEW K1); jede Fremd-Datei in `ASSETS_LICENSES.md`.
+9. Nach jeder Aufgabe: Status aktualisieren, bekannte Fehler eintragen.
