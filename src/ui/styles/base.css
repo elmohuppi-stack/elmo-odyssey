@@ -1,0 +1,25 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #111;
+  font-family: system-ui, sans-serif;
+}
+
+#game {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+}
+
+.fatal-error {
+  position: fixed;
+  inset: 1rem;
+  margin: 0;
+  padding: 1rem;
+  overflow: auto;
+  color: #ffb4b4;
+  background: rgba(0, 0, 0, 0.85);
+  white-space: pre-wrap;
+}

@@ -2,7 +2,7 @@
 
 *Codename `elmo-odyssey`* – ein Open-World-Action-RPG im antiken Griechenland, gebaut aus Spielzeugsteinen. Läuft direkt im Browser.
 
-> Status: **Konzeptphase** – Dokumentation steht, Code beginnt mit Phase 0 (siehe [docs/PLAN.md](docs/PLAN.md)).
+> Status: **Phase 0 (Fundament) umgesetzt** – Würfel auf Ebene mit Physik, Debug-Overlay (F1). Nächste Phase: Bewegung & Kamera (siehe [docs/PLAN.md](docs/PLAN.md)).
 
 ## Worum geht's?
 
@@ -39,7 +39,6 @@ Three.js · TypeScript · Vite · Rapier (Physik) · recast-navigation-js · Zod
 
 ## Loslegen
 
-> Die folgenden Befehle gelten ab Phase 0, sobald das Projekt aufgesetzt ist.
 
 ```bash
 npm install

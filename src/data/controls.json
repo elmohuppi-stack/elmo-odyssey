@@ -1,0 +1,99 @@
+{
+  "deadzone": 0.25,
+  "actions": {
+    "moveForward": [
+      {
+        "type": "key",
+        "code": "KeyW"
+      },
+      {
+        "type": "key",
+        "code": "ArrowUp"
+      },
+      {
+        "type": "padAxis",
+        "axis": 1,
+        "sign": -1
+      }
+    ],
+    "moveBack": [
+      {
+        "type": "key",
+        "code": "KeyS"
+      },
+      {
+        "type": "key",
+        "code": "ArrowDown"
+      },
+      {
+        "type": "padAxis",
+        "axis": 1,
+        "sign": 1
+      }
+    ],
+    "moveLeft": [
+      {
+        "type": "key",
+        "code": "KeyA"
+      },
+      {
+        "type": "key",
+        "code": "ArrowLeft"
+      },
+      {
+        "type": "padAxis",
+        "axis": 0,
+        "sign": -1
+      }
+    ],
+    "moveRight": [
+      {
+        "type": "key",
+        "code": "KeyD"
+      },
+      {
+        "type": "key",
+        "code": "ArrowRight"
+      },
+      {
+        "type": "padAxis",
+        "axis": 0,
+        "sign": 1
+      }
+    ],
+    "jump": [
+      {
+        "type": "key",
+        "code": "Space"
+      },
+      {
+        "type": "pad",
+        "button": 0
+      }
+    ],
+    "debugOverlay": [
+      {
+        "type": "key",
+        "code": "F1"
+      }
+    ],
+    "debugPause": [
+      {
+        "type": "key",
+        "code": "KeyP"
+      }
+    ],
+    "debugStep": [
+      {
+        "type": "key",
+        "code": "KeyO"
+      }
+    ],
+    "debugReset": [
+      {
+        "type": "key",
+        "code": "KeyR"
+      }
+    ]
+  }
+}
