@@ -160,6 +160,10 @@
       {
         "type": "pad",
         "button": 7
+      },
+      {
+        "type": "key",
+        "code": "KeyF"
       }
     ],
     "heavyAttack": [
@@ -170,6 +174,10 @@
       {
         "type": "pad",
         "button": 5
+      },
+      {
+        "type": "key",
+        "code": "KeyG"
       }
     ],
     "guard": [
