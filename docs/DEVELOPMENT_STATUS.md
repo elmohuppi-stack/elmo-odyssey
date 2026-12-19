@@ -14,7 +14,8 @@ Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 - Push auf `main` deployt automatisch (GitHub Actions → Server baut das Dockerfile). Slug `pelagos`, Container `pelagos-web`.
 - `vite.config.ts`: `base: './'`, damit die Seite unter dem Unterpfad lädt.
 - Keine Tests in der Pipeline: `npm run lint` und `npm test` vor jedem Push selbst laufen lassen.
-- Offen: lokaler Container-Build nicht geprüft (Docker-Daemon lief nicht), Hub-Karte siehe Abschnitt unten.
+- Hub-Karte im Repo `games` eingetragen (Commit `91c563c`), Startseite zeigt Pelagos.
+- Offen: lokaler Container-Build nicht geprüft (Docker-Daemon lief nicht); der Server-Build ist mit dem ersten Deploy grün.
 
 ## Erledigt
 
