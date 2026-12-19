@@ -102,8 +102,8 @@ Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 | Ducken | C oder Strg | B |
 | Debug-Overlay | F1 | – |
 | Pause / Einzelschritt / Spieler zurücksetzen | P / O / R | – |
-| Leichter Angriff (Kombo, 3 Schläge) | Linke Maustaste | RT |
-| Schwerer Angriff | Rechte Maustaste | RB |
+| Leichter Angriff (Kombo, 3 Schläge) | Linke Maustaste oder F | RT |
+| Schwerer Angriff | Rechte Maustaste oder G | RB |
 | Ausweichen | E | X |
 | Parade (kurz tippen) / Block (halten) | Q | LB |
 
@@ -111,8 +111,9 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 
 ### Kampf-Feinschliff (Runde nach Playtest-Eindruck)
 - [x] Pausen- und Hilfemenü über Esc bzw. Gamepad-Start: alle Tasten, Weiter, Neustart; Startnotiz mit den Basistasten (`ui/PauseMenu.ts`, `controls.json` → `menuHintSeconds`)
-- [x] Speer: Lauf-Arm mit fester Haltung (walk, run, sprint), damit der Speer nicht mehr schlägt
-- [x] Stoß-Clip `thrust` für die beiden leichten Schläge; der dritte Schlag bleibt Schwung
+- [x] Spieler trägt jetzt ein Schwert statt Speer (`look.json`). Lauf-Arm mit fester Haltung (walk, run, sprint)
+- [x] Angriffs-Clips: `slashR` und `slashL` für die Schläge 1 und 2 (Schwerthiebe mit Oberkörper-Drehung), `thrust` für Schlag 3, `heavy` mit Ausholen über Kopf
+- [x] Tastatur für Angriffe: **F** leicht, **G** schwer (zusätzlich zu Maus und Gamepad)
 - [x] Ausweichen als Rollen-Pose (Oberkörper vor, Beine angezogen, kurz tiefer)
 - [x] Zeitlupen-Darstellung nach perfektem Ausweichen (entsättigtes Bild, dunkler Rand, nur Darstellung)
 - [ ] Adrenalin-Fähigkeiten (Stierstoß, Wirbel der Winde) – Phase 2b laut Spezifikation §2

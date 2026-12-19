@@ -18,7 +18,7 @@
       "parryable": true,
       "knockback": 0.4,
       "hitStop": 0.05,
-      "pose": "thrust"
+      "pose": "slashR"
     },
     {
       "id": "light2",
@@ -38,7 +38,7 @@
       "parryable": true,
       "knockback": 0.5,
       "hitStop": 0.05,
-      "pose": "thrust"
+      "pose": "slashL"
     },
     {
       "id": "light3",
@@ -58,7 +58,7 @@
       "parryable": true,
       "knockback": 1.0,
       "hitStop": 0.06,
-      "pose": "slash"
+      "pose": "thrust"
     },
     {
       "id": "heavy",
