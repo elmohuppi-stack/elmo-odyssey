@@ -94,6 +94,62 @@
         "type": "key",
         "code": "KeyR"
       }
+    ],
+    "sprint": [
+      {
+        "type": "key",
+        "code": "ShiftLeft"
+      },
+      {
+        "type": "key",
+        "code": "ShiftRight"
+      },
+      {
+        "type": "pad",
+        "button": 10
+      }
+    ],
+    "crouch": [
+      {
+        "type": "key",
+        "code": "KeyC"
+      },
+      {
+        "type": "key",
+        "code": "ControlLeft"
+      },
+      {
+        "type": "pad",
+        "button": 1
+      }
+    ],
+    "lookLeft": [
+      {
+        "type": "padAxis",
+        "axis": 2,
+        "sign": -1
+      }
+    ],
+    "lookRight": [
+      {
+        "type": "padAxis",
+        "axis": 2,
+        "sign": 1
+      }
+    ],
+    "lookUp": [
+      {
+        "type": "padAxis",
+        "axis": 3,
+        "sign": -1
+      }
+    ],
+    "lookDown": [
+      {
+        "type": "padAxis",
+        "axis": 3,
+        "sign": 1
+      }
     ]
   }
 }

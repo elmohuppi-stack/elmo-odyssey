@@ -59,17 +59,19 @@ elmo-odyssey/
 │   ├── main.ts
 │   ├── core/          Game.ts  GameLoop.ts  EventBus.ts  Time.ts  Random.ts
 │   ├── input/         InputManager.ts  ActionMap.ts  GamepadSource.ts
-│   ├── rendering/     Renderer.ts  SceneManager.ts  CameraRig.ts  Lighting.ts
+│   ├── rendering/     Renderer.ts  WorldView.ts  SceneManager.ts  Lighting.ts
 │   │                  AssetManager.ts  BrickInstancer.ts  Effects.ts
-│   ├── physics/       PhysicsWorld.ts  CharacterBody.ts  Debris.ts
-│   ├── figure/        FigureRig.ts  PoseLibrary.ts  Animator.ts  EquipmentVisuals.ts
-│   ├── player/        Player.ts  PlayerStateMachine.ts  Locomotion.ts  Climbing.ts
+│   ├── physics/       PhysicsWorld.ts  CharacterBody.ts  CameraCollision.ts  Debris.ts
+│   ├── camera/        OrbitCamera.ts  CameraModes.ts
+│   ├── animation/     ClipSampler.ts  Animator.ts
+│   ├── figure/        FigureRig.ts  PoseLibrary.ts  EquipmentVisuals.ts
+│   ├── player/        Player.ts  LocomotionState.ts  Locomotion.ts  JumpBuffer.ts  MoveIntent.ts  Climbing.ts
 │   ├── combat/        AttackRunner.ts  HitboxSystem.ts  DamageSystem.ts
 │   │                  ParrySystem.ts  DodgeSystem.ts  AbilitySystem.ts  TargetLock.ts
 │   ├── ai/            Enemy.ts  EnemyBrain.ts  Perception.ts  CombatDirector.ts
 │   │                  Navigation.ts  Patrol.ts  AlertSystem.ts
 │   ├── stealth/       Stealth.ts  Assassination.ts  NoiseEvents.ts  Hiding.ts
-│   ├── world/         WorldManager.ts  ChunkManager.ts  LevelLoader.ts  Markers.ts
+│   ├── world/         TestWorld.ts  WorldManager.ts  ChunkManager.ts  LevelLoader.ts  Markers.ts
 │   │                  Interactables.ts  Discovery.ts  Water.ts  Destructibles.ts
 │   ├── rpg/           Stats.ts  Inventory.ts  Equipment.ts  Loot.ts  Leveling.ts  SkillTree.ts
 │   ├── quests/        QuestManager.ts  Conditions.ts  Dialogue.ts  Flags.ts
@@ -78,8 +80,9 @@ elmo-odyssey/
 │   ├── save/          SaveManager.ts  migrations.ts
 │   ├── ui/            Hud.ts  Menus/  MapView.ts  styles/
 │   ├── debug/         DebugOverlay.ts  DebugDraw.ts
-│   └── data/          weapons.json  enemies.json  abilities.json  attacks.json
-│                      loot.json  quests/*.json  poses/*.json  schemas.ts
+│   └── data/          config.json  controls.json  player.json  camera.json  animations.json
+│                      testWorld.json  schemas.ts  loadData.ts  weapons.json  enemies.json
+│                      abilities.json  attacks.json  loot.json  quests/*.json
 └── tests/
     ├── unit/   (vitest)
     └── e2e/    (playwright smoke)

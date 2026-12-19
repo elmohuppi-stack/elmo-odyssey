@@ -3,7 +3,7 @@ export type DebugCommand =
   | { type: 'setPaused'; paused: boolean }
   | { type: 'step' }
   | { type: 'setTimeScale'; scale: number }
-  | { type: 'resetCube' }
+  | { type: 'resetPlayer' }
   | { type: 'setPhysicsDebug'; visible: boolean };
 
 export interface SimState {

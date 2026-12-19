@@ -1,11 +1,23 @@
 import { z } from 'zod';
 import configJson from './config.json';
 import controlsJson from './controls.json';
+import playerJson from './player.json';
+import cameraJson from './camera.json';
+import animationsJson from './animations.json';
+import testWorldJson from './testWorld.json';
 import {
+  AnimationsConfigSchema,
+  CameraConfigSchema,
   ControlsConfigSchema,
   GameConfigSchema,
+  PlayerConfigSchema,
+  TestWorldSchema,
+  type AnimationsConfig,
+  type CameraConfig,
   type ControlsConfig,
   type GameConfig,
+  type PlayerConfig,
+  type TestWorld,
 } from './schemas';
 
 /** Validiert rohe Daten gegen ein Schema und wirft bei Fehlern eine lesbare Meldung. */
@@ -20,18 +32,22 @@ export function parseData<T>(schema: z.ZodType<T>, raw: unknown, source: string)
   return result.data;
 }
 
-export function parseGameConfig(raw: unknown): GameConfig {
-  return parseData(GameConfigSchema, raw, 'config.json');
-}
+export const parseGameConfig = (raw: unknown): GameConfig =>
+  parseData(GameConfigSchema, raw, 'config.json');
+export const parseControlsConfig = (raw: unknown): ControlsConfig =>
+  parseData(ControlsConfigSchema, raw, 'controls.json');
+export const parsePlayerConfig = (raw: unknown): PlayerConfig =>
+  parseData(PlayerConfigSchema, raw, 'player.json');
+export const parseCameraConfig = (raw: unknown): CameraConfig =>
+  parseData(CameraConfigSchema, raw, 'camera.json');
+export const parseAnimationsConfig = (raw: unknown): AnimationsConfig =>
+  parseData(AnimationsConfigSchema, raw, 'animations.json');
+export const parseTestWorld = (raw: unknown): TestWorld =>
+  parseData(TestWorldSchema, raw, 'testWorld.json');
 
-export function parseControlsConfig(raw: unknown): ControlsConfig {
-  return parseData(ControlsConfigSchema, raw, 'controls.json');
-}
-
-export function loadGameConfig(): GameConfig {
-  return parseGameConfig(configJson);
-}
-
-export function loadControlsConfig(): ControlsConfig {
-  return parseControlsConfig(controlsJson);
-}
+export const loadGameConfig = (): GameConfig => parseGameConfig(configJson);
+export const loadControlsConfig = (): ControlsConfig => parseControlsConfig(controlsJson);
+export const loadPlayerConfig = (): PlayerConfig => parsePlayerConfig(playerJson);
+export const loadCameraConfig = (): CameraConfig => parseCameraConfig(cameraJson);
+export const loadAnimationsConfig = (): AnimationsConfig => parseAnimationsConfig(animationsJson);
+export const loadTestWorld = (): TestWorld => parseTestWorld(testWorldJson);

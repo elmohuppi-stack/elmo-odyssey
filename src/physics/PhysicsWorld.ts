@@ -1,24 +1,9 @@
-import RAPIER, { type RigidBody, type World } from '@dimforge/rapier3d-compat';
-
-export interface Vec3 {
-  x: number;
-  y: number;
-  z: number;
-}
-
-export interface Quat {
-  x: number;
-  y: number;
-  z: number;
-  w: number;
-}
+import RAPIER, { type Collider, type World } from '@dimforge/rapier3d-compat';
+import { DEG_TO_RAD, type Vec3 } from '../core/math';
 
 /** Dünne Hülle um die Rapier-Welt. Kennt keine Three.js-Objekte. */
 export class PhysicsWorld {
-  private constructor(
-    readonly world: World,
-    readonly stepSeconds: number,
-  ) {}
+  private constructor(readonly world: World) {}
 
   static async create(
     gravity: readonly [number, number, number],
@@ -27,40 +12,39 @@ export class PhysicsWorld {
     await RAPIER.init();
     const world = new RAPIER.World({ x: gravity[0], y: gravity[1], z: gravity[2] });
     world.timestep = stepSeconds;
-    return new PhysicsWorld(world, stepSeconds);
+    return new PhysicsWorld(world);
   }
 
+  /** Ein Physikschritt. Aktualisiert auch die Abfragestruktur für Raycasts und Character-Controller. */
   step(): void {
     this.world.step();
   }
 
-  /** Statischer Quader mit Mittelpunkt `center` und halben Kantenlängen `halfExtents`. */
-  createFixedCuboid(center: Vec3, halfExtents: Vec3): RigidBody {
+  /**
+   * Statischer Quader. `rotationXDeg` kippt ihn um die X-Achse (positiv: −Z-Ende nach oben).
+   */
+  createFixedBox(center: Vec3, halfExtents: Vec3, rotationXDeg = 0): Collider {
+    const angle = rotationXDeg * DEG_TO_RAD;
     const body = this.world.createRigidBody(
-      RAPIER.RigidBodyDesc.fixed().setTranslation(center.x, center.y, center.z),
+      RAPIER.RigidBodyDesc.fixed()
+        .setTranslation(center.x, center.y, center.z)
+        .setRotation({ x: Math.sin(angle / 2), y: 0, z: 0, w: Math.cos(angle / 2) }),
     );
-    this.world.createCollider(
+    return this.world.createCollider(
       RAPIER.ColliderDesc.cuboid(halfExtents.x, halfExtents.y, halfExtents.z),
       body,
     );
-    return body;
   }
 
-  /** Dynamischer Quader; die Dichte wird aus `mass` und dem Volumen berechnet. */
-  createDynamicCuboid(center: Vec3, halfExtents: Vec3, mass: number): RigidBody {
+  /** Statischer Zylinder mit vertikaler Achse. */
+  createFixedCylinder(center: Vec3, halfHeight: number, radius: number): Collider {
     const body = this.world.createRigidBody(
-      RAPIER.RigidBodyDesc.dynamic()
-        .setTranslation(center.x, center.y, center.z)
-        .setCanSleep(false),
+      RAPIER.RigidBodyDesc.fixed().setTranslation(center.x, center.y, center.z),
     );
-    const volume = 8 * halfExtents.x * halfExtents.y * halfExtents.z;
-    const collider = RAPIER.ColliderDesc.cuboid(halfExtents.x, halfExtents.y, halfExtents.z);
-    collider.setDensity(mass / volume);
-    this.world.createCollider(collider, body);
-    return body;
+    return this.world.createCollider(RAPIER.ColliderDesc.cylinder(halfHeight, radius), body);
   }
 
-  /** Liefert Linien-Daten für die Wireframe-Anzeige (Positionen und RGBA-Farben). */
+  /** Linien-Daten für die Wireframe-Anzeige (Positionen und RGBA-Farben). */
   debugRender(): { vertices: Float32Array; colors: Float32Array } {
     const buffers = this.world.debugRender();
     return { vertices: buffers.vertices, colors: buffers.colors };

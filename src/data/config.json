@@ -8,23 +8,6 @@
   },
   "rendering": {
     "background": "#9fd3e6",
-    "fov": 45,
-    "cameraPosition": [10, 7, 14],
-    "cameraTarget": [0, 1, 0]
-  },
-  "sandbox": {
-    "ground": {
-      "halfSize": 20,
-      "thickness": 0.5,
-      "color": "#c8b68a"
-    },
-    "cube": {
-      "size": 1,
-      "mass": 1,
-      "startPosition": [0, 5, 0],
-      "color": "#e0a040",
-      "moveSpeed": 6,
-      "jumpSpeed": 6
-    }
+    "fov": 45
   }
 }

@@ -1,12 +1,30 @@
 import './ui/styles/base.css';
-import { Game } from './core/Game';
-import { loadControlsConfig, loadGameConfig } from './data/loadData';
+import { Game, type GameData } from './core/Game';
+import {
+  loadAnimationsConfig,
+  loadCameraConfig,
+  loadControlsConfig,
+  loadGameConfig,
+  loadPlayerConfig,
+  loadTestWorld,
+} from './data/loadData';
 
 function showFatalError(message: string): void {
   const box = document.createElement('pre');
   box.className = 'fatal-error';
   box.textContent = message;
   document.body.appendChild(box);
+}
+
+function loadAllData(): GameData {
+  return {
+    config: loadGameConfig(),
+    controls: loadControlsConfig(),
+    player: loadPlayerConfig(),
+    camera: loadCameraConfig(),
+    animations: loadAnimationsConfig(),
+    world: loadTestWorld(),
+  };
 }
 
 async function main(): Promise<void> {
@@ -18,8 +36,7 @@ async function main(): Promise<void> {
   const game = await Game.create({
     canvas,
     overlayParent: document.body,
-    config: loadGameConfig(),
-    controls: loadControlsConfig(),
+    data: loadAllData(),
   });
   game.start();
 }

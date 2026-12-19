@@ -4,11 +4,15 @@ import { z } from 'zod';
 
 const Vec3Schema = z.tuple([z.number(), z.number(), z.number()]);
 const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+const NonNegative = z.number().nonnegative();
+const Positive = z.number().positive();
+
+// ---------------------------------------------------------------- config.json
 
 export const GameConfigSchema = z.object({
   simulation: z.object({
     hz: z.number().int().positive(),
-    maxFrameSeconds: z.number().positive(),
+    maxFrameSeconds: Positive,
   }),
   physics: z.object({
     gravity: Vec3Schema,
@@ -16,26 +20,11 @@ export const GameConfigSchema = z.object({
   rendering: z.object({
     background: HexColorSchema,
     fov: z.number().positive().max(180),
-    cameraPosition: Vec3Schema,
-    cameraTarget: Vec3Schema,
-  }),
-  sandbox: z.object({
-    ground: z.object({
-      halfSize: z.number().positive(),
-      thickness: z.number().positive(),
-      color: HexColorSchema,
-    }),
-    cube: z.object({
-      size: z.number().positive(),
-      mass: z.number().positive(),
-      startPosition: Vec3Schema,
-      color: HexColorSchema,
-      moveSpeed: z.number().nonnegative(),
-      jumpSpeed: z.number().nonnegative(),
-    }),
   }),
 });
 export type GameConfig = z.infer<typeof GameConfigSchema>;
+
+// ------------------------------------------------------------- controls.json
 
 const BindingSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('key'), code: z.string().min(1) }),
@@ -54,3 +43,170 @@ export const ControlsConfigSchema = z.object({
   actions: z.record(z.string().min(1), z.array(BindingSchema).min(1)),
 });
 export type ControlsConfig = z.infer<typeof ControlsConfigSchema>;
+
+// ------------------------------------------------------------- player.json
+
+export const PlayerConfigSchema = z.object({
+  capsule: z.object({ halfHeight: Positive, radius: Positive }),
+  spawn: Vec3Schema,
+  speeds: z.object({ walk: Positive, run: Positive, sprint: Positive, crouch: Positive }),
+  acceleration: z.object({ ground: Positive, air: Positive }),
+  gravity: Positive,
+  jump: z.object({ height: Positive, coyoteTime: NonNegative, bufferTime: NonNegative }),
+  intensity: z.object({ run: z.number().min(0.05).max(0.95), idleSpeed: NonNegative }),
+  landTime: NonNegative,
+  turnSpeedDeg: Positive,
+  controller: z.object({
+    offset: NonNegative,
+    stepHeight: NonNegative,
+    stepMinWidth: NonNegative,
+    maxSlopeClimbDeg: z.number().min(0).max(89),
+    minSlopeSlideDeg: z.number().min(0).max(89),
+    snapToGround: NonNegative,
+  }),
+});
+export type PlayerConfig = z.infer<typeof PlayerConfigSchema>;
+
+// ------------------------------------------------------------- camera.json
+
+const CameraModeSchema = z.object({
+  distance: Positive,
+  height: NonNegative,
+  shoulder: z.number(),
+});
+
+export const CameraConfigSchema = z
+  .object({
+    startYawDeg: z.number(),
+    startPitchDeg: z.number(),
+    pitchLimitsDeg: z.tuple([z.number(), z.number()]),
+    lookSpeed: z.object({ mouse: Positive, stick: Positive }),
+    smoothing: z.object({ follow: Positive, zoomIn: Positive, zoomOut: Positive }),
+    collision: z.object({ radius: Positive, margin: NonNegative, minDistance: Positive }),
+    transitionSeconds: NonNegative,
+    modes: z.object({
+      explore: CameraModeSchema,
+      combat: CameraModeSchema,
+      climb: CameraModeSchema,
+      ship: CameraModeSchema,
+      assassination: CameraModeSchema,
+    }),
+  })
+  .refine((c) => c.pitchLimitsDeg[0] < c.pitchLimitsDeg[1], {
+    error: 'pitchLimitsDeg: Minimum muss kleiner als Maximum sein',
+    path: ['pitchLimitsDeg'],
+  });
+export type CameraConfig = z.infer<typeof CameraConfigSchema>;
+export type CameraModeName = keyof CameraConfig['modes'];
+
+// -------------------------------------------------------- animations.json
+
+const JointSchema = z.tuple([z.number(), z.number(), z.number()]).default([0, 0, 0]);
+
+/** Eine Pose: Hüfthöhe plus Euler-Winkel (Grad) je Gelenk. Fehlende Gelenke sind 0. */
+export const PoseSchema = z.object({
+  hipsY: z.number().default(0),
+  torso: JointSchema,
+  head: JointSchema,
+  armL: JointSchema,
+  armR: JointSchema,
+  legL: JointSchema,
+  legR: JointSchema,
+});
+export type Pose = z.infer<typeof PoseSchema>;
+
+const KeyframeSchema = PoseSchema.extend({
+  t: NonNegative,
+});
+
+const ClipSchema = z
+  .object({
+    loop: z.boolean(),
+    duration: Positive,
+    keys: z.array(KeyframeSchema).min(1),
+  })
+  .superRefine((clip, ctx) => {
+    const first = clip.keys[0];
+    if (first && first.t !== 0) {
+      ctx.addIssue({ code: 'custom', message: 'erster Keyframe muss t = 0 haben', path: ['keys'] });
+    }
+    for (let i = 1; i < clip.keys.length; i++) {
+      const prev = clip.keys[i - 1];
+      const cur = clip.keys[i];
+      if (prev && cur && cur.t <= prev.t) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Keyframes müssen aufsteigend sortiert sein (Index ${String(i)})`,
+          path: ['keys', i, 't'],
+        });
+      }
+    }
+    const last = clip.keys[clip.keys.length - 1];
+    if (last && last.t > clip.duration) {
+      ctx.addIssue({ code: 'custom', message: 'Keyframe liegt nach der Dauer', path: ['keys'] });
+    }
+  });
+
+const LocomotionStateNames = [
+  'idle',
+  'walk',
+  'run',
+  'sprint',
+  'crouch',
+  'jump',
+  'fall',
+  'land',
+] as const;
+
+export const AnimationsConfigSchema = z
+  .object({
+    blendSeconds: NonNegative,
+    stateClips: z.object(
+      Object.fromEntries(LocomotionStateNames.map((name) => [name, z.string().min(1)])) as Record<
+        (typeof LocomotionStateNames)[number],
+        z.ZodString
+      >,
+    ),
+    clips: z.record(z.string().min(1), ClipSchema),
+  })
+  .superRefine((config, ctx) => {
+    for (const [state, clipName] of Object.entries(config.stateClips)) {
+      if (!(clipName in config.clips)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Clip "${clipName}" für Zustand "${state}" fehlt in clips`,
+          path: ['stateClips', state],
+        });
+      }
+    }
+  });
+export type AnimationsConfig = z.infer<typeof AnimationsConfigSchema>;
+export type LocomotionStateName = (typeof LocomotionStateNames)[number];
+export { LocomotionStateNames };
+export type AnimationClip = z.infer<typeof ClipSchema>;
+
+// -------------------------------------------------------- testWorld.json
+
+const BoxSchema = z.object({
+  id: z.string().min(1),
+  center: Vec3Schema,
+  halfExtents: Vec3Schema,
+  rotationXDeg: z.number().default(0),
+  color: HexColorSchema,
+});
+
+const CylinderSchema = z.object({
+  id: z.string().min(1),
+  center: Vec3Schema,
+  radius: Positive,
+  halfHeight: Positive,
+  color: HexColorSchema,
+});
+
+export const TestWorldSchema = z.object({
+  boxes: z.array(BoxSchema),
+  cylinders: z.array(CylinderSchema),
+});
+export type TestWorld = z.infer<typeof TestWorldSchema>;
+export type WorldBox = z.infer<typeof BoxSchema>;
+export type WorldCylinder = z.infer<typeof CylinderSchema>;

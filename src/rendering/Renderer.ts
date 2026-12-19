@@ -3,7 +3,7 @@ import type { GameConfig } from '../data/schemas';
 
 export type RenderingConfig = GameConfig['rendering'];
 
-/** Besitzt WebGL-Renderer, Szene und Kamera. Keine Spiellogik. */
+/** Besitzt WebGL-Renderer, Szene und Kamera. Keine Spiellogik: die Kamera setzt der Aufrufer. */
 export class Renderer {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
@@ -18,10 +18,7 @@ export class Renderer {
     this.webgl.shadowMap.type = THREE.PCFShadowMap;
     this.scene.background = new THREE.Color(config.background);
 
-    this.camera = new THREE.PerspectiveCamera(config.fov, 1, 0.1, 500);
-    this.camera.position.set(...config.cameraPosition);
-    this.camera.lookAt(...config.cameraTarget);
-
+    this.camera = new THREE.PerspectiveCamera(config.fov, 1, 0.1, 300);
     this.addLights();
     this.resize();
     window.addEventListener('resize', this.onResize);
@@ -58,15 +55,15 @@ export class Renderer {
     this.scene.add(hemisphere);
 
     const sun = new THREE.DirectionalLight(0xffffff, 2);
-    sun.position.set(8, 15, 6);
+    sun.position.set(12, 25, 8);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.left = -15;
-    sun.shadow.camera.right = 15;
-    sun.shadow.camera.top = 15;
-    sun.shadow.camera.bottom = -15;
+    sun.shadow.camera.left = -30;
+    sun.shadow.camera.right = 30;
+    sun.shadow.camera.top = 30;
+    sun.shadow.camera.bottom = -30;
     sun.shadow.camera.near = 1;
-    sun.shadow.camera.far = 50;
+    sun.shadow.camera.far = 90;
     this.scene.add(sun);
   }
 }

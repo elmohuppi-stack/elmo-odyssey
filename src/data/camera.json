@@ -1,0 +1,47 @@
+{
+  "startYawDeg": 0,
+  "startPitchDeg": 15,
+  "pitchLimitsDeg": [-20, 60],
+  "lookSpeed": {
+    "mouse": 0.0025,
+    "stick": 2.5
+  },
+  "smoothing": {
+    "follow": 12,
+    "zoomIn": 15,
+    "zoomOut": 4
+  },
+  "collision": {
+    "radius": 0.2,
+    "margin": 0.1,
+    "minDistance": 0.8
+  },
+  "transitionSeconds": 0.4,
+  "modes": {
+    "explore": {
+      "distance": 4.5,
+      "height": 1.6,
+      "shoulder": 0.6
+    },
+    "combat": {
+      "distance": 5.5,
+      "height": 1.8,
+      "shoulder": 0.8
+    },
+    "climb": {
+      "distance": 3.5,
+      "height": 1,
+      "shoulder": 0.4
+    },
+    "ship": {
+      "distance": 9,
+      "height": 3,
+      "shoulder": 0
+    },
+    "assassination": {
+      "distance": 2.5,
+      "height": 1.4,
+      "shoulder": 0.5
+    }
+  }
+}

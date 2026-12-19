@@ -1,40 +1,69 @@
-import type { ControlsConfig, GameConfig } from '../data/schemas';
+import type {
+  AnimationsConfig,
+  CameraConfig,
+  ControlsConfig,
+  GameConfig,
+  PlayerConfig,
+  TestWorld,
+} from '../data/schemas';
 import { ActionMap } from '../input/ActionMap';
 import { InputManager } from '../input/InputManager';
 import { DebugOverlay } from '../debug/DebugOverlay';
 import { PhysicsDebugDraw } from '../debug/PhysicsDebugDraw';
+import { CameraCollision } from '../physics/CameraCollision';
 import { PhysicsWorld } from '../physics/PhysicsWorld';
 import { Renderer } from '../rendering/Renderer';
-import { SandboxView } from '../rendering/SandboxView';
-import { Sandbox, type SandboxInput } from '../world/Sandbox';
+import { WorldView } from '../rendering/WorldView';
+import { buildTestWorldPhysics } from '../world/TestWorld';
+import { Animator } from '../animation/Animator';
+import { FigureRig } from '../figure/FigureRig';
+import { CameraModes } from '../camera/CameraModes';
+import { OrbitCamera } from '../camera/OrbitCamera';
+import { Player } from '../player/Player';
+import { buildMoveIntent } from '../player/MoveIntent';
+import { clamp01, lerp, type Vec3 } from './math';
 import { EventBus } from './EventBus';
 import { FixedStepper } from './FixedStepper';
 import { GameLoop } from './GameLoop';
 import type { DebugCommand, GameEvents } from './events';
 import { TimeControl } from './TimeControl';
 
+/** Alle Daten, die das Spiel beim Start braucht. Stammen aus `src/data`. */
+export interface GameData {
+  readonly config: GameConfig;
+  readonly controls: ControlsConfig;
+  readonly player: PlayerConfig;
+  readonly camera: CameraConfig;
+  readonly animations: AnimationsConfig;
+  readonly world: TestWorld;
+}
+
 export interface GameOptions {
-  canvas: HTMLCanvasElement;
-  overlayParent: HTMLElement;
-  config: GameConfig;
-  controls: ControlsConfig;
+  readonly canvas: HTMLCanvasElement;
+  readonly overlayParent: HTMLElement;
+  readonly data: GameData;
 }
 
 interface GameParts {
-  readonly config: GameConfig;
+  readonly data: GameData;
   readonly actions: ActionMap;
   readonly input: InputManager;
   readonly physics: PhysicsWorld;
   readonly renderer: Renderer;
-  readonly sandbox: Sandbox;
-  readonly view: SandboxView;
+  readonly worldView: WorldView;
+  readonly player: Player;
+  readonly figure: FigureRig;
+  readonly animator: Animator;
+  readonly modes: CameraModes;
+  readonly orbit: OrbitCamera;
+  readonly cameraCollision: CameraCollision;
   readonly debugDraw: PhysicsDebugDraw;
   readonly overlay: DebugOverlay;
 }
 
 /**
  * Verdrahtet die Systeme und führt die Hauptschleife aus (BAU §4):
- * Eingabe → feste Simulationsschritte → Interpolation → Rendering.
+ * Eingabe → feste Simulationsschritte (Figur, Physik) → Darstellung mit Interpolation (Figur, Kamera).
  */
 export class Game {
   private readonly time = new TimeControl();
@@ -47,7 +76,7 @@ export class Game {
     private readonly parts: GameParts,
     private readonly events: EventBus<GameEvents>,
   ) {
-    const { simulation } = parts.config;
+    const { simulation } = parts.data.config;
     this.stepper = new FixedStepper(1 / simulation.hz, simulation.maxFrameSeconds);
     this.loop = new GameLoop((delta) => {
       this.frame(delta);
@@ -60,20 +89,50 @@ export class Game {
   }
 
   static async create(options: GameOptions): Promise<Game> {
-    const { config, controls } = options;
+    const { data } = options;
     const events = new EventBus<GameEvents>();
 
-    const physics = await PhysicsWorld.create(config.physics.gravity, 1 / config.simulation.hz);
-    const renderer = new Renderer(options.canvas, config.rendering);
-    const sandbox = new Sandbox(physics, config.sandbox);
-    const view = new SandboxView(renderer.scene, config.sandbox);
+    const physics = await PhysicsWorld.create(
+      data.config.physics.gravity,
+      1 / data.config.simulation.hz,
+    );
+    buildTestWorldPhysics(physics, data.world);
+    const player = new Player(physics, data.player);
+    physics.step();
+
+    const renderer = new Renderer(options.canvas, data.config.rendering);
+    const worldView = new WorldView(renderer.scene, data.world);
+    const figure = new FigureRig();
+    renderer.scene.add(figure.root);
+
+    const orbit = new OrbitCamera(data.camera, data.camera.modes.explore.distance);
+    const cameraCollision = new CameraCollision(
+      physics,
+      data.camera.collision.radius,
+      player.shape,
+    );
     const debugDraw = new PhysicsDebugDraw(renderer.scene);
     const overlay = new DebugOverlay(events, options.overlayParent);
-    const actions = new ActionMap(controls);
+    const actions = new ActionMap(data.controls);
     const input = new InputManager(actions, options.canvas);
 
     return new Game(
-      { config, actions, input, physics, renderer, sandbox, view, debugDraw, overlay },
+      {
+        data,
+        actions,
+        input,
+        physics,
+        renderer,
+        worldView,
+        player,
+        figure,
+        animator: new Animator(data.animations),
+        modes: new CameraModes(data.camera),
+        orbit,
+        cameraCollision,
+        debugDraw,
+        overlay,
+      },
       events,
     );
   }
@@ -94,55 +153,121 @@ export class Game {
     for (const fn of this.detachFns.splice(0)) fn();
     this.parts.overlay.dispose();
     this.parts.debugDraw.dispose();
-    this.parts.view.dispose();
+    this.parts.figure.dispose();
+    this.parts.worldView.dispose();
     this.parts.renderer.dispose();
     this.parts.physics.dispose();
     this.events.clear();
   }
 
   private frame(rawSeconds: number): void {
-    const { input, overlay, renderer, debugDraw, physics, view, sandbox } = this.parts;
+    const { input, overlay } = this.parts;
 
     overlay.frameBegin();
     input.poll();
     this.handleActions();
 
-    const steps = this.stepper.consume(this.time.scaledFrameSeconds(rawSeconds));
+    const simSeconds = this.time.scaledFrameSeconds(rawSeconds);
+    const steps = this.stepper.consume(simSeconds);
     for (let i = 0; i < steps; i++) {
       this.fixedUpdate();
     }
-
     let alpha = this.stepper.alpha;
     if (this.time.takeSingleStep()) {
       this.fixedUpdate();
       alpha = 1;
     }
 
-    view.sync(sandbox.poses, alpha);
-    debugDraw.update(physics);
-    renderer.render();
-    overlay.frameEnd({ drawCalls: renderer.drawCalls, triangles: renderer.triangles });
+    this.updateCamera(rawSeconds);
+    this.updateView(simSeconds, rawSeconds, alpha);
+    this.parts.debugDraw.update(this.parts.physics);
+    this.parts.renderer.render();
+    overlay.frameEnd({
+      drawCalls: this.parts.renderer.drawCalls,
+      triangles: this.parts.renderer.triangles,
+      playerState: this.parts.player.state,
+      grounded: this.parts.player.grounded,
+      footPosition: this.footPosition(),
+    });
   }
 
-  /** Eine feste Simulationsrunde: Eingaben als Befehle an die Sandbox geben. */
+  /** Eine feste Simulationsrunde: Eingabe in Bewegungswunsch übersetzen, Figur und Physik weiterschalten. */
   private fixedUpdate(): void {
-    const { input, sandbox } = this.parts;
-    const simInput: SandboxInput = {
-      moveX: input.value('moveRight') - input.value('moveLeft'),
-      moveZ: input.value('moveBack') - input.value('moveForward'),
-      jump: this.jumpQueued,
-    };
+    const { input, orbit, player, physics, data } = this.parts;
+    const intent = buildMoveIntent(
+      {
+        x: input.value('moveRight') - input.value('moveLeft'),
+        y: input.value('moveForward') - input.value('moveBack'),
+      },
+      { forward: orbit.forwardFlat, right: orbit.rightFlat },
+      {
+        sprint: input.isDown('sprint'),
+        crouch: input.isDown('crouch'),
+        jumpPressed: this.jumpQueued,
+      },
+    );
     this.jumpQueued = false;
-    sandbox.fixedUpdate(simInput);
+    player.fixedUpdate(intent, 1 / data.config.simulation.hz);
+    physics.step();
   }
 
-  /** Tasten für Debug-Aktionen. Der Sprung wird als Befehl gepuffert und in der nächsten Runde ausgeführt. */
+  /** Kamera-Drehung (Maus und rechter Stick) und Kameramodus-Übergänge. Läuft mit Echtzeit. */
+  private updateCamera(rawSeconds: number): void {
+    const { input, orbit, modes, data } = this.parts;
+    const { lookSpeed } = data.camera;
+    const mouse = input.pointerDelta;
+    const stickTurn = input.value('lookRight') - input.value('lookLeft');
+    const stickDown = input.value('lookDown') - input.value('lookUp');
+    orbit.look(
+      mouse.x * lookSpeed.mouse + stickTurn * lookSpeed.stick * rawSeconds,
+      mouse.y * lookSpeed.mouse + stickDown * lookSpeed.stick * rawSeconds,
+    );
+    modes.update(rawSeconds);
+  }
+
+  /** Figur, Animation und Kameraposition für die Darstellung. `alpha` interpoliert zwischen Schritten. */
+  private updateView(simSeconds: number, rawSeconds: number, alpha: number): void {
+    const { player, animator, figure, modes, orbit, cameraCollision, renderer, data } = this.parts;
+    const { previous, current } = player.centers;
+    const center = lerpVec(previous, current, alpha);
+
+    figure.root.position.set(center.x, center.y, center.z);
+    figure.root.rotation.y = player.facingYaw;
+    animator.setState(player.state);
+    animator.update(simSeconds);
+    figure.applyPose(animator.pose());
+
+    const params = modes.params;
+    const { collision } = data.camera;
+    const feetY = center.y - (data.player.capsule.halfHeight + data.player.capsule.radius);
+    const pivot: Vec3 = { x: center.x, y: feetY + params.height, z: center.z };
+    const origin = orbit.pose(pivot, params).target;
+    const clearance = cameraCollision.clearance(origin, orbit.directionToCamera, params.distance);
+    const limit =
+      clearance === Infinity
+        ? Infinity
+        : Math.max(collision.minDistance, clearance - collision.margin);
+    orbit.updateDistance(rawSeconds, params.distance, limit);
+
+    const view = orbit.pose(pivot, params);
+    renderer.camera.position.set(view.position.x, view.position.y, view.position.z);
+    renderer.camera.lookAt(view.target.x, view.target.y, view.target.z);
+  }
+
+  private footPosition(): { x: number; y: number; z: number } {
+    const { player, data } = this.parts;
+    const c = player.centers.current;
+    const halfTotal = data.player.capsule.halfHeight + data.player.capsule.radius;
+    return { x: c.x, y: c.y - halfTotal, z: c.z };
+  }
+
+  /** Tasten für Debug-Aktionen und Sprung. Der Sprung wird als Befehl gepuffert. */
   private handleActions(): void {
     const { input, overlay } = this.parts;
     if (input.pressed('debugOverlay')) overlay.toggle();
     if (input.pressed('debugPause')) this.setPaused(!this.time.paused);
     if (input.pressed('debugStep')) this.singleStep();
-    if (input.pressed('debugReset')) this.resetCube();
+    if (input.pressed('debugReset')) this.resetPlayer();
     if (input.pressed('jump')) this.jumpQueued = true;
   }
 
@@ -158,8 +283,8 @@ export class Game {
         this.time.setScale(command.scale);
         this.emitState();
         break;
-      case 'resetCube':
-        this.resetCube();
+      case 'resetPlayer':
+        this.resetPlayer();
         break;
       case 'setPhysicsDebug':
         this.parts.debugDraw.visible = command.visible;
@@ -177,8 +302,9 @@ export class Game {
     this.time.requestSingleStep();
   }
 
-  private resetCube(): void {
-    this.parts.sandbox.reset();
+  private resetPlayer(): void {
+    const [x, y, z] = this.parts.data.player.spawn;
+    this.parts.player.teleport({ x, y, z });
     this.jumpQueued = false;
   }
 
@@ -188,4 +314,9 @@ export class Game {
       timeScale: this.time.scale,
     });
   }
+}
+
+function lerpVec(a: Vec3, b: Vec3, t: number): Vec3 {
+  const k = clamp01(t);
+  return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k) };
 }

@@ -6,6 +6,9 @@ import type { GameEvents } from '../core/events';
 export interface FrameInfo {
   drawCalls: number;
   triangles: number;
+  playerState: string;
+  grounded: boolean;
+  footPosition: { readonly x: number; readonly y: number; readonly z: number };
 }
 
 /**
@@ -21,6 +24,11 @@ export class DebugOverlay {
     physicsDebug: false,
     drawCalls: 0,
     triangles: 0,
+    playerState: 'idle',
+    grounded: false,
+    x: 0,
+    y: 0,
+    z: 0,
   };
   private visible = false;
   private readonly detachFns: Array<() => void> = [];
@@ -73,6 +81,11 @@ export class DebugOverlay {
     if (!this.visible) return;
     this.state.drawCalls = info.drawCalls;
     this.state.triangles = info.triangles;
+    this.state.playerState = info.playerState;
+    this.state.grounded = info.grounded;
+    this.state.x = info.footPosition.x;
+    this.state.y = info.footPosition.y;
+    this.state.z = info.footPosition.z;
     this.refresh();
   }
 
@@ -110,12 +123,12 @@ export class DebugOverlay {
       .add(
         {
           reset: () => {
-            this.send({ type: 'resetCube' });
+            this.send({ type: 'resetPlayer' });
           },
         },
         'reset',
       )
-      .name('Würfel zurücksetzen (R)');
+      .name('Spieler zurücksetzen (R)');
 
     const rendering = this.gui.addFolder('Rendering');
     rendering
@@ -126,6 +139,13 @@ export class DebugOverlay {
       });
     rendering.add(this.state, 'drawCalls').name('Draw Calls').disable();
     rendering.add(this.state, 'triangles').name('Dreiecke').disable();
+
+    const player = this.gui.addFolder('Spieler');
+    player.add(this.state, 'playerState').name('Zustand').disable();
+    player.add(this.state, 'grounded').name('Am Boden').disable();
+    player.add(this.state, 'x').name('X').disable();
+    player.add(this.state, 'y').name('Y (Fuß)').disable();
+    player.add(this.state, 'z').name('Z').disable();
   }
 
   private send(command: GameEvents['debug:command']): void {
