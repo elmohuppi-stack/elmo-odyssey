@@ -5,6 +5,8 @@ Letzte Aktualisierung: 19.12.2026
 ## Aktuelle Phase
 **Phase 2 – Kampf-Arena, Schritt 2a** (umgesetzt, nicht committet; Spielgefühl, Gruppenkampf und FPS-Messung offen – siehe unten). Spezifikation: [specs/COMBAT_ARENA.md](specs/COMBAT_ARENA.md)
 
+Parallel: **Optik-Runde O1–O4** vorgezogen (Licht, Boden, Props, Figuren, nicht committet). Spezifikation: [specs/ART_PASS.md](specs/ART_PASS.md)
+
 Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 
 ## Erledigt
@@ -38,6 +40,21 @@ Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 - [x] Eingabe auf Tastatur, Maus und Gamepad (`data/controls.json`)
 - [x] Tests: 138 Unit-Tests grün (`npm test`), `npm run lint` grün, `npm run build` läuft durch
 - [x] Browser-Prüfung: Treffer beider Seiten, Parade mit Adrenalin-Gewinn, Ausweichen, Gegnerschaden, Tod mit „Gefallen“, Neustart (R), keine neuen Konsolenfehler
+
+### Optik-Runde O1 + O4 (vorgezogen, Spezifikation: [specs/ART_PASS.md](specs/ART_PASS.md))
+- [x] `src/data/look.json` mit Zod-Schema (`data/lookSchemas.ts`): Renderer, Himmel, Dunst, Licht, Figuren-Outfits; Referenzprüfung „jeder Gegnertyp hat ein Outfit“
+- [x] O1: ACES-Tonemapping, warme Sonne, helleres Himmels-/Bodenlicht, Himmelskuppel mit Farbverlauf, Dunst (`rendering/Lighting.ts`); Arena-Mauern in Sandstein (`arena.json`)
+- [x] O4: Griechische Krieger im Spielzeug-Look: Hoplitenhelm mit Kamm (längs/quer/ohne), Wangenklappen, Nasenschiene, Brustpanzer mit Streifenrock, Umhang, Beinschienen, Speer/Schwert/Keule, Rundschild mit eigenem Sonnen-Emblem (`figure/EquipmentVisuals.ts`, `figure/PartBuilder.ts`)
+- [x] Spieler: Bronze, rote Tunika und Umhang, Speer. Soldat: Eisen, Blau, Kamm quer, Schwert und Schild. Schwerer Kämpfer: 1,2-fach, dunkles Eisen, Oliv, Bart, Keule
+- [x] Telegrafie leuchtet jetzt auf der ganzen Figur (Kunststoff und Metall), gut sichtbar
+- [x] Draw Calls: Teile werden pro Gelenk zu je einem Mesh pro Oberfläche zusammengefasst (Vertexfarben). Welle 1: 386 → **118** Draw Calls
+- [x] `tint` aus `enemies.json` und `rendering.background` aus `config.json` entfernt (jetzt in `look.json`)
+- [x] 143 Unit-Tests grün (5 neue für `look.json`), `npm run lint` grün, `npm run build` läuft, im Browser geprüft (Welle 1, Telegrafie weiß, Schwerer Kämpfer per Probe-Outfit), keine Konsolenfehler
+- [x] O2: Bodenkacheln als ein `InstancedMesh` (`rendering/BrickInstancer.ts`), Zonen Sand (Kampffläche) → Steinplatten (Rand) → Gras (außerhalb der Mauern), Fugen über den Boden-Quader, Grasbüschel je Zone, Meer rund um die Insel
+- [x] O3: Props ohne Kollision (`rendering/PropView.ts`, `rendering/PropShapes.ts`): Amphoren und abgebrochene Säulen im Band an den Mauern (≥ 18,6 m), Säulen, Olivenbäume, Zypressen und Büsche außerhalb; ein `InstancedMesh` je Regel
+- [x] Verteilung rein und deterministisch (`core/Random.ts`, `rendering/GroundLayout.ts`), 11 neue Tests; Testwelt-Farben wärmer; Kamera-Startneigung 15° → 18°
+- [x] Draw Calls Welle 1: 133 mit Boden und Props (Budget < 300), ca. 200 000 Dreiecke. 154 Tests grün, Lint und Build grün, keine Konsolenfehler
+- [ ] O5 HUD-Look offen. FPS auf Zielhardware messen (im ausgeblendeten Testbrowser nicht aussagekräftig)
 
 ### Abnahme Phase 2 (aus [PLAN.md](PLAN.md) und Spezifikation §1)
 
@@ -85,7 +102,7 @@ Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder frei.
 
 ## Offene Entscheidungen
-- [ ] E1 Klötzchen-Look bestätigen (Empfehlung: ja, mit Gesichtern und Details) – Voraussetzung für die Optik-Runde, siehe [specs/ART_PASS.md](specs/ART_PASS.md)
+- [x] E1 Klötzchen-Look bestätigen: ja, griechische Krieger im Spielzeug-Look mit Gesichtern und Ausrüstung (19.12.2026, [specs/ART_PASS.md](specs/ART_PASS.md))
 - [ ] E2 Endgültiger Titel (bis Release)
 - [ ] E3 Gamepad ab MVP (Empfehlung: ja) – angebunden, noch nicht am Gerät geprüft
 - [ ] E4 Sprachen DE + EN von Anfang an
@@ -93,7 +110,7 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 ## Nächste Aufgaben
 - [ ] Phase 2 abnehmen: Playtest mit 5 Testern (Parieren, Ausweichen, Gruppe, Gefühl), 60 FPS mit 8 Gegnern messen
 - [ ] Phase 2 committen und pushen (auf Wunsch)
-- [ ] Optik-Runde nach der Phase-2-Abnahme (Licht, Boden, Props, Figuren): Entwurf in [specs/ART_PASS.md](specs/ART_PASS.md), vorher E1 und Palette entscheiden
+- [ ] Optik-Runde: FPS vorher/nachher auf Zielhardware notieren, optional O5 HUD-Look; siehe [specs/ART_PASS.md](specs/ART_PASS.md)
 - [ ] Phase 2b (später, Spezifikation §2): Bogenschütze, Stierstoß, Sound und Funken, Zielwechsel per Stick, aufgeladener Angriff
 - [ ] Phase 1 abnehmen: Gamepad am Gerät testen, Hügel und enge Gänge prüfen, Spielgefühl (Playtest, 15 min)
 - [ ] Commit und Push des Phase-1-Stands (auf Wunsch)

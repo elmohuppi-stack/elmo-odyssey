@@ -60,12 +60,17 @@ elmo-odyssey/
 │   ├── core/          Game.ts  GameLoop.ts  EventBus.ts  Time.ts  Random.ts
 │   ├── input/         InputManager.ts  ActionMap.ts  GamepadSource.ts
 │   ├── ui/            Hud.ts  styles/hud.css                   (DOM-HUD, liest nur Zustand)
-│   ├── rendering/     Renderer.ts  WorldView.ts  SceneManager.ts  Lighting.ts
+│   ├── rendering/     Renderer.ts  WorldView.ts  SceneManager.ts  Lighting.ts (Licht, Himmelskuppel, Dunst)
 │   │                  AssetManager.ts  BrickInstancer.ts  Effects.ts
+│   │                  GroundLayout.ts (rein, ohne Three.js: Kachelzonen, Streuung per Seed; getestet)
+│   │                  BrickInstancer.ts (Bodenkacheln, Fugen, Grasbüschel, Meer als Instanzen)
+│   │                  PropView.ts  PropShapes.ts (Deko-Props ohne Kollision: Formen und Instanzen)
 │   ├── physics/       PhysicsWorld.ts  CharacterBody.ts  CameraCollision.ts  Debris.ts
 │   ├── camera/        OrbitCamera.ts  CameraModes.ts  CameraShake.ts
 │   ├── animation/     ClipSampler.ts  Animator.ts
-│   ├── figure/        FigureRig.ts  PoseLibrary.ts  EquipmentVisuals.ts
+│   ├── figure/        FigureRig.ts  PoseLibrary.ts  EquipmentVisuals.ts  PartBuilder.ts
+│   │                  (FigureRig: Körper und Gelenke; EquipmentVisuals: Helm, Kamm, Rüstung, Umhang,
+│   │                   Waffe, Schild, Bart; PartBuilder: Meshes bauen, Geometrie/Material freigeben)
 │   ├── player/        Player.ts  LocomotionState.ts  Locomotion.ts  JumpBuffer.ts  MoveIntent.ts  Climbing.ts
 │   ├── combat/        Battle.ts  CombatSystem.ts  PlayerCombat.ts  AttackTimeline.ts  Combo.ts
 │   │                  Dodge.ts  Defense.ts  DamageResolver.ts  Vitals.ts  Adrenaline.ts
@@ -84,6 +89,7 @@ elmo-odyssey/
 │   ├── debug/         DebugOverlay.ts  DebugDraw.ts
 │   └── data/          config.json  controls.json  player.json  camera.json  animations.json
 │                      testWorld.json  schemas.ts  loadData.ts  weapons.json  enemies.json
+│                      look.json  lookSchemas.ts  (Optik: Licht, Himmel, Figuren-Outfits)
 │                      abilities.json  attacks.json  loot.json  quests/*.json
 └── tests/
     ├── unit/   (vitest)

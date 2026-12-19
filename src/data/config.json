@@ -7,7 +7,6 @@
     "gravity": [0, -9.81, 0]
   },
   "rendering": {
-    "background": "#9fd3e6",
     "fov": 45
   }
 }

@@ -1,3 +1,4 @@
+import type { FigureRig } from '../figure/FigureRig';
 import type * as THREE from 'three';
 import type { Vec3 } from '../core/math';
 import type { AnimationsConfig, PlayerConfig } from '../data/schemas';
@@ -51,6 +52,7 @@ export interface BattleDependencies {
   readonly hudParent: HTMLElement;
   /** Weltposition auf den Bildschirm abbilden. */
   readonly project: (point: Vec3) => ScreenPoint;
+  readonly createEnemyFigure: (typeId: string) => FigureRig;
 }
 
 const DEATH_SECONDS = 2;
@@ -94,6 +96,7 @@ export class Battle {
       animations: deps.animations,
       time: this.time,
       shake: this.shake,
+      createEnemyFigure: deps.createEnemyFigure,
     });
     this.hud = new Hud(deps.hudParent);
   }

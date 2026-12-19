@@ -5,6 +5,8 @@ import playerJson from './player.json';
 import cameraJson from './camera.json';
 import animationsJson from './animations.json';
 import testWorldJson from './testWorld.json';
+import lookJson from './look.json';
+import { LookConfigSchema, type LookConfig } from './lookSchemas';
 import {
   AnimationsConfigSchema,
   CameraConfigSchema,
@@ -51,3 +53,6 @@ export const loadPlayerConfig = (): PlayerConfig => parsePlayerConfig(playerJson
 export const loadCameraConfig = (): CameraConfig => parseCameraConfig(cameraJson);
 export const loadAnimationsConfig = (): AnimationsConfig => parseAnimationsConfig(animationsJson);
 export const loadTestWorld = (): TestWorld => parseTestWorld(testWorldJson);
+export const parseLookConfig = (raw: unknown): LookConfig =>
+  parseData(LookConfigSchema, raw, 'look.json');
+export const loadLookConfig = (): LookConfig => parseLookConfig(lookJson);

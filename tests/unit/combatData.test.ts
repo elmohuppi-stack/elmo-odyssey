@@ -63,7 +63,6 @@ describe('Kampfdaten', () => {
             attackRange: 1,
             cooldownSeconds: 0,
             staggerSeconds: 0,
-            tint: '#000000',
           },
         ],
       }),

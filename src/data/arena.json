@@ -5,28 +5,28 @@
       "center": [0, 1.5, -20.25],
       "halfExtents": [20.5, 1.5, 0.25],
       "rotationXDeg": 0,
-      "color": "#7a7468"
+      "color": "#c39a6e"
     },
     {
       "id": "arena_south",
       "center": [0, 1.5, 20.25],
       "halfExtents": [20.5, 1.5, 0.25],
       "rotationXDeg": 0,
-      "color": "#7a7468"
+      "color": "#c39a6e"
     },
     {
       "id": "arena_west",
       "center": [-20.25, 1.5, 0],
       "halfExtents": [0.25, 1.5, 20.5],
       "rotationXDeg": 0,
-      "color": "#7a7468"
+      "color": "#c39a6e"
     },
     {
       "id": "arena_east",
       "center": [20.25, 1.5, 0],
       "halfExtents": [0.25, 1.5, 20.5],
       "rotationXDeg": 0,
-      "color": "#7a7468"
+      "color": "#c39a6e"
     }
   ],
   "spawnRing": {

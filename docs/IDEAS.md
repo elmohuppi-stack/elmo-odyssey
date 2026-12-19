@@ -9,3 +9,5 @@ Alles, was nicht im aktuellen Meilenstein steht. Wird bei jedem Meilenstein-Absc
 - Mobile/Touch-Steuerung
 - WebGPU-Renderer als Option
 - Neues Spiel+ mit höheren Gegnerstufen
+- Figuren: Helm nur im Kampf, beim Erkunden Haar mit Stirnband und Zopf (Persönlichkeit der Hauptfigur)
+- Figuren: dünne dunkle Konturlinie (Inverted Hull, ohne Post-Processing) und Klarlack-Glanz (`MeshPhysicalMaterial`)

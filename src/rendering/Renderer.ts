@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { GameConfig } from '../data/schemas';
 import type { Vec3 } from '../core/math';
+import type { LookConfig } from '../data/lookSchemas';
+import { Lighting } from './Lighting';
 
 export type RenderingConfig = GameConfig['rendering'];
 
@@ -9,18 +11,20 @@ export class Renderer {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
   private readonly webgl: THREE.WebGLRenderer;
+  private readonly lighting: Lighting;
   private readonly onResize = (): void => {
     this.resize();
   };
 
-  constructor(canvas: HTMLCanvasElement, config: RenderingConfig) {
+  constructor(canvas: HTMLCanvasElement, config: RenderingConfig, look: LookConfig) {
     this.webgl = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.webgl.shadowMap.enabled = true;
     this.webgl.shadowMap.type = THREE.PCFShadowMap;
-    this.scene.background = new THREE.Color(config.background);
+    this.webgl.toneMapping = THREE.ACESFilmicToneMapping;
+    this.webgl.toneMappingExposure = look.renderer.toneMappingExposure;
 
-    this.camera = new THREE.PerspectiveCamera(config.fov, 1, 0.1, 300);
-    this.addLights();
+    this.camera = new THREE.PerspectiveCamera(config.fov, 1, 0.1, 600);
+    this.lighting = new Lighting(this.scene, look);
     this.resize();
     window.addEventListener('resize', this.onResize);
   }
@@ -36,6 +40,7 @@ export class Renderer {
   }
 
   render(): void {
+    this.lighting.follow(this.camera);
     this.webgl.render(this.scene, this.camera);
   }
 
@@ -49,6 +54,7 @@ export class Renderer {
 
   dispose(): void {
     window.removeEventListener('resize', this.onResize);
+    this.lighting.dispose();
     this.webgl.dispose();
   }
 
@@ -59,22 +65,5 @@ export class Renderer {
     this.webgl.setSize(width, height, false);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
-  }
-
-  private addLights(): void {
-    const hemisphere = new THREE.HemisphereLight(0xffffff, 0x8a7a5a, 1.2);
-    this.scene.add(hemisphere);
-
-    const sun = new THREE.DirectionalLight(0xffffff, 2);
-    sun.position.set(12, 25, 8);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.left = -30;
-    sun.shadow.camera.right = 30;
-    sun.shadow.camera.top = 30;
-    sun.shadow.camera.bottom = -30;
-    sun.shadow.camera.near = 1;
-    sun.shadow.camera.far = 90;
-    this.scene.add(sun);
   }
 }

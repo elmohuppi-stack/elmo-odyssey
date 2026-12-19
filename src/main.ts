@@ -5,6 +5,7 @@ import {
   loadCameraConfig,
   loadControlsConfig,
   loadGameConfig,
+  loadLookConfig,
   loadPlayerConfig,
   loadTestWorld,
 } from './data/loadData';
@@ -15,6 +16,7 @@ import {
   loadEnemiesConfig,
   validateCombatReferences,
 } from './data/combatData';
+import { validateLookReferences } from './data/lookSchemas';
 
 function showFatalError(message: string): void {
   const box = document.createElement('pre');
@@ -32,6 +34,11 @@ function loadAllData(): GameData {
   const enemies = loadEnemiesConfig();
   const animations = loadAnimationsConfig();
   validateCombatReferences(attacks, combat, enemies, arena, animations);
+  const look = loadLookConfig();
+  validateLookReferences(
+    look,
+    enemies.enemies.map((e) => e.id),
+  );
   return {
     config: loadGameConfig(),
     controls: loadControlsConfig(),
@@ -43,6 +50,7 @@ function loadAllData(): GameData {
     combat,
     enemies,
     arena,
+    look,
   };
 }
 

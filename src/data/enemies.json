@@ -9,8 +9,7 @@
       "attackRange": 1.7,
       "cooldownSeconds": 0.9,
       "staggerSeconds": 0,
-      "attack": "enemy_soldier",
-      "tint": "#6b8fa3"
+      "attack": "enemy_soldier"
     },
     {
       "id": "heavy",
@@ -21,8 +20,7 @@
       "attackRange": 2.1,
       "cooldownSeconds": 1.5,
       "staggerSeconds": 2,
-      "attack": "enemy_heavy",
-      "tint": "#5a5f3a"
+      "attack": "enemy_heavy"
     }
   ],
   "steering": {

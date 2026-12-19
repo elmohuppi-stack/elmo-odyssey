@@ -1,3 +1,4 @@
+import type { FigureRig } from '../figure/FigureRig';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type * as THREE from 'three';
 import type { Vec3 } from '../core/math';
@@ -34,6 +35,8 @@ export interface CombatDependencies {
   readonly animations: AnimationsConfig;
   readonly time: TimeEffects;
   readonly shake: CameraShake;
+  /** Baut die Figur eines Gegnertyps (Darstellung, nicht Simulation). */
+  readonly createEnemyFigure: (typeId: string) => FigureRig;
 }
 
 /** Anzeige eines lebenden Gegners für das HUD. */
@@ -192,6 +195,7 @@ export class CombatSystem {
       this.director,
       this.deps.steering,
       this.spawned % 2 === 0 ? 1 : -1,
+      this.deps.createEnemyFigure(typeId),
     );
     this.deps.scene.add(enemy.figure.root);
     this.enemies.push(enemy);

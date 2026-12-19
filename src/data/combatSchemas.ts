@@ -112,7 +112,6 @@ export const EnemyTypeSchema = z.object({
   cooldownSeconds: NonNegative,
   staggerSeconds: NonNegative,
   attack: z.string().min(1),
-  tint: z.string().regex(/^#[0-9a-fA-F]{6}$/),
 });
 export type EnemyType = z.infer<typeof EnemyTypeSchema>;
 

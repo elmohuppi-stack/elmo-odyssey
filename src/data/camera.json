@@ -1,6 +1,6 @@
 {
   "startYawDeg": 0,
-  "startPitchDeg": 15,
+  "startPitchDeg": 18,
   "pitchLimitsDeg": [-20, 60],
   "lookSpeed": {
     "mouse": 0.0025,

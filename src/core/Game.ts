@@ -12,6 +12,7 @@ import type {
   CombatConfig,
   EnemiesConfig,
 } from '../data/combatSchemas';
+import type { LookConfig } from '../data/lookSchemas';
 import { ActionMap } from '../input/ActionMap';
 import { InputManager } from '../input/InputManager';
 import { DebugOverlay } from '../debug/DebugOverlay';
@@ -20,6 +21,8 @@ import { CameraCollision } from '../physics/CameraCollision';
 import { PhysicsWorld } from '../physics/PhysicsWorld';
 import { Renderer } from '../rendering/Renderer';
 import { WorldView } from '../rendering/WorldView';
+import { BrickInstancer } from '../rendering/BrickInstancer';
+import { PropView } from '../rendering/PropView';
 import { buildTestWorldPhysics } from '../world/TestWorld';
 import { Animator } from '../animation/Animator';
 import { FigureRig } from '../figure/FigureRig';
@@ -47,6 +50,7 @@ export interface GameData {
   readonly combat: CombatConfig;
   readonly enemies: EnemiesConfig;
   readonly arena: ArenaConfig;
+  readonly look: LookConfig;
 }
 
 export interface GameOptions {
@@ -62,6 +66,8 @@ interface GameParts {
   readonly physics: PhysicsWorld;
   readonly renderer: Renderer;
   readonly worldView: WorldView;
+  readonly ground: BrickInstancer;
+  readonly props: PropView;
   readonly player: Player;
   readonly figure: FigureRig;
   readonly animator: Animator;
@@ -112,9 +118,11 @@ export class Game {
     const player = new Player(physics, data.player);
     physics.step();
 
-    const renderer = new Renderer(options.canvas, data.config.rendering);
+    const renderer = new Renderer(options.canvas, data.config.rendering, data.look);
     const worldView = new WorldView(renderer.scene, data.world);
-    const figure = new FigureRig();
+    const ground = new BrickInstancer(renderer.scene, data.look);
+    const props = new PropView(renderer.scene, data.look);
+    const figure = new FigureRig(data.look.figures.player, data.look.figures);
     renderer.scene.add(figure.root);
 
     const project = (point: Vec3): ScreenPoint => {
@@ -135,6 +143,11 @@ export class Game {
       animations: data.animations,
       hudParent: options.overlayParent,
       project,
+      createEnemyFigure: (typeId) => {
+        const outfit = data.look.figures.enemies[typeId];
+        if (outfit === undefined) throw new Error(`Kein Outfit für Gegner ${typeId}`);
+        return new FigureRig(outfit, data.look.figures);
+      },
     });
 
     const orbit = new OrbitCamera(data.camera, data.camera.modes.explore.distance);
@@ -156,6 +169,8 @@ export class Game {
         physics,
         renderer,
         worldView,
+        ground,
+        props,
         player,
         figure,
         animator: new Animator(data.animations),
@@ -189,6 +204,8 @@ export class Game {
     this.parts.debugDraw.dispose();
     this.parts.figure.dispose();
     this.parts.worldView.dispose();
+    this.parts.ground.dispose();
+    this.parts.props.dispose();
     this.parts.renderer.dispose();
     this.parts.physics.dispose();
     this.events.clear();

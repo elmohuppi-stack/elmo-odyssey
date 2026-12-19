@@ -18,7 +18,6 @@ export const GameConfigSchema = z.object({
     gravity: Vec3Schema,
   }),
   rendering: z.object({
-    background: HexColorSchema,
     fov: z.number().positive().max(180),
   }),
 });

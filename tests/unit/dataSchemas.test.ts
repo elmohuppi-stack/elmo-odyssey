@@ -11,7 +11,9 @@ import {
   parseGameConfig,
   parsePlayerConfig,
   parseTestWorld,
+  parseLookConfig,
 } from '../../src/data/loadData';
+import lookJson from '../../src/data/look.json';
 import configJson from '../../src/data/config.json';
 import playerJson from '../../src/data/player.json';
 import cameraJson from '../../src/data/camera.json';
@@ -35,9 +37,9 @@ describe('Daten in src/data', () => {
   });
 
   it('lehnt eine Farbe ohne Hex-Format ab', () => {
-    const broken = structuredClone(configJson);
-    broken.rendering.background = 'blau';
-    expect(() => parseGameConfig(broken)).toThrow(/rendering\.background/);
+    const broken = structuredClone(lookJson);
+    broken.sky.zenith = 'blau';
+    expect(() => parseLookConfig(broken)).toThrow(/sky\.zenith/);
   });
 
   it('lehnt Spielerwerte außerhalb des Bereichs ab', () => {

@@ -5,7 +5,7 @@ import { Animator } from '../animation/Animator';
 import { AttackTimeline } from '../combat/AttackTimeline';
 import { Director } from '../combat/Director';
 import { Vitals } from '../combat/Vitals';
-import { FigureRig } from '../figure/FigureRig';
+import type { FigureRig } from '../figure/FigureRig';
 import { CharacterBody } from '../physics/CharacterBody';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import { EnemyBrain } from './EnemyBrain';
@@ -19,18 +19,12 @@ const MOVING_SPEED = 0.2;
 /** Folge eines Treffers am Gegner: nichts, wehrlos oder tot. */
 export type EnemyHitResult = 'none' | 'stunned' | 'dead';
 
-/** Farbe "#rrggbb" in eine Zahl umwandeln. */
-function hexToNumber(hex: string): number {
-  return parseInt(hex.slice(1), 16);
-}
-
 /**
  * Ein Gegner: Körper, Figur, Werte, Angriffe und Entscheidungen. Der Kampf (Treffer, Tokens, Wellen)
  * liegt im `CombatSystem`. Die Figur wird über `view` dargestellt, die Simulation läuft in `update`.
  */
 export class Enemy {
   readonly body: CharacterBody;
-  readonly figure: FigureRig;
   readonly vitals: Vitals;
   private readonly animator: Animator;
   private readonly brain: EnemyBrain;
@@ -60,6 +54,8 @@ export class Enemy {
     private readonly steering: { readonly avoidSeconds: number; readonly avoidAngleDeg: number },
     /** Seite der Umgehung (1 oder −1). Bleibt pro Gegner gleich, damit er nicht zwischen den Seiten pendelt. */
     private readonly avoidSign: 1 | -1,
+    /** Darstellung; gebaut aus dem Outfit des Gegnertyps (look.json). */
+    readonly figure: FigureRig,
   ) {
     this.body = new CharacterBody(physics, {
       halfHeight: player.capsule.halfHeight,
@@ -67,7 +63,6 @@ export class Enemy {
       spawn,
       controller: player.controller,
     });
-    this.figure = new FigureRig(hexToNumber(type.tint), 'grim');
     this.vitals = new Vitals({
       maxHealth: type.maxHealth,
       maxStance: type.maxStance,
