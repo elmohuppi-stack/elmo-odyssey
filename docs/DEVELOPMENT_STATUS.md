@@ -140,9 +140,9 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [x] Schildaufprall bei Treffer, Block und Parade: Stoß der Spielerfigur in Richtung des Angreifers und Funken am Schild (`Battle.onPlayerDefended`)
 - [x] Ausweichen: Die Figur neigt sich in Ausweichrichtung (Auslenkung aus `playerOffsets`, ohne Rückstoß)
 - [x] Waffen-Schweiflinie der Spielerwaffe während des Trefferfensters (`rendering/WeaponTrail.ts`)
-- [ ] Offen: Umhang-Nachschwingen (S5). Der Umhang ist fest am Torso gebaut, dafür braucht es eine eigene Gruppe in `EquipmentVisuals`
-- [ ] Offen: rote Kontur angreifender Gegner (steht in `IDEAS.md`, nicht gebaut)
-- [ ] Offen: Ellbogen und Knie (E5). Die Spezifikation empfiehlt, sie erst nach Sichtprüfung zu ergänzen
+- [x] Umhang-Nachschwingen (S5): Umhang hängt an eigener Gruppe am Schulteransatz, gedämpfte Feder folgt der Oberkörperbewegung (`animation/CapeSway.ts`, Werte in `look.json` → `figures.secondary`). Tests grün, im Spiel nicht gesehen
+- [x] Rote Kontur angreifender Gegner (S5): Hülle je Teil, nur während der Telegrafie und des Angriffs sichtbar (`FigureRig.setOutline`). Farbe und Stärke in `look.json`. Im Spiel nicht gesehen. `IDEAS.md` bleibt unverändert, weil die Kontur im Spec-Umfang liegt
+- [ ] Offen: Ellbogen und Knie (E5). Die Spezifikation empfiehlt, sie erst nach Sichtprüfung zu ergänzen. Bewusst zurückgestellt, bis du die Animation gespielt hast
 - [ ] Nicht geprüft im Spiel: Zerfall, Niederschlag, Funken, Schildaufprall, Schweiflinie, Clip-Auswahl im Debug-Overlay (Auftraggeber testet)
 
 ## Offene Entscheidungen

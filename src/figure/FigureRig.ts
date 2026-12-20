@@ -4,6 +4,7 @@ import type { Pose } from '../data/schemas';
 import type { LookConfig, Outfit } from '../data/lookSchemas';
 import { EquipmentVisuals, type FigureMaterials, type HeadFrame } from './EquipmentVisuals';
 import { PartBuilder } from './PartBuilder';
+import { CapeSway } from '../animation/CapeSway';
 import { StatusMarker } from './StatusMarker';
 
 /** Gelenkhöhen relativ zum Körper-Mittelpunkt (Capsule). Füße liegen bei −0,9 m. */
@@ -26,7 +27,10 @@ const FACE_Z = -(HEAD_RADIUS - 0.03);
 const MOUTH_Y = HEAD_RADIUS - 0.1;
 
 /** Farben und Glanz, die für alle Figuren gleich sind. */
-export type FigureStyle = Pick<LookConfig['figures'], 'skin' | 'eye' | 'plasticRoughness'>;
+export type FigureStyle = Pick<
+  LookConfig['figures'],
+  'skin' | 'eye' | 'plasticRoughness' | 'secondary'
+>;
 
 /**
  * Spielzeugfigur aus starren Teilen in einer Gelenk-Hierarchie (GAME_DESIGN §2.1, ART_PASS.md O4).
@@ -44,6 +48,11 @@ export class FigureRig {
   private readonly legL = new THREE.Group();
   private readonly legR = new THREE.Group();
 
+  /** Umhang-Gruppe und ihre Nachschwing-Feder (nur mit Umhang). */
+  private capeGroup: THREE.Object3D | null = null;
+  private capeSway: CapeSway | null = null;
+  private outlineMaterial: THREE.MeshBasicMaterial | null = null;
+  private readonly outlineShells: THREE.Mesh[] = [];
   /** Symbol über dem Kopf ("!" Angriff, "?" Konter). */
   readonly marker: StatusMarker;
   /** Höhe des Körpers ohne Root-Versatz (Ausgleich für die Skalierung). */
@@ -80,7 +89,7 @@ export class FigureRig {
     equipment.helmet(this.head, outfit);
     if (outfit.beard !== null) equipment.beard(this.head, outfit.beard, MOUTH_Y);
     if (outfit.armor) equipment.armor(this.torso);
-    if (outfit.cape !== null) equipment.cape(this.torso, outfit.cape);
+    if (outfit.cape !== null) this.capeGroup = equipment.cape(this.torso, outfit.cape);
     if (outfit.greaves) {
       equipment.greave(this.legL, LEG_LENGTH);
       equipment.greave(this.legR, LEG_LENGTH);
@@ -88,14 +97,23 @@ export class FigureRig {
     equipment.weapon(this.armR, outfit.weapon);
     if (outfit.shield !== null) equipment.shield(this.armL, outfit.shield);
     this.glowMaterials = this.parts.bake(this.body);
+    this.outlineMaterial = new THREE.MeshBasicMaterial({
+      color: style.secondary.outlineColor,
+      side: THREE.BackSide,
+    });
+    this.buildOutlines(style.secondary.outlineScale);
+    this.capeSway = new CapeSway(style.secondary);
   }
 
-  /** Setzt alle Gelenke auf eine Pose. Winkel in Grad, Versatz in Metern. */
-  applyPose(pose: Pose): void {
+  /** Setzt alle Gelenke auf eine Pose. Winkel in Grad, Versatz in Metern. `dt` für die Nebenbewegung. */
+  applyPose(pose: Pose, dt = 1 / 60): void {
     this.body.position.set(pose.root[0], this.bodyBaseY + pose.root[1], pose.root[2]);
     this.hips.position.y = HIPS_REST_Y + pose.hipsY;
     setJoint(this.hips, pose.hipsRot);
     setJoint(this.torso, pose.torso);
+    if (this.capeGroup && this.capeSway) {
+      this.capeGroup.rotation.x = this.capeSway.step(dt, pose.torso[0]) * DEG_TO_RAD;
+    }
     setJoint(this.head, pose.head);
     setJoint(this.armL, pose.armL);
     setJoint(this.armR, pose.armR);
@@ -127,9 +145,34 @@ export class FigureRig {
     return [this.head, this.torso, this.armL, this.armR, this.legL, this.legR];
   }
 
+  /** Kontur ein- oder ausschalten (angreifende Gegner). */
+  setOutline(on: boolean): void {
+    for (const shell of this.outlineShells) shell.visible = on;
+  }
+
   dispose(): void {
     this.marker.dispose();
+    this.outlineMaterial?.dispose();
     this.parts.dispose();
+  }
+
+  /** Hülle je Teil: gleiche Geometrie, etwas größer, nur die Rückseite sichtbar. Ergibt eine Kontur. */
+  private buildOutlines(scale: number): void {
+    const material = this.outlineMaterial;
+    if (!material) return;
+    const objects: THREE.Object3D[] = [];
+    this.body.traverse((object) => {
+      objects.push(object);
+    });
+    for (const object of objects) {
+      if (!(object instanceof THREE.Mesh)) continue;
+      const shell = new THREE.Mesh(object.geometry as THREE.BufferGeometry, material);
+      shell.scale.setScalar(scale);
+      shell.castShadow = false;
+      shell.visible = false;
+      object.add(shell);
+      this.outlineShells.push(shell);
+    }
   }
 
   /** Gelenke verbinden. `scale` vergrößert nur das Bild; die Füße bleiben auf dem Boden. */

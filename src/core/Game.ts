@@ -335,7 +335,7 @@ export class Game {
     animator.update(this.preview.clip ? simSeconds * this.preview.speed : simSeconds);
     let pose = animator.pose();
     for (const offset of battle.playerOffsets()) pose = applyOffset(pose, offset);
-    figure.applyPose(pose);
+    figure.applyPose(pose, rawSeconds);
     battle.view(alpha);
     this.trail ??= new WeaponTrail(renderer.scene);
     this.trail.sample(figure.weaponTip(), battle.playerSwinging);

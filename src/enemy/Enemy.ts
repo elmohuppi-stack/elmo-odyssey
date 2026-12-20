@@ -279,6 +279,7 @@ export class Enemy {
     this.figure.applyPose(applyOffset(this.animator.pose(), this.spring.offset()));
     this.figure.setGlow(...this.glow());
     this.figure.marker.show(this.markerKind());
+    this.figure.setOutline(this.timeline !== null && !this.dead);
   }
 
   dispose(): void {

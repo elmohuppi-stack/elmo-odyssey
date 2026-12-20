@@ -167,6 +167,15 @@ export const LookConfigSchema = z.object({
     eye: HexColor,
     /** Glanz des Kunststoffs (0 = Spiegel, 1 = matt). */
     plasticRoughness: z.number().min(0).max(1),
+    /** Nebenbewegung: Umhang schwingt nach (Feder) und Kontur angreifender Gegner. */
+    secondary: z.object({
+      capeStiffness: NonNegative,
+      capeDamping: NonNegative,
+      capeLagSeconds: NonNegative,
+      capeMaxDeg: NonNegative,
+      outlineScale: z.number().min(1),
+      outlineColor: HexColor,
+    }),
     player: OutfitSchema,
     /** Outfit je Gegner-ID aus `enemies.json`. */
     enemies: z.record(z.string(), OutfitSchema),

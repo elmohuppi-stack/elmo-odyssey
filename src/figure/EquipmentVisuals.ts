@@ -123,11 +123,18 @@ export class EquipmentVisuals {
     }
   }
 
-  /** Umhang am Rücken mit Spangen an den Schultern. */
-  cape(torso: THREE.Object3D, color: string): void {
+  /**
+   * Umhang am Rücken mit Spangen an den Schultern. Der Umhang hängt an einer eigenen Gruppe
+   * am Schulteransatz, damit er nachschwingen kann. Die Gruppe wird zurückgegeben.
+   */
+  cape(torso: THREE.Object3D, color: string): THREE.Group {
     const { p, m } = this;
-    p.box(torso, [0.44, 0.85, 0.03], p.plastic(color), [0, 0.16, 0.19], [-0.1, 0, 0]);
-    for (const side of [-1, 1]) p.sphere(torso, 0.045, m.metal, [side * 0.19, 0.56, 0.15]);
+    const pivot = new THREE.Group();
+    pivot.position.set(0, 0.56, 0.15);
+    torso.add(pivot);
+    p.box(pivot, [0.44, 0.85, 0.03], p.plastic(color), [0, -0.4, 0.04], [-0.1, 0, 0]);
+    for (const side of [-1, 1]) p.sphere(pivot, 0.045, m.metal, [side * 0.19, 0, 0]);
+    return pivot;
   }
 
   /** Beinschiene über dem Unterschenkel. */
