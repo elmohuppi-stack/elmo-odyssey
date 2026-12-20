@@ -25,6 +25,12 @@ const neutral: Pose = {
   armR: [0, 0, 0],
   legL: [0, 0, 0],
   legR: [0, 0, 0],
+  elbowL: [0, 0, 0],
+  elbowR: [0, 0, 0],
+  wristL: [0, 0, 0],
+  wristR: [0, 0, 0],
+  kneeL: [0, 0, 0],
+  kneeR: [0, 0, 0],
 };
 
 describe('hitFrame', () => {

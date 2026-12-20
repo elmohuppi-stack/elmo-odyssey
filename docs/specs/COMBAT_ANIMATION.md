@@ -106,7 +106,7 @@ Neue oder erweiterte Teile (Details in BAU §7):
 
 ## 7. Entscheidungen
 
-- [ ] E5 Zusätzliche Gelenke (Ellbogen, Knie): ja oder nur Becken und Root? Empfehlung: erst Becken und Root, Ellbogen und Knie nach Sichtprüfung in S1.
+- [x] E5 Zusätzliche Gelenke (Ellbogen, Knie): umgesetzt nach Freigabe. Ellbogen, Handgelenk und Knie als Gelenke mit Standard 0 (siehe BAU §7.1). Clips setzen Knie aus der Beinbewegung, Ellbogen bei Angriffen und Armhaltung.
 - [ ] E2 Spielertod: Zusammenbrechen ohne Zerfall (Empfehlung) oder auch Zerfall?
 - [ ] E6 Waffe und Schild als eigene Zerfallsteile: dafür müssen sie als eigene Gelenk-Gruppen gebaut werden (kleiner Umbau in `EquipmentVisuals`). Empfehlung: ja, weil das im Bild den Reiz ausmacht.
 - [ ] E7 Zerfall als Todesdarstellung oder realistischerer Fall mit Ausblenden? Empfehlung: Zerfall, passt zum Spielzeug-Look.

@@ -187,6 +187,7 @@ Parade wird **beim Treffer** geprüft: Das Paradefenster (`Defense.parryOpen`, D
 Stand: **nicht umgesetzt.** Der Ist-Stand weicht von §7 oben ab: Es gibt nur lineare Überblendung, kein Easing, keine additive Schicht, kein Squash & Stretch, das Becken verschiebt sich nur in Y. Die Runde schließt diese Lücke und ändert folgende Schnittstellen. Reihenfolge: erst dieses Dokument, dann Code.
 
 - **`Pose`** (`data/schemas.ts`) erhält `root` (Versatz x, y, z in m, plus Neigung) und Becken-Winkel. Felder sind optional und standardmäßig 0, bestehende Clips laden unverändert.
+- **Zwischengelenke** (Entscheidung E5, umgesetzt): `elbowL/R` (Ellbogen), `wristL/R` (Handgelenk, Waffe und Schild hängen daran), `kneeL/R` (Knie). Jeder Arm und jedes Bein besteht aus zwei Teilen, Oberarm/Unterarm und Oberschenkel/Unterschenkel. Die Gelenke sind Standard 0, bestehende Clips laden unverändert.
 - **Keyframes** erhalten ein optionales `ease` (`linear`, `easeIn`, `easeOut`, `easeInOut`, `overshoot`). Clips erhalten optionale Ereignismarken (nur Darstellung, keine Spiellogik).
 - **Animator** bekommt eine additive Federschicht für Treffer (`animation/HitReaction.ts`, rein, ohne Three.js, getestet): Eingabe Trefferrichtung relativ zur Blickrichtung und Stärke, Ausgabe additive Pose.
 - **Reaktions-Clips** (`hitLight`, `hitHeavy`, `stagger`, `parryRecoil`, `blockRecoil`, `knockdown`, `getUp`) für Spieler und Gegner in `animations.json`. Zuordnung und Stärken in Daten, nicht im Code.

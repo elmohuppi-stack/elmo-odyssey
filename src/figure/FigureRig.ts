@@ -16,6 +16,12 @@ const SHOULDER_X = 0.27;
 const HIP_X = 0.12;
 const LEG_LENGTH = 0.75;
 const ARM_LENGTH = 0.6;
+/** Oberarm und Unterarm teilen die Armlänge am Ellbogen. */
+const UPPER_ARM = 0.3;
+const FOREARM = ARM_LENGTH - UPPER_ARM;
+/** Oberschenkel und Unterschenkel teilen die Beinlänge am Knie. */
+const THIGH = LEG_LENGTH / 2;
+const SHIN = LEG_LENGTH - THIGH;
 
 /** Kopf relativ zum Kopf-Gelenk. Gesicht und Helm leiten sich vom Kopfradius ab. */
 const HEAD_RADIUS = 0.26;
@@ -47,6 +53,12 @@ export class FigureRig {
   private readonly armR = new THREE.Group();
   private readonly legL = new THREE.Group();
   private readonly legR = new THREE.Group();
+  private readonly elbowL = new THREE.Group();
+  private readonly elbowR = new THREE.Group();
+  private readonly wristL = new THREE.Group();
+  private readonly wristR = new THREE.Group();
+  private readonly kneeL = new THREE.Group();
+  private readonly kneeR = new THREE.Group();
 
   /** Umhang-Gruppe und ihre Nachschwing-Feder (nur mit Umhang). */
   private capeGroup: THREE.Object3D | null = null;
@@ -84,18 +96,23 @@ export class FigureRig {
     this.buildBody(m);
     this.buildFace(outfit, m);
 
-    const frame: HeadFrame = { radius: HEAD_RADIUS, faceZ: FACE_Z, armLength: ARM_LENGTH };
+    const frame: HeadFrame = {
+      radius: HEAD_RADIUS,
+      faceZ: FACE_Z,
+      armLength: ARM_LENGTH,
+      upperArmLength: UPPER_ARM,
+    };
     const equipment = new EquipmentVisuals(this.parts, m, frame);
     equipment.helmet(this.head, outfit);
     if (outfit.beard !== null) equipment.beard(this.head, outfit.beard, MOUTH_Y);
     if (outfit.armor) equipment.armor(this.torso);
     if (outfit.cape !== null) this.capeGroup = equipment.cape(this.torso, outfit.cape);
     if (outfit.greaves) {
-      equipment.greave(this.legL, LEG_LENGTH);
-      equipment.greave(this.legR, LEG_LENGTH);
+      equipment.greave(this.kneeL, -0.15, SHIN * 0.84);
+      equipment.greave(this.kneeR, -0.15, SHIN * 0.84);
     }
-    equipment.weapon(this.armR, outfit.weapon);
-    if (outfit.shield !== null) equipment.shield(this.armL, outfit.shield);
+    equipment.weapon(this.wristR, outfit.weapon);
+    if (outfit.shield !== null) equipment.shield(this.elbowL, outfit.shield);
     this.glowMaterials = this.parts.bake(this.body);
     this.outlineMaterial = new THREE.MeshBasicMaterial({
       color: style.secondary.outlineColor,
@@ -117,8 +134,14 @@ export class FigureRig {
     setJoint(this.head, pose.head);
     setJoint(this.armL, pose.armL);
     setJoint(this.armR, pose.armR);
+    setJoint(this.elbowL, pose.elbowL);
+    setJoint(this.elbowR, pose.elbowR);
+    setJoint(this.wristL, pose.wristL);
+    setJoint(this.wristR, pose.wristR);
     setJoint(this.legL, pose.legL);
     setJoint(this.legR, pose.legR);
+    setJoint(this.kneeL, pose.kneeL);
+    setJoint(this.kneeR, pose.kneeR);
   }
 
   /** Leuchtfarbe für Telegrafie und Treffer. `null` schaltet das Leuchten aus. */
@@ -136,8 +159,8 @@ export class FigureRig {
 
   /** Weltposition der Waffenspitze (rechte Hand, Waffe zeigt nach unten). */
   weaponTip(): THREE.Vector3 {
-    this.armR.updateWorldMatrix(true, false);
-    return this.armR.localToWorld(new THREE.Vector3(0, -ARM_LENGTH - 0.2, 0));
+    this.wristR.updateWorldMatrix(true, false);
+    return this.wristR.localToWorld(new THREE.Vector3(0, -0.2, 0));
   }
 
   /** Gelenkteile, die beim Zerfall als eigene Stücke losfliegen (Kopf zuerst). */
@@ -185,6 +208,18 @@ export class FigureRig {
     this.hips.position.y = HIPS_REST_Y;
     this.hips.add(this.torso, this.legL, this.legR);
     this.torso.add(this.head, this.armL, this.armR);
+    this.armL.add(this.elbowL);
+    this.armR.add(this.elbowR);
+    this.elbowL.add(this.wristL);
+    this.elbowR.add(this.wristR);
+    this.elbowL.position.y = -UPPER_ARM;
+    this.elbowR.position.y = -UPPER_ARM;
+    this.wristL.position.y = -FOREARM;
+    this.wristR.position.y = -FOREARM;
+    this.legL.add(this.kneeL);
+    this.legR.add(this.kneeR);
+    this.kneeL.position.y = -THIGH;
+    this.kneeR.position.y = -THIGH;
     this.head.position.y = TORSO_TOP_Y - HEAD_SINK;
     this.armL.position.set(-SHOULDER_X, SHOULDER_Y, 0);
     this.armR.position.set(SHOULDER_X, SHOULDER_Y, 0);
@@ -203,17 +238,28 @@ export class FigureRig {
     p.cylinder(this.head, 0.09, 0.1, 0.08, m.skin, [0, 0.0, 0]);
     p.sphere(this.head, HEAD_RADIUS, m.skin, [0, HEAD_RADIUS, 0]);
 
-    // Arme mit runden Schultern und runden Händen.
-    for (const arm of [this.armL, this.armR]) {
+    // Arme: Oberarm, Ellbogen, Unterarm, runde Hand am Handgelenk.
+    const arms = [
+      [this.armL, this.elbowL, this.wristL],
+      [this.armR, this.elbowR, this.wristR],
+    ] as const;
+    for (const [arm, elbow, wrist] of arms) {
       p.sphere(arm, 0.085, m.tunic, [0, 0, 0]);
-      p.cylinder(arm, 0.075, 0.068, ARM_LENGTH, m.tunic, [0, -ARM_LENGTH / 2, 0]);
-      p.sphere(arm, 0.072, m.skin, [0, -ARM_LENGTH - 0.01, 0]);
+      p.cylinder(arm, 0.075, 0.068, UPPER_ARM, m.tunic, [0, -UPPER_ARM / 2, 0]);
+      p.sphere(elbow, 0.068, m.tunic, [0, 0, 0]);
+      p.cylinder(elbow, 0.068, 0.062, FOREARM, m.tunic, [0, -FOREARM / 2, 0]);
+      p.sphere(wrist, 0.072, m.skin, [0, -0.01, 0]);
     }
 
-    // Beine: kastig wie bei Spielzeugfiguren, Sandalen am Fuß.
-    for (const leg of [this.legL, this.legR]) {
-      p.box(leg, [0.2, LEG_LENGTH, 0.24], m.legs, [0, -LEG_LENGTH / 2, 0]);
-      p.box(leg, [0.21, 0.1, 0.32], m.sandals, [0, -LEG_LENGTH - 0.02, -0.04]);
+    // Beine: kastig wie bei Spielzeugfiguren, Knie als Gelenk, Sandalen am Fuß.
+    const legs = [
+      [this.legL, this.kneeL],
+      [this.legR, this.kneeR],
+    ] as const;
+    for (const [leg, knee] of legs) {
+      p.box(leg, [0.2, THIGH, 0.24], m.legs, [0, -THIGH / 2, 0]);
+      p.box(knee, [0.2, SHIN, 0.24], m.legs, [0, -SHIN / 2, 0]);
+      p.box(knee, [0.21, 0.1, 0.32], m.sandals, [0, -SHIN - 0.02, -0.04]);
     }
   }
 

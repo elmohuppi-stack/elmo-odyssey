@@ -23,7 +23,10 @@ export interface FigureMaterials {
 export interface HeadFrame {
   readonly radius: number;
   readonly faceZ: number;
+  /** Ganze Armlänge (Schulter bis Hand). */
   readonly armLength: number;
+  /** Oberarm, vom Schulter- bis zum Ellbogen-Gelenk. */
+  readonly upperArmLength: number;
 }
 
 const WOOD = '#7a5230';
@@ -144,8 +147,9 @@ export class EquipmentVisuals {
   }
 
   /** Beinschiene über dem Unterschenkel. */
-  greave(leg: THREE.Object3D, legLength: number): void {
-    this.p.box(leg, [0.22, legLength * 0.42, 0.26], this.m.metal, [0, -legLength * 0.7, 0]);
+  /** Beinschiene am Knie-Gelenk; `centerY` und `height` in Metern relativ zum Knie. */
+  greave(knee: THREE.Object3D, centerY: number, height: number): void {
+    this.p.box(knee, [0.22, height, 0.26], this.m.metal, [0, centerY, 0]);
   }
 
   /** Waffe in der rechten Hand. Steht in Ruhe leicht nach vorn geneigt. */
@@ -153,7 +157,7 @@ export class EquipmentVisuals {
     if (kind === 'none') return;
     const { p, m } = this;
     const grip = new THREE.Group();
-    grip.position.set(0, -this.f.armLength - 0.01, 0);
+    grip.position.set(0, -0.01, 0);
     arm.add(grip);
     const wood = p.plastic(WOOD);
     if (kind === 'spear') {
@@ -184,7 +188,7 @@ export class EquipmentVisuals {
   shield(arm: THREE.Object3D, colors: NonNullable<Outfit['shield']>): void {
     const { p, m } = this;
     const group = new THREE.Group();
-    group.position.set(-0.11, -this.f.armLength * 0.58, 0);
+    group.position.set(-0.11, -this.f.armLength * 0.58 + this.f.upperArmLength, 0);
     group.rotation.y = -0.35;
     arm.add(group);
     const face = p.plastic(colors.face);

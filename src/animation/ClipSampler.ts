@@ -2,7 +2,22 @@ import { lerp } from '../core/math';
 import type { AnimationClip, Pose } from '../data/schemas';
 import { applyEase } from './Easing';
 
-const JOINTS = ['hipsRot', 'root', 'torso', 'head', 'armL', 'armR', 'legL', 'legR'] as const;
+const JOINTS = [
+  'hipsRot',
+  'root',
+  'torso',
+  'head',
+  'armL',
+  'armR',
+  'legL',
+  'legR',
+  'elbowL',
+  'elbowR',
+  'wristL',
+  'wristR',
+  'kneeL',
+  'kneeR',
+] as const;
 
 /** Neue, unabhängige Kopie einer Pose (Winkel werden nicht geteilt). */
 export function clonePose(pose: Pose): Pose {
@@ -16,6 +31,12 @@ export function clonePose(pose: Pose): Pose {
     armR: [...pose.armR],
     legL: [...pose.legL],
     legR: [...pose.legR],
+    elbowL: [...pose.elbowL],
+    elbowR: [...pose.elbowR],
+    wristL: [...pose.wristL],
+    wristR: [...pose.wristR],
+    kneeL: [...pose.kneeL],
+    kneeR: [...pose.kneeR],
   };
 }
 

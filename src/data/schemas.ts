@@ -123,6 +123,13 @@ export const PoseSchema = z.object({
   armR: JointSchema,
   legL: JointSchema,
   legR: JointSchema,
+  /** Zwischengelenke: Ellbogen (Arm), Handgelenk (Waffe/Schild), Knie (Bein). Standard 0. */
+  elbowL: JointSchema,
+  elbowR: JointSchema,
+  wristL: JointSchema,
+  wristR: JointSchema,
+  kneeL: JointSchema,
+  kneeR: JointSchema,
 });
 export type Pose = z.infer<typeof PoseSchema>;
 

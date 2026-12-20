@@ -127,7 +127,7 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [x] Spezifikation [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md) mit fünf Stufen (S1 Rig, S2 Reaktionen, S3 Tod und Zerfall, S4 Angriffe und Effekte, S5 Feinschliff), Vorbild: Prinzipien der LEGO-Spiele aus Standbildern des Auftraggebers
 - [x] BAU §7.1 und §3 ergänzt (Schnittstellen der geplanten Teile), `IDEAS.md` um Kampfzähler, Einsammel-Münzen und Sound erweitert
 - [x] S1 Teil 1 (Code, lokal, nicht committet): Pose um `hipsRot` (Becken-Neigung) und `root` (Versatz) erweitert, Easing pro Keyframe (`animation/Easing.ts`), Rig wendet beides an. Alle Felder sind standardmäßig 0 bzw. `linear`, bestehende Clips unverändert. 165 Tests grün, Lint grün, Spiel lädt ohne Konsolenfehler
-- [ ] S1 Teil 2 offen: Animations-Betrachter im Debug-Overlay, Ellbogen und Knie (E5), additive Federschicht. Noch kein Clip nutzt die neuen Felder, daher noch keine sichtbare Änderung
+- [x] S1 Teil 2: Animations-Betrachter im Debug-Overlay, Ellbogen und Knie (E5). Additive Federschicht ist über `HitReaction` umgesetzt
 - [x] S1 Teil 1: Pose um `hipsRot` und `root`, Easing pro Keyframe (`animation/Easing.ts`), Rig wendet beides an
 - [x] S2 Trefferreaktionen: Gegner spielen `hitLight`/`hitHeavy` (`reaction` in `attacks.json`), `stagger` und Niederschlag `knockdown` mit Aufstehen `getUp`. Richtung der Treffer über Feder (`animation/HitReaction.ts`, Daten in `animations.json`, `hitReaction`)
 - [x] Symbole über dem Gegner: „!“ in der Telegrafie, „?“ im Konter-Fenster (`figure/StatusMarker.ts`)
@@ -142,7 +142,7 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [x] Waffen-Schweiflinie der Spielerwaffe während des Trefferfensters (`rendering/WeaponTrail.ts`)
 - [x] Umhang-Nachschwingen (S5): Umhang hängt an eigener Gruppe am Schulteransatz, gedämpfte Feder folgt der Oberkörperbewegung (`animation/CapeSway.ts`, Werte in `look.json` → `figures.secondary`). Tests grün, im Spiel nicht gesehen
 - [x] Rote Kontur angreifender Gegner (S5): Hülle je Teil, nur während der Telegrafie und des Angriffs sichtbar (`FigureRig.setOutline`). Farbe und Stärke in `look.json`. Im Spiel nicht gesehen. `IDEAS.md` bleibt unverändert, weil die Kontur im Spec-Umfang liegt
-- [ ] Offen: Ellbogen und Knie (E5). Die Spezifikation empfiehlt, sie erst nach Sichtprüfung zu ergänzen. Bewusst zurückgestellt, bis du die Animation gespielt hast
+- [x] Ellbogen, Handgelenk und Knie (E5): Rig-Gelenke in `FigureRig`, Felder im Pose-Schema, Clips setzen Knie und Ellbogen. Im Browser über den Animations-Betrachter (slashR) geprüft, Gesamtwirkung im Kampf noch nicht gespielt
 - [ ] Nicht geprüft im Spiel: Zerfall, Niederschlag, Funken, Schildaufprall, Schweiflinie, Clip-Auswahl im Debug-Overlay (Auftraggeber testet)
 
 ## Offene Entscheidungen
