@@ -15,3 +15,6 @@ Alles, was nicht im aktuellen Meilenstein steht. Wird bei jedem Meilenstein-Absc
 - Kill-Cam-Zeitlupe beim letzten Gegner einer Welle
 - Kamerazoom und Trefferfunken bei Zeitlupe und Finishern
 - Ausweichen: Rolle, die sich mit der Richtung dreht (aktuell nur Pose, Bewegung über `dodge.distance`)
+- Kampfzähler (×1, ×2, ×3) als HUD-Element nach Vorbild der LEGO-Spiele; ändert das Spielsystem, daher nicht Teil von [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md)
+- Münzen oder Splitter zum Einsammeln aus besiegten Gegnern (aktuell nur Optik beim Zerfall)
+- Sound zu Treffern, Paraden und Zerfall

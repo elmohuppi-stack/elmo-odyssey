@@ -1,11 +1,13 @@
 # Entwicklungsstand
 
-Letzte Aktualisierung: 19.12.2026
+Letzte Aktualisierung: 20.12.2026
 
 ## Aktuelle Phase
 **Phase 2 – Kampf-Arena, Schritt 2a** (umgesetzt und committet; Playtest, Gruppenkampf und FPS-Messung auf Zielhardware offen – siehe unten). Spezifikation: [specs/COMBAT_ARENA.md](specs/COMBAT_ARENA.md)
 
 Parallel: **Optik-Runde O1–O4** vorgezogen (Licht, Boden, Props, Figuren; committet, O5 HUD-Look offen). Spezifikation: [specs/ART_PASS.md](specs/ART_PASS.md)
+
+Als Nächstes **geplant: Kampfanimation** (Rig, Trefferreaktionen, Tod und Zerfall, Effekte) nach Playtest-Urteil „zu statisch“. Spezifikation: [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md). Noch kein Code, wartet auf Freigabe.
 
 Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 
@@ -120,13 +122,22 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [ ] Kampf-Manöver, Finisher, Kill-Cam – nach `docs/IDEAS.md` verschoben
 - [ ] Animation im Spiel geprüft: Browser-Pane war während der Umsetzung versteckt, daher keine Sichtprüfung der neuen Posen. Bitte im Fenster ansehen.
 
+### Kampfanimation (geplant, 20.12.2026)
+- [x] Analyse: Gegner haben keine Trefferreaktion (nur weißer Blitz, `hurt`-Clip ungenutzt), Tod ist ein Frame-Kippen, Spielertod nicht dargestellt, Rig mit 6 Gelenken ohne Beckenrotation und Root-Versatz, nur lineare Überblendung
+- [x] Spezifikation [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md) mit fünf Stufen (S1 Rig, S2 Reaktionen, S3 Tod und Zerfall, S4 Angriffe und Effekte, S5 Feinschliff), Vorbild: Prinzipien der LEGO-Spiele aus Standbildern des Auftraggebers
+- [x] BAU §7.1 und §3 ergänzt (Schnittstellen der geplanten Teile), `IDEAS.md` um Kampfzähler, Einsammel-Münzen und Sound erweitert
+- [ ] S1 bis S5 umsetzen, jede Stufe einzeln im Browser abnehmen
+- [ ] Entscheidungen E5 bis E7 klären (Ellbogen und Knie, Spielertod, Waffe und Schild als Zerfallsteile, Zerfall als Todesdarstellung)
+
 ## Offene Entscheidungen
 - [x] E1 Klötzchen-Look bestätigen: ja, griechische Krieger im Spielzeug-Look mit Gesichtern und Ausrüstung (19.12.2026, [specs/ART_PASS.md](specs/ART_PASS.md))
 - [ ] E2 Endgültiger Titel (bis Release)
 - [ ] E3 Gamepad ab MVP (Empfehlung: ja) – angebunden, noch nicht am Gerät geprüft
 - [ ] E4 Sprachen DE + EN von Anfang an
+- [ ] E5 bis E7 Kampfanimation (siehe [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md) §7)
 
 ## Nächste Aufgaben
+- [ ] Kampfanimation: Spezifikation freigeben, dann S1 (Rig und Animationssystem) beginnen
 - [ ] Phase 2 abnehmen: Playtest mit 5 Testern (Parieren, Ausweichen, Gruppe, Gefühl), 60 FPS mit 8 Gegnern messen
 - [ ] Phase 2 committen und pushen (auf Wunsch)
 - [ ] Optik-Runde: FPS vorher/nachher auf Zielhardware notieren, optional O5 HUD-Look; siehe [specs/ART_PASS.md](specs/ART_PASS.md)

@@ -65,9 +65,10 @@ elmo-odyssey/
 │   │                  GroundLayout.ts (rein, ohne Three.js: Kachelzonen, Streuung per Seed; getestet)
 │   │                  BrickInstancer.ts (Bodenkacheln, Fugen, Grasbüschel, Meer als Instanzen)
 │   │                  PropView.ts  PropShapes.ts (Deko-Props ohne Kollision: Formen und Instanzen)
+                  FigureShatter.ts  HitEffects.ts (geplant, siehe §7.1: Zerfall, Splitter, Ringwelle, Symbole)
 │   ├── physics/       PhysicsWorld.ts  CharacterBody.ts  CameraCollision.ts  Debris.ts
 │   ├── camera/        OrbitCamera.ts  CameraModes.ts  CameraShake.ts
-│   ├── animation/     ClipSampler.ts  Animator.ts
+│   ├── animation/     ClipSampler.ts  Animator.ts  HitReaction.ts (geplant, siehe §7.1)
 │   ├── figure/        FigureRig.ts  PoseLibrary.ts  EquipmentVisuals.ts  PartBuilder.ts
 │   │                  (FigureRig: Körper und Gelenke; EquipmentVisuals: Helm, Kamm, Rüstung, Umhang,
 │   │                   Waffe, Schild, Bart; PartBuilder: Meshes bauen, Geometrie/Material freigeben)
@@ -180,6 +181,19 @@ Parade wird **beim Treffer** geprüft: Das Paradefenster (`Defense.parryOpen`, D
 - **Animator:** spielt Clips, blendet (Crossfade 0,08–0,15 s), additive Schichten (Atmen, Treffer-Wackler), Squash & Stretch über Skalierung.
 - **Animation Events** (z. B. `hitbox_on`, `footstep`) kommen aus der Angriffsdefinition, **nicht** aus der Animation – Logik bleibt autoritativ.
 - Viele Figuren: gleiche Teilgeometrie → später `InstancedMesh` je Teiltyp (ab > 30 Figuren).
+
+### 7.1 Kampfanimation (geplant, Spezifikation: [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md))
+
+Stand: **nicht umgesetzt.** Der Ist-Stand weicht von §7 oben ab: Es gibt nur lineare Überblendung, kein Easing, keine additive Schicht, kein Squash & Stretch, das Becken verschiebt sich nur in Y. Die Runde schließt diese Lücke und ändert folgende Schnittstellen. Reihenfolge: erst dieses Dokument, dann Code.
+
+- **`Pose`** (`data/schemas.ts`) erhält `root` (Versatz x, y, z in m, plus Neigung) und Becken-Winkel. Felder sind optional und standardmäßig 0, bestehende Clips laden unverändert.
+- **Keyframes** erhalten ein optionales `ease` (`linear`, `easeIn`, `easeOut`, `easeInOut`, `overshoot`). Clips erhalten optionale Ereignismarken (nur Darstellung, keine Spiellogik).
+- **Animator** bekommt eine additive Federschicht für Treffer (`animation/HitReaction.ts`, rein, ohne Three.js, getestet): Eingabe Trefferrichtung relativ zur Blickrichtung und Stärke, Ausgabe additive Pose.
+- **Reaktions-Clips** (`hitLight`, `hitHeavy`, `stagger`, `parryRecoil`, `blockRecoil`, `knockdown`, `getUp`) für Spieler und Gegner in `animations.json`. Zuordnung und Stärken in Daten, nicht im Code.
+- **Zerfall:** `rendering/FigureShatter.ts` nutzt die pro Gelenk gebackenen Meshes aus `PartBuilder.bake` als Teile. Ballistik ohne Rapier, reine Darstellung. Gegnerphysik ist bei Tod bereits entfernt.
+- **Effekte:** `rendering/HitEffects.ts` (Splitter, Ringwelle, Funken, Symbole „!“ und „?“). Liest Ereignisse vom EventBus, verändert nie Spielzustand.
+- **Ereignisse:** `CombatSystem` meldet Treffer mit Richtung, Stärke und Ergebnis (`hit`, `blocked`, `parried`, `dodged`) auf dem EventBus. Darstellung abonniert, die Simulation bleibt maßgeblich.
+- **Debug:** Animations-Betrachter im `DebugOverlay` (Clip wählen, Zeitlupe, JSON neu laden).
 
 ---
 
