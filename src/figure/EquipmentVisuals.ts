@@ -2,6 +2,12 @@ import * as THREE from 'three';
 import type { Outfit, WeaponKind } from '../data/lookSchemas';
 import type { PartBuilder } from './PartBuilder';
 
+/**
+ * Griff-Drehung für Waffen: Die Klinge zeigt vom Handgelenk nach unten (vom Arm weg), leicht nach
+ * vorn. So hängt die Waffe in Ruhe am Bein, und beim Vorstoßen zeigt sie zum Gegner.
+ */
+const HAND_BLADE_DOWN = Math.PI;
+
 /** Grundmaterialien einer Figur, gebaut von `FigureRig`. */
 export interface FigureMaterials {
   readonly skin: THREE.MeshStandardMaterial;
@@ -151,12 +157,12 @@ export class EquipmentVisuals {
     arm.add(grip);
     const wood = p.plastic(WOOD);
     if (kind === 'spear') {
-      grip.rotation.x = -0.25;
+      grip.rotation.x = HAND_BLADE_DOWN + 0.15;
       p.cylinder(grip, 0.025, 0.025, 1.9, wood, [0, 0.35, 0]);
       p.add(grip, new THREE.ConeGeometry(0.055, 0.24, 4), m.metal, [0, 1.42, 0]);
       p.cylinder(grip, 0.03, 0.03, 0.06, m.metal, [0, -0.6, 0]);
     } else if (kind === 'sword') {
-      grip.rotation.x = -0.6;
+      grip.rotation.x = HAND_BLADE_DOWN;
       p.cylinder(grip, 0.03, 0.03, 0.16, wood, [0, 0, 0]);
       p.box(grip, [0.2, 0.04, 0.06], m.trim, [0, 0.1, 0]);
       p.box(grip, [0.075, 0.55, 0.025], m.metal, [0, 0.4, 0]);
@@ -168,7 +174,7 @@ export class EquipmentVisuals {
         [0, Math.PI / 4, 0],
       );
     } else {
-      grip.rotation.x = -0.45;
+      grip.rotation.x = HAND_BLADE_DOWN + 0.2;
       p.cylinder(grip, 0.13, 0.05, 0.85, wood, [0, 0.3, 0]);
       p.cylinder(grip, 0.14, 0.14, 0.05, m.metal, [0, 0.62, 0]);
     }
