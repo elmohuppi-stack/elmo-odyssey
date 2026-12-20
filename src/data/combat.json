@@ -40,7 +40,7 @@
   "feedback": {
     "cameraShakeAmplitude": 0.12,
     "cameraShakeSeconds": 0.25,
-    "enemyFlashSeconds": 0.12,
+    "enemyFlashSeconds": 0.034,
     "knockbackSpeedScale": 4
   }
 }
