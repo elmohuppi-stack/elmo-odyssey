@@ -247,6 +247,7 @@ export class CombatSystem {
         attack.def.damage * counter,
         attack.def.stanceDamage * counter,
         combat.feedback.enemyFlashSeconds,
+        attack.def.reaction,
       );
       playerCombat.onDealtHit();
       if (result === 'dead') {

@@ -11,6 +11,33 @@
     "land": "land"
   },
   "clips": {
+    "hitLight": {
+      "loop": false,
+      "duration": 0.32,
+      "keys": [
+        { "t": 0, "torso": [0, 0, 0], "head": [0, 0, 0] },
+        { "t": 0.06, "ease": "easeOut", "torso": [16, 0, 0], "head": [12, 0, 0] },
+        { "t": 0.32, "ease": "easeInOut", "torso": [0, 0, 0], "head": [0, 0, 0] }
+      ]
+    },
+    "hitHeavy": {
+      "loop": false,
+      "duration": 0.6,
+      "keys": [
+        { "t": 0, "torso": [0, 0, 0], "head": [0, 0, 0] },
+        { "t": 0.1, "ease": "easeOut", "hipsRot": [8, 0, 0], "root": [0, 0, 0.06], "torso": [30, 0, 0], "head": [20, 0, 0], "armL": [-25, 0, 0], "armR": [-25, 0, 0] },
+        { "t": 0.6, "ease": "easeInOut", "torso": [0, 0, 0], "head": [0, 0, 0] }
+      ]
+    },
+    "stagger": {
+      "loop": false,
+      "duration": 0.5,
+      "keys": [
+        { "t": 0, "torso": [0, 0, 0], "head": [0, 0, 0] },
+        { "t": 0.12, "ease": "overshoot", "hipsRot": [10, 0, 0], "torso": [26, 0, 0], "head": [-8, 0, 0], "armL": [-40, 0, 0], "armR": [-40, 0, 0] },
+        { "t": 0.5, "ease": "linear", "hipsRot": [10, 0, 0], "torso": [26, 0, 0], "head": [-8, 0, 0], "armL": [-40, 0, 0], "armR": [-40, 0, 0] }
+      ]
+    },
     "idle": {
       "loop": true,
       "duration": 2.4,

@@ -25,6 +25,8 @@ export const AttackSchema = z.object({
   hitStop: NonNegative,
   /** Name eines Clips in animations.json. */
   pose: z.string().min(1),
+  /** Reaktions-Clip des Getroffenen (animations.json). Standard: leichter Treffer. */
+  reaction: z.string().min(1).default('hitLight'),
 });
 export type AttackDef = z.infer<typeof AttackSchema>;
 

@@ -126,7 +126,11 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [x] Analyse: Gegner haben keine Trefferreaktion (nur weißer Blitz, `hurt`-Clip ungenutzt), Tod ist ein Frame-Kippen, Spielertod nicht dargestellt, Rig mit 6 Gelenken ohne Beckenrotation und Root-Versatz, nur lineare Überblendung
 - [x] Spezifikation [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md) mit fünf Stufen (S1 Rig, S2 Reaktionen, S3 Tod und Zerfall, S4 Angriffe und Effekte, S5 Feinschliff), Vorbild: Prinzipien der LEGO-Spiele aus Standbildern des Auftraggebers
 - [x] BAU §7.1 und §3 ergänzt (Schnittstellen der geplanten Teile), `IDEAS.md` um Kampfzähler, Einsammel-Münzen und Sound erweitert
-- [ ] S1 bis S5 umsetzen, jede Stufe einzeln im Browser abnehmen
+- [x] S1 Teil 1 (Code, lokal, nicht committet): Pose um `hipsRot` (Becken-Neigung) und `root` (Versatz) erweitert, Easing pro Keyframe (`animation/Easing.ts`), Rig wendet beides an. Alle Felder sind standardmäßig 0 bzw. `linear`, bestehende Clips unverändert. 165 Tests grün, Lint grün, Spiel lädt ohne Konsolenfehler
+- [ ] S1 Teil 2 offen: Animations-Betrachter im Debug-Overlay, Ellbogen und Knie (E5), additive Federschicht. Noch kein Clip nutzt die neuen Felder, daher noch keine sichtbare Änderung
+- [x] S2 Teil 1 (Code, lokal, nicht committet): Gegner reagieren auf Treffer mit Clips `hitLight` und `hitHeavy` (Angriff steuert über `reaction` in `attacks.json`), Wehrlosigkeit mit Clip `stagger`. `Animator.play` startet einen Clip neu. 168 Tests grün, Lint grün, Browser: Treffer löst Reaktion aus, keine Konsolenfehler
+- [ ] S2 Teil 2 offen: Richtung der Treffer (vorn, hinten, seitlich), Niederschlag (`knockdown`, `getUp`), Symbole „!“ und „?“, Weiß-Blitz auf 1–2 Frames kürzen, Reaktion für den Spieler
+- [ ] S3 bis S5 umsetzen, jede Stufe einzeln im Browser abnehmen
 - [ ] Entscheidungen E5 bis E7 klären (Ellbogen und Knie, Spielertod, Waffe und Schild als Zerfallsteile, Zerfall als Todesdarstellung)
 
 ## Offene Entscheidungen

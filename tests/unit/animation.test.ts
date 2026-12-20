@@ -12,6 +12,9 @@ const loopClip: AnimationClip = {
     {
       t: 0,
       hipsY: 0,
+      hipsRot: [0, 0, 0],
+      root: [0, 0, 0],
+      ease: 'linear',
       torso: [0, 0, 0],
       head: [0, 0, 0],
       armL: [0, 0, 0],
@@ -22,6 +25,9 @@ const loopClip: AnimationClip = {
     {
       t: 0.5,
       hipsY: 0.2,
+      hipsRot: [0, 0, 0],
+      root: [0, 0, 0],
+      ease: 'linear',
       torso: [10, 0, 0],
       head: [0, 0, 0],
       armL: [0, 0, 0],
@@ -88,5 +94,31 @@ describe('Animator', () => {
     animator.update(0.2);
     const done = animator.pose();
     expect(done.armL[0]).toBeCloseTo(-150, 6);
+  });
+});
+
+describe('Animator.play', () => {
+  const config = parseAnimationsConfig(animationsJson);
+
+  it('startet einen laufenden Clip von vorn neu', () => {
+    const animator = new Animator(config);
+    animator.play('hitLight');
+    animator.update(0.2);
+    animator.play('hitLight');
+    expect(animator.currentClip).toBe('hitLight');
+    expect(animator.finished).toBe(false);
+  });
+
+  it('meldet das Ende eines Reaktions-Clips', () => {
+    const animator = new Animator(config);
+    animator.play('hitLight');
+    animator.update(0.5);
+    expect(animator.finished).toBe(true);
+  });
+
+  it('kennt die Reaktions-Clips als nicht zyklisch', () => {
+    for (const name of ['hitLight', 'hitHeavy', 'stagger']) {
+      expect(config.clips[name]?.loop).toBe(false);
+    }
   });
 });

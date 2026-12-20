@@ -43,6 +43,9 @@ export class FigureRig {
   private readonly legL = new THREE.Group();
   private readonly legR = new THREE.Group();
 
+  /** Höhe des Körpers ohne Root-Versatz (Ausgleich für die Skalierung). */
+  private bodyBaseY = 0;
+
   private readonly parts: PartBuilder;
   /** Materialien, die bei Telegrafie und Treffern leuchten. */
   private readonly glowMaterials: THREE.MeshStandardMaterial[];
@@ -82,9 +85,11 @@ export class FigureRig {
     this.glowMaterials = this.parts.bake(this.body);
   }
 
-  /** Setzt alle Gelenke auf eine Pose. Winkel in Grad. */
+  /** Setzt alle Gelenke auf eine Pose. Winkel in Grad, Versatz in Metern. */
   applyPose(pose: Pose): void {
+    this.body.position.set(pose.root[0], this.bodyBaseY + pose.root[1], pose.root[2]);
     this.hips.position.y = HIPS_REST_Y + pose.hipsY;
+    setJoint(this.hips, pose.hipsRot);
     setJoint(this.torso, pose.torso);
     setJoint(this.head, pose.head);
     setJoint(this.armL, pose.armL);
@@ -114,7 +119,8 @@ export class FigureRig {
   private buildHierarchy(scale: number): void {
     this.root.add(this.body);
     this.body.scale.setScalar(scale);
-    this.body.position.y = -FEET_Y * (scale - 1);
+    this.bodyBaseY = -FEET_Y * (scale - 1);
+    this.body.position.y = this.bodyBaseY;
     this.body.add(this.hips);
     this.hips.position.y = HIPS_REST_Y;
     this.hips.add(this.torso, this.legL, this.legR);

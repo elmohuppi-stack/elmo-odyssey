@@ -55,6 +55,11 @@ export function validateCombatReferences(
     if (!(attack.pose in animations.clips)) {
       problems.push(`attacks.${attack.id}.pose: Clip "${attack.pose}" fehlt in animations.json`);
     }
+    if (!(attack.reaction in animations.clips)) {
+      problems.push(
+        `attacks.${attack.id}.reaction: Clip "${attack.reaction}" fehlt in animations.json`,
+      );
+    }
   }
   for (const [i, wave] of arena.waves.entries()) {
     for (const id of wave.enemies) {

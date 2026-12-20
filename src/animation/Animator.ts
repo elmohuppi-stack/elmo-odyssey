@@ -27,6 +27,11 @@ export class Animator {
   /** Spielt einen beliebigen Clip ab (z. B. Angriff). Gleicher Clip startet nicht neu. */
   setClip(name: string): void {
     if (name === this.clipName) return;
+    this.play(name);
+  }
+
+  /** Startet den Clip von vorn, auch wenn er schon läuft (z. B. zweiter Treffer). Blendet aus der aktuellen Pose. */
+  play(name: string): void {
     if (!(name in this.config.clips)) throw new Error(`Unbekannter Clip: ${name}`);
     this.from = this.pose();
     this.clipName = name;

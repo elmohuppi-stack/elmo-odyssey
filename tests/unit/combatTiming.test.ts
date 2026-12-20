@@ -19,6 +19,7 @@ const light: AttackDef = {
   knockback: 0.4,
   hitStop: 0.05,
   pose: 'slash',
+  reaction: 'hitLight',
 };
 
 describe('AttackTimeline', () => {

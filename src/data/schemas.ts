@@ -104,9 +104,19 @@ export type CameraModeName = keyof CameraConfig['modes'];
 
 const JointSchema = z.tuple([z.number(), z.number(), z.number()]).default([0, 0, 0]);
 
-/** Eine Pose: Hüfthöhe plus Euler-Winkel (Grad) je Gelenk. Fehlende Gelenke sind 0. */
+/** Übergangskurven zwischen zwei Keyframes (siehe animation/Easing.ts). */
+export const EASE_NAMES = ['linear', 'easeIn', 'easeOut', 'easeInOut', 'overshoot'] as const;
+export type EaseName = (typeof EASE_NAMES)[number];
+
+/**
+ * Eine Pose: Hüfthöhe, Becken-Neigung und Root-Versatz plus Euler-Winkel (Grad) je Gelenk.
+ * Fehlende Felder sind 0. `root` ist ein Versatz der ganzen Figur in Metern (nur Darstellung).
+ * `hipsRot` neigt das Becken; Beine und Oberkörper hängen daran.
+ */
 export const PoseSchema = z.object({
   hipsY: z.number().default(0),
+  hipsRot: JointSchema,
+  root: z.tuple([z.number(), z.number(), z.number()]).default([0, 0, 0]),
   torso: JointSchema,
   head: JointSchema,
   armL: JointSchema,
@@ -116,8 +126,10 @@ export const PoseSchema = z.object({
 });
 export type Pose = z.infer<typeof PoseSchema>;
 
+/** Keyframe: Zeitpunkt, Pose und die Kurve, mit der bis zum nächsten Keyframe gemischt wird. */
 const KeyframeSchema = PoseSchema.extend({
   t: NonNegative,
+  ease: z.enum(EASE_NAMES).default('linear'),
 });
 
 const ClipSchema = z

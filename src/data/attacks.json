@@ -78,7 +78,8 @@
       "parryable": true,
       "knockback": 2.0,
       "hitStop": 0.08,
-      "pose": "heavy"
+      "pose": "heavy",
+      "reaction": "hitHeavy"
     },
     {
       "id": "enemy_soldier",
@@ -118,7 +119,8 @@
       "parryable": false,
       "knockback": 1.8,
       "hitStop": 0.08,
-      "pose": "heavy"
+      "pose": "heavy",
+      "reaction": "hitHeavy"
     }
   ]
 }

@@ -1,12 +1,15 @@
 import { lerp } from '../core/math';
 import type { AnimationClip, Pose } from '../data/schemas';
+import { applyEase } from './Easing';
 
-const JOINTS = ['torso', 'head', 'armL', 'armR', 'legL', 'legR'] as const;
+const JOINTS = ['hipsRot', 'root', 'torso', 'head', 'armL', 'armR', 'legL', 'legR'] as const;
 
 /** Neue, unabhängige Kopie einer Pose (Winkel werden nicht geteilt). */
 export function clonePose(pose: Pose): Pose {
   return {
     hipsY: pose.hipsY,
+    hipsRot: [...pose.hipsRot],
+    root: [...pose.root],
     torso: [...pose.torso],
     head: [...pose.head],
     armL: [...pose.armL],
@@ -16,17 +19,20 @@ export function clonePose(pose: Pose): Pose {
   };
 }
 
-/** Lineare Mischung zweier Posen. `t` = 0 ergibt `a`, `t` = 1 ergibt `b`. */
+/**
+ * Mischung zweier Posen. `t` = 0 ergibt `a`, `t` = 1 ergibt `b`.
+ * Bei `overshoot` darf `t` über 1 liegen; die Werte schwingen dann über das Ziel.
+ */
 export function lerpPose(a: Pose, b: Pose, t: number): Pose {
   const out = clonePose(a);
   out.hipsY = lerp(a.hipsY, b.hipsY, t);
   for (const joint of JOINTS) {
-    out[joint] = lerpAngles(a[joint], b[joint], t);
+    out[joint] = lerpVec(a[joint], b[joint], t);
   }
   return out;
 }
 
-function lerpAngles(
+function lerpVec(
   a: readonly [number, number, number],
   b: readonly [number, number, number],
   t: number,
@@ -63,13 +69,15 @@ export function sampleClip(clip: AnimationClip, time: number): Pose {
     const next = keys[nextIndex];
     if (!next) throw new Error('Keyframe fehlt');
     const span = next.t - current.t;
-    return lerpPose(current, next, span > 0 ? (t - current.t) / span : 0);
+    const fraction = span > 0 ? (t - current.t) / span : 0;
+    return lerpPose(current, next, applyEase(current.ease, fraction));
   }
 
   if (clip.loop) {
     const span = clip.duration - current.t + first.t;
     const local = t - current.t;
-    return lerpPose(current, first, span > 0 ? local / span : 0);
+    const fraction = span > 0 ? local / span : 0;
+    return lerpPose(current, first, applyEase(current.ease, fraction));
   }
   return clonePose(current);
 }

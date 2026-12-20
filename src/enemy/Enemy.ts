@@ -32,6 +32,8 @@ export class Enemy {
   private staggerLeft = 0;
   private counterLeft = 0;
   private flashLeft = 0;
+  /** Reaktions-Clip läuft (Treffer); endet, wenn der Clip zu Ende ist. */
+  private reacting = false;
   private knockback: Vec3 = { x: 0, y: 0, z: 0 };
   private facing: number;
   private verticalVelocity = 0;
@@ -190,8 +192,8 @@ export class Enemy {
     this.currentCenter = this.body.center;
     this.moving = Math.hypot(vx, vz) > MOVING_SPEED;
 
-    const clip = this.timeline ? this.attack.pose : this.moving ? 'walk' : 'idle';
-    this.animator.setClip(clip);
+    if (this.reacting && this.animator.finished) this.reacting = false;
+    if (!this.reacting) this.animator.setClip(this.bodyClip());
     this.animator.update(dt);
   }
 
@@ -203,7 +205,12 @@ export class Enemy {
   }
 
   /** Verletzt den Gegner. Liefert die Folge: Tod, Wehrlosigkeit oder nichts. */
-  takeHit(damage: number, stanceDamage: number, flashSeconds: number): EnemyHitResult {
+  takeHit(
+    damage: number,
+    stanceDamage: number,
+    flashSeconds: number,
+    reaction: string,
+  ): EnemyHitResult {
     if (this.dead) return 'none';
     this.flashLeft = flashSeconds;
     this.vitals.takeDamage(damage);
@@ -215,6 +222,8 @@ export class Enemy {
       this.stagger(this.type.staggerSeconds, 0);
       return 'stunned';
     }
+    this.reacting = true;
+    this.animator.play(reaction);
     return 'none';
   }
 
@@ -257,6 +266,13 @@ export class Enemy {
       return [this.attack.parryable ? GLOW_WHITE : GLOW_RED, 0.15 + 0.85 * progress];
     }
     return [null, 0];
+  }
+
+  /** Clip ohne Treffer: Wehrlosigkeit, Angriff, Gehen oder Stehen. */
+  private bodyClip(): string {
+    if (this.staggerLeft > 0) return 'stagger';
+    if (this.timeline) return this.attack.pose;
+    return this.moving ? 'walk' : 'idle';
   }
 
   private stagger(seconds: number, counterWindow: number): void {
