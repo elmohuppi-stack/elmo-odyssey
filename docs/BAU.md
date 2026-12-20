@@ -289,7 +289,7 @@ Diese Regeln stehen zusätzlich in `CLAUDE.md`:
 
 ## 13. Menü, Hilfe und Zeitlupen-Darstellung (Phase 2)
 
-- **Pausenmenü** (`ui/PauseMenu.ts`, `ui/styles/menu.css`): Esc bzw. Gamepad-Start (Taste `menu` in `controls.json`) öffnet das Menü und pausiert die Simulation. Es zeigt alle Tasten, die Schaltflächen „Weiter“ und „Neustart“. Schließen stellt den vorherigen Pausenzustand wieder her.
+- **Pausenmenü** (`ui/PauseMenu.ts`, `ui/styles/menu.css`): Esc bzw. Gamepad-Start (Taste `menu` in `controls.json`) öffnet das Menü und pausiert die Simulation. Zwei Reiter: „Menü“ (Schaltflächen „Weiter“ und „Neustart“) und „Steuerung“ (alle Tasten, gruppiert nach Bewegen, Kampf, System). Die Kopfzeile enthält den Link zur Spieleübersicht (Hub). Das Menü öffnet immer auf „Menü“. Schließen stellt den vorherigen Pausenzustand wieder her.
 - **Startnotiz:** Beim Start blendet das Menü für `controls.json` → `menuHintSeconds` Sekunden eine Kurzhilfe ein. Die Dauer kommt aus den Daten.
 - **Zeitlupen-Darstellung:** `Battle.slowMotion` zeigt, ob die Zeitlupe nach perfektem Ausweichen läuft. `Game` setzt dann die CSS-Klasse `slowmo` am Body (entsättigtes Bild, dunkler Rand). Die Simulation ändert sich dadurch nicht.
 - **Menü und Kampf:** Das Menü liest den Zustand nicht selbst. Es sendet nur Befehle an `Game` (`toggleMenu`, `closeMenu`, Neustart über `resetPlayer`).

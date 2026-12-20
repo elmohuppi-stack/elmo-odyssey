@@ -113,6 +113,7 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 
 ### Kampf-Feinschliff (Runde nach Playtest-Eindruck)
 - [x] Pausen- und Hilfemenü über Esc bzw. Gamepad-Start: alle Tasten, Weiter, Neustart; Startnotiz mit den Basistasten (`ui/PauseMenu.ts`, `controls.json` → `menuHintSeconds`)
+- [x] Pausenmenü neu gegliedert: Reiter „Menü“ (Weiter, Neustart) und „Steuerung“ (Tasten in Gruppen Bewegen / Kampf / System); Link „Spieleübersicht ↗“ im Kopf (`https://games.elmarhepp.de/`). Im Browser geprüft, `npm run lint` und `npm test` grün
 - [x] Spieler trägt jetzt ein Schwert statt Speer (`look.json`). Lauf-Arm mit fester Haltung (walk, run, sprint)
 - [x] Angriffs-Clips: `slashR` und `slashL` für die Schläge 1 und 2 (Schwerthiebe mit Oberkörper-Drehung), `thrust` für Schlag 3, `heavy` mit Ausholen über Kopf
 - [x] Tastatur für Angriffe: **F** leicht, **G** schwer (zusätzlich zu Maus und Gamepad)
