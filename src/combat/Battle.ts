@@ -14,6 +14,7 @@ import { Hud, type HudEnemy, type HudSnapshot } from '../ui/Hud';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { Player } from '../player/Player';
 import { CombatSystem } from './CombatSystem';
+import { HitSpring, hitFrame, hitPeak, type HitOffset } from '../animation/HitReaction';
 import { HitEffects } from '../rendering/HitEffects';
 import { PlayerCombat, type CombatInput } from './PlayerCombat';
 import { TimeEffects } from './TimeEffects';
@@ -74,6 +75,8 @@ export class Battle {
   readonly shake = new CameraShake();
   private readonly hud: Hud;
   private readonly dodgeDir = { x: 0, z: 0 };
+  /** Feder für den Spieler: Stöße durch Treffer, Block und Parade. */
+  private readonly playerSpring: HitSpring;
   private deathLeft = 0;
   private queued: Record<CombatAction, boolean> = {
     light: false,
@@ -85,10 +88,14 @@ export class Battle {
   constructor(private readonly deps: BattleDependencies) {
     this.playerCombat = new PlayerCombat(deps.combat.player, deps.attacks);
     this.effects = new HitEffects(deps.scene, deps.combat.feedback);
+    this.playerSpring = new HitSpring(deps.animations.hitReaction);
     this.combat = new CombatSystem({
       physics: deps.physics,
       scene: deps.scene,
       effects: this.effects,
+      onPlayerDefended: (kind, push) => {
+        this.onPlayerDefended(kind, push);
+      },
       player: deps.player,
       playerCombat: this.playerCombat,
       playerConfig: deps.playerConfig,
@@ -160,6 +167,7 @@ export class Battle {
   frame(rawSeconds: number): void {
     this.shake.update(rawSeconds);
     this.effects.update(rawSeconds);
+    this.playerSpring.update(rawSeconds);
     this.updateDeath(rawSeconds);
     this.hud.update(this.snapshot());
   }
@@ -182,6 +190,38 @@ export class Battle {
       default:
         return null;
     }
+  }
+
+  /** Der Spieler wird getroffen, blockt oder pariert: Stoß, Funken am Schild bzw. Körper. */
+  private onPlayerDefended(
+    kind: 'hit' | 'blocked' | 'parried',
+    push: { readonly x: number; readonly z: number },
+  ): void {
+    const p = this.deps.player.centers.current;
+    this.playerSpring.trigger(
+      hitPeak(hitFrame(push, this.deps.player.facingYaw), this.deps.animations.hitReaction),
+    );
+    const height = kind === 'hit' ? 0.1 : 0.15;
+    this.effects.burst({ x: p.x + push.x * 0.45, y: p.y + height, z: p.z + push.z * 0.45 }, push);
+  }
+
+  /** Auslenkungen der Spielerfigur: Treffer-Feder und Ausweichen (Neigung in Ausweichrichtung). */
+  playerOffsets(): HitOffset[] {
+    const offsets: HitOffset[] = [];
+    const spring = this.playerSpring.offset();
+    if (spring) offsets.push(spring);
+    if (this.playerCombat.state === 'dodge') {
+      const frame = hitFrame(this.dodgeDir, this.deps.player.facingYaw);
+      const feel = this.deps.animations.hitReaction;
+      offsets.push(hitPeak(frame, { ...feel, tiltDeg: feel.tiltDeg * 2, recoilMeters: 0 }));
+    }
+    return offsets;
+  }
+
+  /** Waffe schlägt gerade im Trefferfenster (für die Schweiflinie). */
+  get playerSwinging(): boolean {
+    const attack = this.playerCombat.attack;
+    return attack !== null && attack.hitActive;
   }
 
   /** Kamera-Versatz durch Treffer. */

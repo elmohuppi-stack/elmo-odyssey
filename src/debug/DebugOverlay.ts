@@ -36,6 +36,7 @@ export class DebugOverlay {
   constructor(
     private readonly events: EventBus<GameEvents>,
     parent: HTMLElement,
+    private readonly clipNames: readonly string[],
   ) {
     this.stats = new Stats();
     this.stats.showPanel(0);
@@ -129,6 +130,30 @@ export class DebugOverlay {
         'reset',
       )
       .name('Spieler zurücksetzen (R)');
+
+    const anim = this.gui.addFolder('Animation');
+    const preview = { clip: 'keine', speed: 1 };
+    anim
+      .add(preview, 'clip', ['keine', ...this.clipNames])
+      .name('Clip am Spieler')
+      .onChange((clip: string) => {
+        this.send({
+          type: 'previewClip',
+          clip: clip === 'keine' ? null : clip,
+          speed: preview.speed,
+        });
+      });
+    anim
+      .add(preview, 'speed', 0.05, 1, 0.05)
+      .name('Tempo')
+      .onChange((speed: number) => {
+        this.send({
+          type: 'previewClip',
+          clip: preview.clip === 'keine' ? null : preview.clip,
+          speed,
+        });
+      });
+    anim.add({ hinweis: 'Pause stoppt die Vorschau' }, 'hinweis').disable();
 
     const rendering = this.gui.addFolder('Rendering');
     rendering

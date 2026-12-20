@@ -136,11 +136,14 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [x] S3 Spieler: Zusammenbruch über Clip `knockdown` bei Zustand „dead“. Keine Kamerafahrt und keine Zeitlupe (offen)
 - [x] S4 Trefferfunken und Ringwelle am Trefferpunkt (`rendering/HitEffects.ts`, Werte in `combat.json`)
 - [x] S4 Ausholen, Schlag und Nachschwung: Angriffs-Clips nutzen `easeInOut`, `easeOut` und `overshoot`
-- [ ] Offen: gerichteter Ausweichsprung, Waffen-Schweiflinie, Schildaufprall bei Parade und Block (S4)
-- [ ] Offen: Animations-Betrachter im Debug-Overlay, Ellbogen und Knie (E5), Kontur (`IDEAS.md`), Umhang-Nachschwingen (S5)
-- [ ] Offen: Richtung der Trefferreaktion für den Spieler (nur Clip `hitLight`, keine Richtung)
-- [ ] Nicht geprüft: Zerfall und Niederschlag im Spiel (Browser-Test bis Treffer und Tod nur teilweise, Auftraggeber testet)
-- [ ] Entscheidungen E5 bis E7 (siehe Spezifikation §7), in dieser Runde nach Empfehlung umgesetzt: E2 Spieler ohne Zerfall, E6 Waffe und Schild mit Arm, E7 Gegner zerfallen
+- [x] Animations-Betrachter im Debug-Overlay (F1, Ordner „Animation“): Clip am Spieler wählen, Tempo einstellen, Pause stoppt die Vorschau. Im Browser nur die Anzeige geprüft, nicht die Auswahl
+- [x] Schildaufprall bei Treffer, Block und Parade: Stoß der Spielerfigur in Richtung des Angreifers und Funken am Schild (`Battle.onPlayerDefended`)
+- [x] Ausweichen: Die Figur neigt sich in Ausweichrichtung (Auslenkung aus `playerOffsets`, ohne Rückstoß)
+- [x] Waffen-Schweiflinie der Spielerwaffe während des Trefferfensters (`rendering/WeaponTrail.ts`)
+- [ ] Offen: Umhang-Nachschwingen (S5). Der Umhang ist fest am Torso gebaut, dafür braucht es eine eigene Gruppe in `EquipmentVisuals`
+- [ ] Offen: rote Kontur angreifender Gegner (steht in `IDEAS.md`, nicht gebaut)
+- [ ] Offen: Ellbogen und Knie (E5). Die Spezifikation empfiehlt, sie erst nach Sichtprüfung zu ergänzen
+- [ ] Nicht geprüft im Spiel: Zerfall, Niederschlag, Funken, Schildaufprall, Schweiflinie, Clip-Auswahl im Debug-Overlay (Auftraggeber testet)
 
 ## Offene Entscheidungen
 - [x] E1 Klötzchen-Look bestätigen: ja, griechische Krieger im Spielzeug-Look mit Gesichtern und Ausrüstung (19.12.2026, [specs/ART_PASS.md](specs/ART_PASS.md))

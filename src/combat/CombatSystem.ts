@@ -27,6 +27,11 @@ export interface CombatDependencies {
   readonly scene: THREE.Scene;
   /** Trefferfunken und Ringwelle (Darstellung). */
   readonly effects: HitEffects;
+  /** Der Spieler wurde getroffen, hat geblockt oder pariert (Darstellung). */
+  readonly onPlayerDefended: (
+    kind: 'hit' | 'blocked' | 'parried',
+    push: { readonly x: number; readonly z: number },
+  ) => void;
   readonly player: Player;
   readonly playerCombat: PlayerCombat;
   readonly playerConfig: PlayerConfig;
@@ -220,6 +225,12 @@ export class CombatSystem {
       attack.markHit('player');
       const outcome = resolveHit(attack.def, playerCombat.defenderState());
       playerCombat.applyHit(outcome);
+      if (outcome.kind === 'hit' || outcome.kind === 'blocked' || outcome.kind === 'parried') {
+        this.deps.onPlayerDefended(
+          outcome.kind,
+          horizontalDirection(enemy.center, player.centers.current),
+        );
+      }
       if (outcome.kind === 'parried') {
         enemy.parried(combat.player.parry.staggerSeconds, combat.player.parry.counterWindow);
         time.addHitStop(attack.def.hitStop);

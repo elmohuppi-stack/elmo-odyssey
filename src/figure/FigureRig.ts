@@ -116,6 +116,12 @@ export class FigureRig {
     }
   }
 
+  /** Weltposition der Waffenspitze (rechte Hand, Waffe zeigt nach unten). */
+  weaponTip(): THREE.Vector3 {
+    this.armR.updateWorldMatrix(true, false);
+    return this.armR.localToWorld(new THREE.Vector3(0, -ARM_LENGTH - 0.2, 0));
+  }
+
   /** Gelenkteile, die beim Zerfall als eigene Stücke losfliegen (Kopf zuerst). */
   get breakParts(): readonly THREE.Object3D[] {
     return [this.head, this.torso, this.armL, this.armR, this.legL, this.legR];

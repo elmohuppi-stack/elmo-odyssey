@@ -4,7 +4,8 @@ export type DebugCommand =
   | { type: 'step' }
   | { type: 'setTimeScale'; scale: number }
   | { type: 'resetPlayer' }
-  | { type: 'setPhysicsDebug'; visible: boolean };
+  | { type: 'setPhysicsDebug'; visible: boolean }
+  | { type: 'previewClip'; clip: string | null; speed: number };
 
 export interface SimState {
   paused: boolean;

@@ -26,6 +26,8 @@ import { BrickInstancer } from '../rendering/BrickInstancer';
 import { PropView } from '../rendering/PropView';
 import { buildTestWorldPhysics } from '../world/TestWorld';
 import { Animator } from '../animation/Animator';
+import { applyOffset } from '../animation/HitReaction';
+import { WeaponTrail } from '../rendering/WeaponTrail';
 import { FigureRig } from '../figure/FigureRig';
 import { CameraModes } from '../camera/CameraModes';
 import { OrbitCamera } from '../camera/OrbitCamera';
@@ -168,7 +170,11 @@ export class Game {
       player.shape,
     );
     const debugDraw = new PhysicsDebugDraw(renderer.scene);
-    const overlay = new DebugOverlay(events, options.overlayParent);
+    const overlay = new DebugOverlay(
+      events,
+      options.overlayParent,
+      Object.keys(data.animations.clips),
+    );
     const menu = new PauseMenu(options.overlayParent, {
       hintSeconds: data.controls.menuHintSeconds,
     });
@@ -323,11 +329,17 @@ export class Game {
     figure.root.rotation.y = player.facingYaw;
     document.body.classList.toggle('slowmo', battle.slowMotion);
     const combatClip = battle.playerClip();
-    if (combatClip) animator.setClip(combatClip);
+    if (this.preview.clip) animator.setClip(this.preview.clip);
+    else if (combatClip) animator.setClip(combatClip);
     else animator.setState(player.state);
-    animator.update(simSeconds);
-    figure.applyPose(animator.pose());
+    animator.update(this.preview.clip ? simSeconds * this.preview.speed : simSeconds);
+    let pose = animator.pose();
+    for (const offset of battle.playerOffsets()) pose = applyOffset(pose, offset);
+    figure.applyPose(pose);
     battle.view(alpha);
+    this.trail ??= new WeaponTrail(renderer.scene);
+    this.trail.sample(figure.weaponTip(), battle.playerSwinging);
+    this.trail.update(rawSeconds);
 
     const params = modes.params;
     const { collision } = data.camera;
@@ -390,8 +402,15 @@ export class Game {
     this.setPaused(this.pausedBeforeMenu);
   }
 
+  /** Animations-Betrachter: Clip am Spieler abspielen, ohne Kampf. `clip: null` = normal. */
+  private preview: { clip: string | null; speed: number } = { clip: null, speed: 1 };
+  private trail: WeaponTrail | null = null;
+
   private handleCommand(command: DebugCommand): void {
     switch (command.type) {
+      case 'previewClip':
+        this.preview = { clip: command.clip, speed: command.speed };
+        break;
       case 'setPaused':
         this.setPaused(command.paused);
         break;
