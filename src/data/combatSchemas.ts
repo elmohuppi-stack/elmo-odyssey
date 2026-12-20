@@ -94,6 +94,9 @@ export const CombatConfigSchema = z.object({
     cameraShakeAmplitude: NonNegative,
     cameraShakeSeconds: NonNegative,
     enemyFlashSeconds: NonNegative,
+    hitSparkCount: z.number().int().min(0),
+    hitSparkSeconds: NonNegative,
+    hitRingSeconds: NonNegative,
     /** Rückstoß-Geschwindigkeit je Rückstoß-Einheit des Angriffs (m/s). */
     knockbackSpeedScale: NonNegative,
   }),

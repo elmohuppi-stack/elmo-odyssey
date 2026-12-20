@@ -128,11 +128,19 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [x] BAU §7.1 und §3 ergänzt (Schnittstellen der geplanten Teile), `IDEAS.md` um Kampfzähler, Einsammel-Münzen und Sound erweitert
 - [x] S1 Teil 1 (Code, lokal, nicht committet): Pose um `hipsRot` (Becken-Neigung) und `root` (Versatz) erweitert, Easing pro Keyframe (`animation/Easing.ts`), Rig wendet beides an. Alle Felder sind standardmäßig 0 bzw. `linear`, bestehende Clips unverändert. 165 Tests grün, Lint grün, Spiel lädt ohne Konsolenfehler
 - [ ] S1 Teil 2 offen: Animations-Betrachter im Debug-Overlay, Ellbogen und Knie (E5), additive Federschicht. Noch kein Clip nutzt die neuen Felder, daher noch keine sichtbare Änderung
-- [x] S2 Teil 1 (Code, lokal, nicht committet): Gegner reagieren auf Treffer mit Clips `hitLight` und `hitHeavy` (Angriff steuert über `reaction` in `attacks.json`), Wehrlosigkeit mit Clip `stagger`. `Animator.play` startet einen Clip neu. 168 Tests grün, Lint grün, Browser: Treffer löst Reaktion aus, keine Konsolenfehler
-- [x] Weiß-Blitz der Gegner auf 0,034 s gekürzt (zwei Simulationsschritte, vorher 0,12 s), Wert in `combat.json`
-- [ ] S2 Teil 2 offen: Richtung der Treffer (vorn, hinten, seitlich), Niederschlag (`knockdown`, `getUp`), Symbole „!“ und „?“, Reaktion für den Spieler. Sichtprüfung der Reaktionen im Spiel durch den Auftraggeber steht aus
-- [ ] S3 bis S5 umsetzen, jede Stufe einzeln im Browser abnehmen
-- [ ] Entscheidungen E5 bis E7 klären (Ellbogen und Knie, Spielertod, Waffe und Schild als Zerfallsteile, Zerfall als Todesdarstellung)
+- [x] S1 Teil 1: Pose um `hipsRot` und `root`, Easing pro Keyframe (`animation/Easing.ts`), Rig wendet beides an
+- [x] S2 Trefferreaktionen: Gegner spielen `hitLight`/`hitHeavy` (`reaction` in `attacks.json`), `stagger` und Niederschlag `knockdown` mit Aufstehen `getUp`. Richtung der Treffer über Feder (`animation/HitReaction.ts`, Daten in `animations.json`, `hitReaction`)
+- [x] Symbole über dem Gegner: „!“ in der Telegrafie, „?“ im Konter-Fenster (`figure/StatusMarker.ts`)
+- [x] Weiß-Blitz der Gegner auf 0,034 s gekürzt (zwei Simulationsschritte), Wert in `combat.json`
+- [x] S3 Gegner-Zerfall: Gelenkteile fliegen einzeln los, prallen ab, schrumpfen (`rendering/FigureShatter.ts`, Daten `shatter`). Waffe und Schild fliegen mit ihrem Arm mit (Näherung zu E6)
+- [x] S3 Spieler: Zusammenbruch über Clip `knockdown` bei Zustand „dead“. Keine Kamerafahrt und keine Zeitlupe (offen)
+- [x] S4 Trefferfunken und Ringwelle am Trefferpunkt (`rendering/HitEffects.ts`, Werte in `combat.json`)
+- [x] S4 Ausholen, Schlag und Nachschwung: Angriffs-Clips nutzen `easeInOut`, `easeOut` und `overshoot`
+- [ ] Offen: gerichteter Ausweichsprung, Waffen-Schweiflinie, Schildaufprall bei Parade und Block (S4)
+- [ ] Offen: Animations-Betrachter im Debug-Overlay, Ellbogen und Knie (E5), Kontur (`IDEAS.md`), Umhang-Nachschwingen (S5)
+- [ ] Offen: Richtung der Trefferreaktion für den Spieler (nur Clip `hitLight`, keine Richtung)
+- [ ] Nicht geprüft: Zerfall und Niederschlag im Spiel (Browser-Test bis Treffer und Tod nur teilweise, Auftraggeber testet)
+- [ ] Entscheidungen E5 bis E7 (siehe Spezifikation §7), in dieser Runde nach Empfehlung umgesetzt: E2 Spieler ohne Zerfall, E6 Waffe und Schild mit Arm, E7 Gegner zerfallen
 
 ## Offene Entscheidungen
 - [x] E1 Klötzchen-Look bestätigen: ja, griechische Krieger im Spielzeug-Look mit Gesichtern und Ausrüstung (19.12.2026, [specs/ART_PASS.md](specs/ART_PASS.md))

@@ -15,6 +15,7 @@ import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { Player } from '../player/Player';
 import { CameraShake } from '../camera/CameraShake';
 import { resolveHit } from './DamageResolver';
+import type { HitEffects } from '../rendering/HitEffects';
 import { Director } from './Director';
 import { capsulesOverlap, type Capsule } from './HitGeometry';
 import type { PlayerCombat } from './PlayerCombat';
@@ -24,6 +25,8 @@ import { WaveTracker } from './WaveTracker';
 export interface CombatDependencies {
   readonly physics: PhysicsWorld;
   readonly scene: THREE.Scene;
+  /** Trefferfunken und Ringwelle (Darstellung). */
+  readonly effects: HitEffects;
   readonly player: Player;
   readonly playerCombat: PlayerCombat;
   readonly playerConfig: PlayerConfig;
@@ -243,18 +246,19 @@ export class CombatSystem {
 
       attack.markHit(enemy.id);
       const counter = enemy.counterOpen ? combat.player.parry.counterMultiplier : 1;
+      const push = horizontalDirection(p, enemy.center);
       const result = enemy.takeHit(
         attack.def.damage * counter,
         attack.def.stanceDamage * counter,
         combat.feedback.enemyFlashSeconds,
-        attack.def.reaction,
+        { reaction: attack.def.reaction, push },
       );
+      this.deps.effects.burst(enemy.center, push);
       playerCombat.onDealtHit();
       if (result === 'dead') {
         playerCombat.onKill();
         this.kills += 1;
       }
-      const push = horizontalDirection(p, enemy.center);
       const speed = attack.def.knockback * combat.feedback.knockbackSpeedScale;
       if (speed > 0 && result !== 'dead') enemy.pushBack(push.x, push.z, speed);
       time.addHitStop(attack.def.hitStop);

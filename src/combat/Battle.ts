@@ -14,6 +14,7 @@ import { Hud, type HudEnemy, type HudSnapshot } from '../ui/Hud';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { Player } from '../player/Player';
 import { CombatSystem } from './CombatSystem';
+import { HitEffects } from '../rendering/HitEffects';
 import { PlayerCombat, type CombatInput } from './PlayerCombat';
 import { TimeEffects } from './TimeEffects';
 
@@ -68,6 +69,7 @@ export type CombatAction = 'light' | 'heavy' | 'dodge' | 'parry';
 export class Battle {
   readonly playerCombat: PlayerCombat;
   readonly combat: CombatSystem;
+  private readonly effects: HitEffects;
   readonly time = new TimeEffects();
   readonly shake = new CameraShake();
   private readonly hud: Hud;
@@ -82,9 +84,11 @@ export class Battle {
 
   constructor(private readonly deps: BattleDependencies) {
     this.playerCombat = new PlayerCombat(deps.combat.player, deps.attacks);
+    this.effects = new HitEffects(deps.scene, deps.combat.feedback);
     this.combat = new CombatSystem({
       physics: deps.physics,
       scene: deps.scene,
+      effects: this.effects,
       player: deps.player,
       playerCombat: this.playerCombat,
       playerConfig: deps.playerConfig,
@@ -155,6 +159,7 @@ export class Battle {
   /** Echtzeit-Effekte und HUD. `rawSeconds` ist die Frame-Dauer ohne Zeitlupe. */
   frame(rawSeconds: number): void {
     this.shake.update(rawSeconds);
+    this.effects.update(rawSeconds);
     this.updateDeath(rawSeconds);
     this.hud.update(this.snapshot());
   }
@@ -169,8 +174,11 @@ export class Battle {
       case 'guard':
         return 'guard';
       case 'hurt':
+        return 'hitLight';
       case 'stagger':
-        return 'hurt';
+        return 'stagger';
+      case 'dead':
+        return 'knockdown';
       default:
         return null;
     }
@@ -195,6 +203,7 @@ export class Battle {
 
   dispose(): void {
     this.combat.reset();
+    this.effects.dispose();
     this.hud.dispose();
   }
 

@@ -174,6 +174,22 @@ const LocomotionStateNames = [
 export const AnimationsConfigSchema = z
   .object({
     blendSeconds: NonNegative,
+    /** Treffer-Feder: Neigung und Rückstoß je Treffer, Abklingen und Schwingfrequenz. */
+    hitReaction: z.object({
+      tiltDeg: NonNegative,
+      recoilMeters: NonNegative,
+      decayPerSecond: NonNegative,
+      frequencyHz: Positive,
+    }),
+    /** Zerfall gefallener Gegner: Wurf, Schwerkraft, Abprall und Lebensdauer. */
+    shatter: z.object({
+      pushSpeed: NonNegative,
+      upSpeed: NonNegative,
+      gravity: NonNegative,
+      bounce: z.number().min(0).max(1),
+      lifetimeSeconds: Positive,
+      shrinkSeconds: NonNegative,
+    }),
     stateClips: z.object(
       Object.fromEntries(LocomotionStateNames.map((name) => [name, z.string().min(1)])) as Record<
         (typeof LocomotionStateNames)[number],

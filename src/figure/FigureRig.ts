@@ -4,6 +4,7 @@ import type { Pose } from '../data/schemas';
 import type { LookConfig, Outfit } from '../data/lookSchemas';
 import { EquipmentVisuals, type FigureMaterials, type HeadFrame } from './EquipmentVisuals';
 import { PartBuilder } from './PartBuilder';
+import { StatusMarker } from './StatusMarker';
 
 /** Gelenkhöhen relativ zum Körper-Mittelpunkt (Capsule). Füße liegen bei −0,9 m. */
 const FEET_Y = -0.9;
@@ -43,6 +44,8 @@ export class FigureRig {
   private readonly legL = new THREE.Group();
   private readonly legR = new THREE.Group();
 
+  /** Symbol über dem Kopf ("!" Angriff, "?" Konter). */
+  readonly marker: StatusMarker;
   /** Höhe des Körpers ohne Root-Versatz (Ausgleich für die Skalierung). */
   private bodyBaseY = 0;
 
@@ -53,6 +56,8 @@ export class FigureRig {
   constructor(outfit: Outfit, style: FigureStyle) {
     this.parts = new PartBuilder(style.plasticRoughness);
     this.buildHierarchy(outfit.scale);
+    this.marker = new StatusMarker((TORSO_TOP_Y + HEAD_RADIUS * 2 + 0.2) * outfit.scale);
+    this.root.add(this.marker.object);
 
     const m: FigureMaterials = {
       skin: this.parts.plastic(style.skin),
@@ -111,7 +116,13 @@ export class FigureRig {
     }
   }
 
+  /** Gelenkteile, die beim Zerfall als eigene Stücke losfliegen (Kopf zuerst). */
+  get breakParts(): readonly THREE.Object3D[] {
+    return [this.head, this.torso, this.armL, this.armR, this.legL, this.legR];
+  }
+
   dispose(): void {
+    this.marker.dispose();
     this.parts.dispose();
   }
 

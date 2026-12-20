@@ -2,6 +2,14 @@ import { approachAngle, clamp01, lerp, type Vec3 } from '../core/math';
 import type { AttackDef, EnemyType } from '../data/combatSchemas';
 import type { AnimationsConfig, PlayerConfig } from '../data/schemas';
 import { Animator } from '../animation/Animator';
+import {
+  applyOffset,
+  HitSpring,
+  hitFrame,
+  hitPeak,
+  type HitFeelConfig,
+} from '../animation/HitReaction';
+import { FigureShatter } from '../rendering/FigureShatter';
 import { AttackTimeline } from '../combat/AttackTimeline';
 import { Director } from '../combat/Director';
 import { Vitals } from '../combat/Vitals';
@@ -32,6 +40,16 @@ export class Enemy {
   private staggerLeft = 0;
   private counterLeft = 0;
   private flashLeft = 0;
+  /** Treffer-Feder: schwingt die Figur nach jedem Treffer aus. */
+  private readonly spring: HitSpring;
+  private readonly feel: HitFeelConfig;
+  private readonly shatterFeel: AnimationsConfig['shatter'];
+  private readonly getUpSeconds: number;
+  /** Gegner liegt nach einem Haltungsbruch (Niederschlag statt Wehrlos-Pose). */
+  private knocked = false;
+  /** Stoßrichtung des letzten Treffers, für den Zerfall. */
+  private lastPush = { x: 0, z: 0 };
+  private shatter: FigureShatter | null = null;
   /** Reaktions-Clip läuft (Treffer); endet, wenn der Clip zu Ende ist. */
   private reacting = false;
   private knockback: Vec3 = { x: 0, y: 0, z: 0 };
@@ -77,6 +95,10 @@ export class Enemy {
       cooldownSeconds: type.cooldownSeconds,
     });
     this.animator = new Animator(animations);
+    this.feel = animations.hitReaction;
+    this.spring = new HitSpring(animations.hitReaction);
+    this.shatterFeel = animations.shatter;
+    this.getUpSeconds = animations.clips.getUp?.duration ?? 0;
     this.facing = facing;
     this.previousCenter = spawn;
     this.currentCenter = spawn;
@@ -116,14 +138,21 @@ export class Enemy {
    */
   update(dt: number, target: Vec3, gravity: number): void {
     this.previousCenter = this.currentCenter;
-    if (this.dead) return;
+    if (this.dead) {
+      this.shatter?.update(dt);
+      return;
+    }
 
     this.vitals.update(dt);
+    this.spring.update(dt);
     this.flashLeft = Math.max(0, this.flashLeft - dt);
     this.counterLeft = Math.max(0, this.counterLeft - dt);
     if (this.staggerLeft > 0) {
       this.staggerLeft = Math.max(0, this.staggerLeft - dt);
-      if (this.staggerLeft === 0) this.vitals.restoreStance();
+      if (this.staggerLeft === 0) {
+        this.vitals.restoreStance();
+        this.knocked = false;
+      }
     }
 
     if (this.timeline) {
@@ -209,10 +238,12 @@ export class Enemy {
     damage: number,
     stanceDamage: number,
     flashSeconds: number,
-    reaction: string,
+    hit: { readonly reaction: string; readonly push: { readonly x: number; readonly z: number } },
   ): EnemyHitResult {
     if (this.dead) return 'none';
     this.flashLeft = flashSeconds;
+    this.lastPush = { x: hit.push.x, z: hit.push.z };
+    this.spring.trigger(hitPeak(hitFrame(hit.push, this.facing), this.feel));
     this.vitals.takeDamage(damage);
     if (this.vitals.dead) {
       this.die();
@@ -220,10 +251,11 @@ export class Enemy {
     }
     if (this.vitals.takeStanceDamage(stanceDamage)) {
       this.stagger(this.type.staggerSeconds, 0);
+      this.knocked = true;
       return 'stunned';
     }
     this.reacting = true;
-    this.animator.play(reaction);
+    this.animator.play(hit.reaction);
     return 'none';
   }
 
@@ -243,12 +275,15 @@ export class Enemy {
     };
     const root = this.figure.root;
     root.position.set(c.x, this.dead ? c.y - 0.6 : c.y, c.z);
-    root.rotation.set(this.dead ? -Math.PI / 2 : 0, this.facing, 0);
-    this.figure.applyPose(this.animator.pose());
+    root.rotation.set(0, this.facing, 0);
+    this.figure.applyPose(applyOffset(this.animator.pose(), this.spring.offset()));
     this.figure.setGlow(...this.glow());
+    this.figure.marker.show(this.markerKind());
   }
 
   dispose(): void {
+    this.shatter?.dispose();
+    this.shatter = null;
     this.figure.dispose();
   }
 
@@ -268,9 +303,20 @@ export class Enemy {
     return [null, 0];
   }
 
-  /** Clip ohne Treffer: Wehrlosigkeit, Angriff, Gehen oder Stehen. */
+  /** Symbol über dem Kopf: "!" in der Telegrafie, "?" im Konter-Fenster. */
+  private markerKind(): 'alert' | 'counter' | null {
+    if (this.dead) return null;
+    if (this.counterOpen) return 'counter';
+    if (this.timeline && this.timeline.phase === 'windup') return 'alert';
+    return null;
+  }
+
+  /** Clip ohne Treffer: Wehrlosigkeit, Niederschlag, Aufstehen, Angriff, Gehen oder Stehen. */
   private bodyClip(): string {
-    if (this.staggerLeft > 0) return 'stagger';
+    if (this.staggerLeft > 0) {
+      if (!this.knocked) return 'stagger';
+      return this.staggerLeft > this.getUpSeconds ? 'knockdown' : 'getUp';
+    }
     if (this.timeline) return this.attack.pose;
     return this.moving ? 'walk' : 'idle';
   }
@@ -289,10 +335,21 @@ export class Enemy {
     }
   }
 
+  /** Tod: Körper weg, Symbol aus, Figur zerfällt in Teile (Darstellung). */
   private die(): void {
     this.dead = true;
     this.endAttack();
     this.staggerLeft = 0;
+    this.knocked = false;
     this.removeBody();
+    this.figure.marker.show(null);
+    const scene = this.figure.root.parent;
+    if (scene) {
+      const floorY =
+        this.currentCenter.y - (this.player.capsule.halfHeight + this.player.capsule.radius);
+      this.shatter = new FigureShatter(scene, this.shatterFeel, floorY);
+      this.shatter.explode(this.figure.breakParts, this.lastPush);
+    }
+    this.figure.root.visible = false;
   }
 }
