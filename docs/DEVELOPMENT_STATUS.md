@@ -7,7 +7,7 @@ Letzte Aktualisierung: 24.12.2026
 
 Parallel: **Optik-Runde O1–O4** vorgezogen (Licht, Boden, Props, Figuren; committet, O5 HUD-Look offen). Spezifikation: [specs/ART_PASS.md](specs/ART_PASS.md)
 
-**In Arbeit: Duell-Probe „Kampf mit übertragenen Bewegungen“** (Branch `duell-probe`, nicht auf `main` und nicht live) nach dem Urteil „zu statisch und eindimensional“. Spezifikation: [specs/COMBAT_MOVES.md](specs/COMBAT_MOVES.md). Wartet auf das Urteil des Auftraggebers; erst danach geht es mit Gruppen und weiteren Gegnern weiter.
+**Duell-Probe „Kampf mit übertragenen Bewegungen“** (seit 24.12.2026 auf `main`) nach dem Urteil „zu statisch und eindimensional“. Spezifikation: [specs/COMBAT_MOVES.md](specs/COMBAT_MOVES.md). Wartet auf das Urteil des Auftraggebers; erst danach geht es mit Gruppen und weiteren Gegnern weiter.
 
 Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 
