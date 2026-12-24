@@ -219,10 +219,10 @@ export class Exploration {
   }
 
   private hint(feet: Vec3): string | null {
-    if (this.flight) return 'X: Fahrt beenden';
+    if (this.flight) return 'E: Fahrt beenden';
     const portal = this.portalNear(feet);
-    if (portal) return `X: ${portal.label}`;
-    if (this.vistaNear(feet)) return 'X: Umschauen';
+    if (portal) return `E: ${portal.label}`;
+    if (this.vistaNear(feet)) return 'E: Umschauen';
     return this.climbInReach() ? 'Leertaste: Klettern' : null;
   }
 

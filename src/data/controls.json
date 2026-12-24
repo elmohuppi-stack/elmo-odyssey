@@ -110,10 +110,6 @@
         "code": "KeyC"
       },
       {
-        "type": "key",
-        "code": "ControlLeft"
-      },
-      {
         "type": "pad",
         "button": 1
       }
@@ -162,10 +158,6 @@
     ],
     "heavyAttack": [
       {
-        "type": "mouse",
-        "button": 2
-      },
-      {
         "type": "pad",
         "button": 5
       },
@@ -175,6 +167,10 @@
       }
     ],
     "guard": [
+      {
+        "type": "mouse",
+        "button": 2
+      },
       {
         "type": "key",
         "code": "KeyQ"
@@ -186,16 +182,12 @@
     ],
     "dodge": [
       {
-        "type": "key",
-        "code": "KeyE"
-      },
-      {
         "type": "pad",
         "button": 2
       }
     ],
     "sheathe": [
-      { "type": "key", "code": "KeyT" },
+      { "type": "key", "code": "KeyR" },
       { "type": "pad", "button": 12 }
     ],
     "help": [
@@ -205,7 +197,7 @@
       }
     ],
     "interact": [
-      { "type": "key", "code": "KeyX" },
+      { "type": "key", "code": "KeyE" },
       { "type": "pad", "button": 3 }
     ],
     "map": [

@@ -10,10 +10,10 @@ Letzte Aktualisierung: 24.12.2026
 - Offen: vom Menschen spielen; einzelne gerade Anläufe auf Hügel enden noch an einem Hindernis (3 von 37 in der Messung, Ursache nicht geprüft).
 
 **Waffen ziehen, griechischer Bart, Startbildschirm** (24.12.2026, auf Wunsch des Auftraggebers):
-- `T` (Steuerkreuz oben) zieht oder verstaut Schwert und Schild; verstaut hängt das Schwert an der Hüfte, der Schild auf dem Rücken. Angriff oder Block ziehen sofort. Start verstaut; beim Klettern und Schwimmen sind die Hände frei.
+- `R` (Steuerkreuz oben) zieht oder verstaut Schwert und Schild; verstaut hängt das Schwert an der Hüfte, der Schild auf dem Rücken. Angriff oder Block ziehen sofort. Start verstaut; beim Klettern und Schwimmen sind die Hände frei.
 - Bart kürzer, klein gelockt, schmaler Schnurrbart (`greek_beard` in `tools/blender/figure_head.py`); Wachen unverändert.
 - Ein Menü für Start und Pause (Titel „Pelagos“): beim Laden über dem angehaltenen Spiel; fortsetzen, neues Spiel an einem Ort, Arena, Duell. Tasten-Hilfe und Menü zeigen dieselbe nach Themen gegliederte Liste. Automatischer Spielstand (BAU §9, Vorstufe): Standort, Blickrichtung, entdeckte Orte; Gegner und Zerbrochenes nicht. Arena und Duell speichern nicht, Aufrufe mit `?modus=`/`?ort=` auch nicht.
-- Ziehen und Wegstecken mit `T` sind animiert (Arme als Schicht, Beine laufen weiter; Zeiten in `animations.json` → `weaponSwap`). Ein Angriff zieht weiter ohne Verzögerung.
+- Ziehen und Wegstecken mit `R` sind animiert (Arme als Schicht, Beine laufen weiter; Zeiten in `animations.json` → `weaponSwap`). Ein Angriff zieht weiter ohne Verzögerung.
 - Rechte Hand gerade: Die Waffe sitzt jetzt quer in der Faust (`WEAPON_GRIP` in `FigureRig`), `motions.json` und `tools/retarget.js` sind angepasst. Gilt auch für die Wachen.
 - Arme bei Sprung, Fall und Landung schwingen nach vorn und zur Seite statt nach hinten.
 - Offen: `src/core/Game.ts` liegt leicht über der 400-Zeilen-Grenze; im Menü lässt sich mit dem Gamepad nur starten/schließen (Start-Taste), nicht auswählen.
@@ -126,18 +126,18 @@ Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 | Kamera drehen | Maus (nach Klick auf das Spiel) | Rechter Stick |
 | Springen | Leertaste | A |
 | Sprinten | Shift | L3 (Stick drücken) |
-| Ducken | C oder Strg | B |
+| Ducken | C | B |
 | Debug-Overlay | F1 | – |
 | Pause / Einzelschritt | P / O | – |
 
 Neustart nur noch über den Knopf im Menü (Esc); die Taste R ist entfernt, weil sie versehentlich ausgelöst wurde.
 | Leichter Angriff (Kombo, 3 Schläge) | Linke Maustaste oder F | RT |
-| Schwerer Angriff | Rechte Maustaste oder G | RB |
-| Ausweichen | E | X |
-| Parade (kurz tippen) / Block (halten) | Q | LB |
+| Schwerer Angriff | Linke Maustaste oder F halten, G | RB |
+| Ausweichen | Leertaste, wenn ein Gegner nah ist | X |
+| Parade (kurz tippen) / Block (halten) | Q oder rechte Maustaste | LB |
 | Tasten-Hilfe ein/aus | H | – |
 | Menü | Esc | Start |
-| Benutzen (Umschauen, Grotte) | X | Y |
+| Benutzen (Umschauen, Grotte) | E | Y |
 | Karte | M | Zurück |
 | Klettern (an Griffsteinen) | Leertaste | A |
 
