@@ -12,6 +12,19 @@ EYE_R = 0.0300
 BOX = ((-0.17, -0.18, 1.38), (0.17, 0.18, 1.86))
 
 
+# Untere Gesichtshälfte gestaucht: unterhalb von SHORT_Z zählt jede Höhe nur noch mit SHORT
+SHORT_Z, SHORT = 1.575, 0.85
+
+
+def shortened(field):
+    """Kinn, Mund und Bart näher an die Nase rücken."""
+    def warped(p):
+        q = p.copy()
+        q[:, 2] = np.where(p[:, 2] < SHORT_Z, SHORT_Z + (p[:, 2] - SHORT_Z) / SHORT, p[:, 2])
+        return field(q)
+    return warped
+
+
 def mirror(p):
     return np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], axis=1)
 
@@ -22,15 +35,15 @@ def skull(p):
     d = ell(p, (0, 0.014, 1.668), (0.119, 0.126, 0.116))
     d = smin(d, ell(p, (0, -0.030, 1.560), (0.099, 0.086, 0.100)), 0.045)
     d = smin(d, ell(p, (0, -0.052, 1.478), (0.060, 0.058, 0.048)), 0.045)
-    return smin(d, ell(q, (0.056, -0.073, 1.568), (0.037, 0.034, 0.031)), 0.030)
+    return smin(d, ell(q, (0.052, -0.068, 1.568), (0.034, 0.030, 0.029)), 0.035)
 
 
 def opening(p):
     """Mandelform der Lidöffnung in der Vorderansicht."""
     q = mirror(p)
-    u, v = (q[:, 0] - EYE[0]) / 0.0262, (q[:, 2] - EYE[2] + 0.0008) / 0.0136
-    v = np.where(v < 0, v * 1.28, v)
-    return (np.sqrt(u * u + v * v) - 1) * 0.0136
+    u, v = (q[:, 0] - EYE[0]) / 0.0228, (q[:, 2] - EYE[2]) / 0.0150
+    v = np.where(v < 0, v * 1.10, v)
+    return (np.sqrt(u * u + v * v) - 1) * 0.0150
 
 
 def lids(p):
@@ -43,13 +56,13 @@ def face(p):
     # Brauenbein, Augenhöhlen, Nase
     d = smin(d, chain(q, [(0.012, -0.098, 1.650, 0.014), (0.050, -0.099, 1.660, 0.015), (0.088, -0.070, 1.652, 0.012)]), 0.018)
     d = smax(d, -ell(q, (0.050, -0.132, 1.618), (0.030, 0.024, 0.019)), 0.018)
-    nose = chain(p, [(0, -0.100, 1.652, 0.0130), (0, -0.116, 1.615, 0.0135), (0, -0.130, 1.586, 0.0162), (0, -0.132, 1.577, 0.0170)])
-    nose = smin(nose, ell(q, (0.0175, -0.119, 1.574), (0.0115, 0.0145, 0.0108)), 0.010)
+    nose = chain(p, [(0, -0.100, 1.652, 0.0130), (0, -0.116, 1.615, 0.0135), (0, -0.129, 1.587, 0.0175), (0, -0.131, 1.577, 0.0196)])
+    nose = smin(nose, ell(q, (0.0190, -0.118, 1.573), (0.0128, 0.0150, 0.0120)), 0.010)
     d = smin(d, nose, 0.014)
     d = smin(d, lids(p), 0.007)
     d = smax(d, -np.maximum(opening(p), p[:, 1] + 0.080), 0.0025)
     # Lachfalte und Ohren
-    d = smax(d, -chain(q, [(0.034, -0.131, 1.572, 0.004), (0.052, -0.124, 1.548, 0.004)]), 0.012)
+    d = smax(d, -chain(q, [(0.034, -0.131, 1.572, 0.004), (0.052, -0.124, 1.548, 0.004)]), 0.018)
     turn = np.array([[0.94, -0.34, 0], [0.34, 0.94, 0], [0, 0, 1]])
     ear = ell(q, (0.124, 0.016, 1.606), (0.013, 0.027, 0.038), turn)
     ear = smax(ear, -ell(q, (0.139, 0.008, 1.610), (0.010, 0.016, 0.025), turn), 0.008)
@@ -84,21 +97,21 @@ def eyes():
 
         make("head", f"auge-{side}", lambda p: np.linalg.norm(p - c, axis=1) - EYE_R, low, high, "#f3ece2",
              voxel=0.0014, tris=400, ao=0, rough=0.25)
-        make("head", f"iris-{side}", disc(0.0140, 0.0006), low, high, "#5a2f16", voxel=0.0009, tris=400, ao=0, rough=0.25)
-        make("head", f"pupille-{side}", disc(0.0076, 0.0011), low, high, "#0d0706", voxel=0.0007, tris=300, ao=0, rough=0.2)
+        make("head", f"iris-{side}", disc(0.0156, 0.0006), low, high, "#5a2f16", voxel=0.0009, tris=400, ao=0, rough=0.25)
+        make("head", f"pupille-{side}", disc(0.0080, 0.0011), low, high, "#0d0706", voxel=0.0007, tris=300, ao=0, rough=0.2)
         glint = gaze + np.array([0.0045, -math.sqrt(EYE_R ** 2 - 0.0058 ** 2) - 0.0008, 0.0050])
-        make("head", f"glanz-{side}", lambda p: ell(p, glint, (0.0030, 0.0014, 0.0030)), glint - 0.006, glint + 0.006,
+        make("head", f"glanz-{side}", lambda p: ell(p, glint, (0.0038, 0.0016, 0.0038)), glint - 0.006, glint + 0.006,
              "#ffffff", voxel=0.0005, tris=120, ao=0, rough=0.2)
 
     def lashes(p):
-        d = bead(lids(p) - 0.0006, opening(p) - 0.0006, 0.0026)
-        return smax(smax(d, EYE[2] + 0.001 - p[:, 2], 0.002), p[:, 1] + 0.075, 0.002)
+        d = bead(lids(p) - 0.0004, opening(p) - 0.0004, 0.0017)
+        return smax(smax(d, EYE[2] + 0.004 - p[:, 2], 0.002), p[:, 1] + 0.075, 0.002)
 
-    make("head", "wimpern", lashes, (-0.09, -0.13, 1.58), (0.09, -0.06, 1.66), BROW, voxel=0.0010, tris=700, ao=0)
+    make("head", "wimpern", lashes, (-0.09, -0.13, 1.58), (0.09, -0.06, 1.66), BROW, voxel=0.0008, tris=700, ao=0)
 
     def brows(p):
         q = mirror(p)
-        shape = chain2d(q, [(0.021, 1.6555, 0.0085), (0.045, 1.6605, 0.0098), (0.069, 1.6605, 0.0086), (0.091, 1.6490, 0.0040)])
+        shape = chain2d(q, [(0.022, 1.6535, 0.0082), (0.044, 1.6572, 0.0096), (0.068, 1.6566, 0.0088), (0.089, 1.6490, 0.0045)])
         d = smax(np.abs(face(p) - 0.0025) - 0.0060, shape, 0.006)
         return smax(d, p[:, 1] + 0.04, 0.004)
 
@@ -115,13 +128,13 @@ def strands(p, freq, depth):
 def beard():
     def mouth(p):
         q = mirror(p)
-        return chain2d(q, [(0, 1.5085, 0.0085), (0.022, 1.5125, 0.0082), (0.046, 1.5250, 0.0050)])
+        return chain2d(q, [(0, 1.5130, 0.0068), (0.018, 1.5150, 0.0062), (0.033, 1.5225, 0.0032)])
 
     def region(p):
         """Bartfläche: unter der Wangenlinie, vor dem Ohr."""
         ax = np.abs(p[:, 0])
         depth = np.clip((p[:, 1] + 0.085) / 0.075, 0, 1)
-        line = 1.522 + 0.010 * np.clip(ax / 0.05, 0, 1) + 0.115 * depth ** 1.6
+        line = 1.524 + 0.036 * np.clip((ax - 0.030) / 0.055, 0, 1) + 0.105 * depth ** 1.6
         return smax(p[:, 2] - line, p[:, 1] - 0.004 - 0.25 * (p[:, 2] - 1.52), 0.010)
 
     def full(p):
@@ -141,19 +154,19 @@ def beard():
 
     def lip(p):
         q = mirror(p)
-        shape = chain2d(q, [(0, 1.5060, 0.0062), (0.015, 1.5080, 0.0056), (0.032, 1.5150, 0.0022)])
+        shape = chain2d(q, [(0, 1.5135, 0.0054), (0.014, 1.5150, 0.0050), (0.028, 1.5215, 0.0020)])
         return smax(np.abs(skull(p) - 0.001) - 0.0062, np.maximum(shape, p[:, 1] + 0.06), 0.006)
 
     def smile(p):
         q = mirror(p)
-        shape = chain2d(q, [(0, 1.5135, 0.0018), (0.022, 1.5165, 0.0019), (0.047, 1.5290, 0.0018)])
+        shape = chain2d(q, [(0, 1.5180, 0.0007), (0.020, 1.5200, 0.0010), (0.034, 1.5262, 0.0009)])
         return np.maximum(np.abs(skull(p) - 0.003) - 0.0045, np.maximum(shape, p[:, 1] + 0.06))
 
     box = ((-0.15, -0.17, 1.39), (0.15, 0.06, 1.67))
-    make("head", "bart", full, *box, HAIR, voxel=0.0022, tris=3200, ao=0.010)
-    make("head", "schnurrbart", moustache, (-0.08, -0.16, 1.49), (0.08, -0.07, 1.57), HAIR, voxel=0.0014, tris=1200, ao=0.007)
-    make("head", "lippe", lip, (-0.05, -0.16, 1.48), (0.05, -0.05, 1.53), "#b4604a", voxel=0.0011, tris=400, ao=0)
-    make("head", "laecheln", smile, (-0.06, -0.16, 1.49), (0.06, -0.05, 1.54), "#4a1f18", voxel=0.0009, tris=400, ao=0)
+    make("head", "bart", shortened(full), *box, HAIR, voxel=0.0022, tris=3200, ao=0.010)
+    make("head", "schnurrbart", shortened(moustache), (-0.08, -0.16, 1.49), (0.08, -0.07, 1.57), HAIR, voxel=0.0014, tris=1200, ao=0.007)
+    make("head", "lippe", shortened(lip), (-0.05, -0.16, 1.48), (0.05, -0.05, 1.53), "#b8654f", voxel=0.0011, tris=400, ao=0)
+    make("head", "laecheln", shortened(smile), (-0.06, -0.16, 1.49), (0.06, -0.05, 1.54), "#6e3226", voxel=0.0009, tris=400, ao=0)
 
 
 def lock(azimuth, points):
@@ -219,7 +232,7 @@ def head():
         return d
 
     make("head", "hals", neck, (-0.1, -0.1, 1.35), (0.1, 0.1, 1.64), SKIN, voxel=0.0035, tris=400)
-    make("head", "gesicht", face, *BOX, SKIN, voxel=0.0021, tris=6000, tint=skin_tint, ao=0.009, rough=0.5)
+    make("head", "gesicht", shortened(face), *BOX, SKIN, voxel=0.0021, tris=6000, tint=skin_tint, ao=0.009, rough=0.5)
     eyes()
     beard()
     hair()

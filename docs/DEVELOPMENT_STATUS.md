@@ -3,6 +3,8 @@
 Letzte Aktualisierung: 24.12.2026
 
 ## Aktuelle Phase
+**Gesicht der Spielfigur überarbeitet** (24.12.2026, nach dem Urteil „noch nicht so nett wie in der Vorlage“): rundere offene Augen mit feinem Lidstrich, gerade entspannte Brauen, rundere Nase, geschlossenes Lächeln, höher ansetzender Bart, kürzere untere Gesichtshälfte (`tools/blender/figure_head.py`). Auf `main` (deployt automatisch).
+
 **Neue Spielfigur** (24.12.2026): in Blender modellierter Krieger mit Bart ersetzt die Klötzchenfigur des Spielers; auf `main` (deployt automatisch). Spezifikation: [specs/HERO_FIGURE.md](specs/HERO_FIGURE.md)
 
 **Belebung der Insel** (24.12.2026, nach dem Urteil „platt und unbelebt“): Wiese, Himmel, Tiere, Rauch und Naturgeräusche sind umgesetzt und auf `main` (deployt automatisch). Spezifikation: [specs/LIVING_WORLD.md](specs/LIVING_WORLD.md)
