@@ -1,4 +1,6 @@
 import './styles/menu.css';
+import type { SoundKey, SoundSettings } from '../audio/AudioSettings';
+import { buildSoundOptions } from './SoundOptions';
 
 /** Adresse der Spieleübersicht (Hub), von der aus Pelagos gestartet wird. */
 const HUB_URL = 'https://games.elmarhepp.de/';
@@ -60,11 +62,12 @@ const PLACES: ReadonlyArray<{ mode: PlaceId; label: string; search: string }> = 
   { mode: 'duel', label: 'Zum Duell', search: '?modus=duell' },
 ];
 
-type TabId = 'menu' | 'controls';
+type TabId = 'menu' | 'controls' | 'sound';
 
 const TABS: ReadonlyArray<readonly [TabId, string]> = [
   ['menu', 'Menü'],
   ['controls', 'Steuerung'],
+  ['sound', 'Ton'],
 ];
 
 export interface PauseMenuOptions {
@@ -72,6 +75,8 @@ export interface PauseMenuOptions {
   readonly hintSeconds: number;
   /** Laufender Modus. Das Menü bietet die anderen an. */
   readonly mode: PlaceId;
+  /** Aktuelle Ton-Schalter. */
+  readonly sound: SoundSettings;
 }
 
 /**
@@ -81,6 +86,8 @@ export interface PauseMenuOptions {
 export class PauseMenu {
   onResume: (() => void) | null = null;
   onRestart: (() => void) | null = null;
+  /** Ein Ton-Schalter wurde umgelegt. */
+  onSound: ((key: SoundKey, on: boolean) => void) | null = null;
 
   private readonly root: HTMLDivElement;
   private readonly hint: HTMLDivElement;
@@ -146,6 +153,7 @@ export class PauseMenu {
       this.buildTabs(),
       this.buildMenuPage(),
       this.buildControlsPage(),
+      this.buildSoundPage(),
     );
     return panel;
   }
@@ -228,6 +236,16 @@ export class PauseMenu {
       section.append(heading, list);
       page.appendChild(section);
     }
+    return page;
+  }
+
+  private buildSoundPage(): HTMLElement {
+    const page = this.page('sound');
+    page.appendChild(
+      buildSoundOptions(this.options.sound, (key, on) => {
+        this.onSound?.(key, on);
+      }),
+    );
     return page;
   }
 

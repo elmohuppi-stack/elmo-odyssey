@@ -1,3 +1,4 @@
+import type { SoundCue } from '../data/audioData';
 import type { FigureRig } from '../figure/FigureRig';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type * as THREE from 'three';
@@ -21,6 +22,8 @@ import { TimeEffects } from './TimeEffects';
 import type { EnemySource, EnemySpawn } from './EnemySource';
 
 export interface CombatDependencies {
+  /** Meldet einen Klang. */
+  readonly sound: (cue: SoundCue) => void;
   readonly physics: PhysicsWorld;
   readonly scene: THREE.Scene;
   /** Trefferfunken und Ringwelle (Darstellung). */
@@ -287,6 +290,7 @@ export class CombatSystem {
         push,
       );
       this.deps.effects.burst(enemy.center, push);
+      this.deps.sound(result === 'dead' ? 'fall' : result === 'blocked' ? 'clang' : 'hit');
       if (result !== 'blocked') playerCombat.onDealtHit();
       if (result === 'dead') {
         playerCombat.onKill();

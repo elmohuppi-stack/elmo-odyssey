@@ -181,6 +181,13 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [x] Im Browser geprüft: alle Orte als Bild, Lauf vom Strand ins Land, Kampf im Wachposten mit Tod und Neustart, Arena und Duell starten weiter. Strand: 117 Draw Calls, 0,94 Mio Dreiecke
 - [ ] Offen: 60 FPS auf Zielhardware (der Testbrowser drosselt; die Rechenzeit je Bild lag nicht über der Arena), Spielgefühl beim Erkunden (Mensch), Gamepad
 
+### Ton: Kampfgeräusche und Musik (BAU §14)
+- [x] Schwung, Ausweichen, Treffer, Treffer auf Körper, Schild-Klang, Parade, Holz getroffen, Holz zerbrochen, Gegner fällt. Alles mit Web Audio aus `data/audio.json`, keine Audiodateien
+- [x] Einfache Hintergrundmusik aus `audio.json`, läuft ab dem ersten Klick oder Tastendruck
+- [x] Pausenmenü, Reiter „Ton“: jede Gruppe und die Musik einzeln an- und abschaltbar, gespeichert im LocalStorage (`pelagos.sound`)
+- [x] Tests: Einstellungen laden, speichern und mit kaputten Daten umgehen; Browser: Schwung spielt (Oszillatoren und Rauschquelle werden erzeugt), keine Fehler
+- [ ] Offen: Klang am Gerät gehört, Lautstärken abgestimmt, Gegner-Schwünge sind noch stumm, Musik ist nur eine Probe, Gamepad
+
 Zum Testen startet `?modus=kalos&ort=…` an einem Ort: `beach`, `village`, `dock`, `farm`, `viewpoint`, `fort`, `temple`, `grotto`.
 
 ### Phase 4, Schritte W2 bis W4: Erkunden, Wasser, Zerstörbares ([specs/WORLD_KIT.md](specs/WORLD_KIT.md) §9 bis §11)
@@ -215,6 +222,7 @@ Zum Testen startet `?modus=kalos&ort=…` an einem Ort: `beach`, `village`, `doc
 ## Bekannte Probleme und Vereinfachungen
 - **Insel:** Entdeckte Orte und Zerbrochenes gelten nur bis zum Neuladen (Speichern folgt später). Beim Schwimmen gibt es weder Sprung noch Kampf, getaucht wird nicht. Gegner klettern und schwimmen nicht. Leben heilt nur beim Neustart, Lagerfeuer fehlen noch. Häuser sind nicht betretbar. Gegner auf der Insel laufen ohne Wegfindung und können an Mauern hängen bleiben (Phase 3).
 - **Gegner** laufen ohne Wegfindung direkt auf den Spieler zu. Bei Hindernissen weichen sie kurz seitlich aus (`steering` in `enemies.json`). Ein Gegner hinter einer Wand kann dort hängen bleiben, bis Phase 3 (Navmesh) kommt.
+- **Ton** ist synthetisch und noch nicht am Gerät abgenommen. Gegner-Schwünge und Schritte sind stumm.
 - **Gegner** kollidieren nicht miteinander (Spezifikation §15).
 - **Erkennung** nur per Distanz (14 m), nicht durch Wände (Spezifikation §15).
 - **Kein Sound, keine Funken.** Treffer zeigen sich nur durch Blitz, Trefferstopp und Kamera-Wackeln.

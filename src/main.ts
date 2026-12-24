@@ -17,6 +17,7 @@ import {
   validateCombatReferences,
 } from './data/combatData';
 import { validateLookReferences } from './data/lookSchemas';
+import { loadAudio } from './data/audioData';
 
 function showFatalError(message: string): void {
   const box = document.createElement('pre');
@@ -48,6 +49,7 @@ function loadAllData(): GameData {
     enemies,
     arena,
     look,
+    audio: loadAudio(),
   };
 }
 

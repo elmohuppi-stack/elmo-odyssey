@@ -324,3 +324,13 @@ Diese Regeln stehen zusätzlich in `CLAUDE.md`:
 - **Startnotiz:** Beim Start blendet das Menü für `controls.json` → `menuHintSeconds` Sekunden eine Kurzhilfe ein. Die Dauer kommt aus den Daten.
 - **Zeitlupen-Darstellung:** `Battle.slowMotion` zeigt, ob die Zeitlupe nach perfektem Ausweichen läuft. `Game` setzt dann die CSS-Klasse `slowmo` am Body (entsättigtes Bild, dunkler Rand). Die Simulation ändert sich dadurch nicht.
 - **Menü und Kampf:** Das Menü liest den Zustand nicht selbst. Es sendet nur Befehle an `Game` (`toggleMenu`, `closeMenu`, Neustart über `resetPlayer`).
+
+## 14. Ton (Kampfgeräusche und Musik)
+
+- **Keine Audiodateien.** Alle Geräusche entstehen zur Laufzeit mit der Web Audio API aus Daten (`src/data/audio.json`, Schema in `data/audioData.ts`). Keine neue Abhängigkeit, keine fremden Samples, keine Lizenzfragen.
+- **Aufbau:** `audio/AudioManager.ts` besitzt den `AudioContext`, die Gruppen-Schalter und die Musik. `audio/Voices.ts` spielt eine Klangdefinition (Rauschen mit Filter oder Ton mit Tonhöhenverlauf). `audio/MusicLoop.ts` plant die Melodie mit einem Vorlauf-Scheduler. `audio/AudioSettings.ts` liest und schreibt die Schalter.
+- **Auslösen:** Die Kampflogik ruft `sound(cue)` auf; sie kennt keine Töne. Namen der Klänge: `SoundCue` (aus `audio.json`). Die Logik meldet nur, was passiert ist (Schwung, Ausweichen, Treffer, Block, Parade, Holz, Fallen). Der Ton selbst kommt aus der Datei.
+- **Gruppen:** Jeder Klang gehört zu einer Gruppe (`swing`, `dodge`, `impact`, `guard`, `fall`), dazu `music`. Der Spieler schaltet jede Gruppe einzeln im Pausenmenü (Reiter „Ton“).
+- **Speichern:** Die Schalter liegen im LocalStorage (Schlüssel `pelagos.sound`), wie in §9 vorgesehen. Fehlt der Eintrag oder ist er unlesbar, sind alle Gruppen an.
+- **Browser-Regel:** Der `AudioContext` entsteht erst nach der ersten Eingabe (Klick oder Taste). Vorher ist der Ton stumm, ohne Fehler.
+- **Fehlt Web Audio** (z. B. in Tests), bleibt alles stumm und die Logik läuft unverändert weiter.

@@ -17,6 +17,7 @@ import { InputBuffer, type CombatAction } from './InputBuffer';
 import { lungeSpeed, lungeTravel } from './Lunge';
 import { horizontalDirection, weaponCapsule } from './WeaponCapsule';
 import type { Strike, StrikeHit } from '../world/Breakables';
+import type { SoundCue } from '../data/audioData';
 import { PlayerCombat } from './PlayerCombat';
 import { PlayerMotion, type Motion } from './PlayerMotion';
 import { TimeEffects } from './TimeEffects';
@@ -45,6 +46,8 @@ export type { CombatAction } from './InputBuffer';
 export type { ScreenPoint } from './hudSnapshot';
 
 export interface BattleDependencies {
+  /** Meldet einen Klang (Darstellung und Ton, nicht Simulation). */
+  readonly sound: (cue: SoundCue) => void;
   readonly physics: PhysicsWorld;
   readonly scene: THREE.Scene;
   readonly player: Player;
@@ -104,6 +107,7 @@ export class Battle {
     this.effects = new HitEffects(deps.scene, deps.combat.feedback);
     this.playerSpring = new HitSpring(deps.animations.hitReaction);
     this.combat = new CombatSystem({
+      sound: deps.sound,
       physics: deps.physics,
       scene: deps.scene,
       effects: this.effects,
@@ -157,8 +161,12 @@ export class Battle {
     });
     this.motion.update(dt);
 
-    if (result.attackStarted) this.startAttack(result.attackStarted, target, wish);
+    if (result.attackStarted) {
+      this.deps.sound('swing');
+      this.startAttack(result.attackStarted, target, wish);
+    }
     if (result.dodgeStarted) {
+      this.deps.sound('dodge');
       this.startDodge(move);
       if (result.perfectDodge) {
         this.time.addSlowMotion(player.dodge.slowMotionSeconds, player.dodge.slowMotionScale);
@@ -183,6 +191,7 @@ export class Battle {
       this.effects.burst(point, horizontalDirection(from, point));
     }
     if (hits.length === 0) return;
+    this.deps.sound(hits.some((hit) => hit.broke) ? 'breakWood' : 'woodHit');
     this.time.addHitStop(attack.def.hitStop);
     this.shake.trigger(combat.feedback.cameraShakeAmplitude, combat.feedback.cameraShakeSeconds);
   }
@@ -272,6 +281,7 @@ export class Battle {
     kind: 'hit' | 'blocked' | 'parried',
     push: { readonly x: number; readonly z: number },
   ): void {
+    this.deps.sound(kind === 'hit' ? 'hurt' : kind === 'blocked' ? 'clang' : 'parry');
     if (kind === 'parried') this.showNote('Parade');
     if (kind === 'blocked') this.showNote('Geblockt');
     const p = this.deps.player.centers.current;

@@ -1,3 +1,6 @@
+import { AudioManager } from '../audio/AudioManager';
+import { browserStorage, loadSoundSettings } from '../audio/AudioSettings';
+import type { AudioConfig } from '../data/audioData';
 import type {
   AnimationsConfig,
   CameraConfig,
@@ -46,6 +49,7 @@ export interface GameData {
   readonly enemies: EnemiesConfig;
   readonly arena: ArenaConfig;
   readonly look: LookConfig;
+  readonly audio: AudioConfig;
 }
 
 export interface GameOptions {
@@ -60,6 +64,7 @@ export interface GameOptions {
 /** Die fertig verdrahteten Systeme, mit denen die Hauptschleife arbeitet. */
 export interface GameParts {
   readonly data: GameData;
+  readonly audio: AudioManager;
   readonly actions: ActionMap;
   readonly input: InputManager;
   readonly physics: PhysicsWorld;
@@ -115,7 +120,11 @@ export async function createParts(
     const height = options.canvas.clientHeight || window.innerHeight;
     return renderer.toScreen(point, width, height);
   };
+  const audio = new AudioManager(data.audio, loadSoundSettings(browserStorage()), browserStorage());
   const battle = new Battle({
+    sound: (cue) => {
+      audio.play(cue);
+    },
     physics,
     scene: renderer.scene,
     player,
@@ -152,12 +161,14 @@ export async function createParts(
   const menu = new PauseMenu(options.overlayParent, {
     hintSeconds: data.controls.menuHintSeconds,
     mode: options.mode,
+    sound: audio.current,
   });
   const actions = new ActionMap(data.controls);
   const input = new InputManager(actions, options.canvas);
 
   return {
     data,
+    audio,
     actions,
     input,
     physics,

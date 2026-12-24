@@ -49,6 +49,9 @@ export class Game {
     parts.menu.onResume = () => {
       this.closeMenu();
     };
+    parts.menu.onSound = (key, on) => {
+      parts.audio.setEnabled(key, on);
+    };
     parts.menu.onRestart = () => {
       this.resetPlayer();
       this.closeMenu();
@@ -62,6 +65,7 @@ export class Game {
   }
 
   start(): void {
+    this.parts.audio.start();
     this.parts.input.attach();
     this.parts.menu.showHint();
     this.emitState();
@@ -75,6 +79,7 @@ export class Game {
 
   dispose(): void {
     this.stop();
+    this.parts.audio.dispose();
     for (const fn of this.detachFns.splice(0)) fn();
     this.parts.battle.dispose();
     this.exploration?.dispose();

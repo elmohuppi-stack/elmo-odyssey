@@ -1,0 +1,82 @@
+{
+  "masterGain": 0.7,
+  "music": {
+    "gain": 0.16,
+    "stepSeconds": 0.25,
+    "lead": [220, 0, 261.6, 293.7, 329.6, 0, 293.7, 261.6],
+    "bass": [110, 0, 110, 0, 98, 0, 110, 0]
+  },
+  "cues": {
+    "swing": {
+      "group": "swing",
+      "gain": 0.4,
+      "layers": [
+        { "kind": "noise", "seconds": 0.2, "filterHz": 1400, "q": 0.8, "attack": 0.03, "gain": 0.9 },
+        { "kind": "tone", "seconds": 0.16, "fromHz": 420, "toHz": 160, "attack": 0.02, "gain": 0.15, "wave": "triangle" }
+      ]
+    },
+    "dodge": {
+      "group": "dodge",
+      "gain": 0.3,
+      "layers": [
+        { "kind": "noise", "seconds": 0.32, "filterHz": 700, "q": 0.6, "attack": 0.08, "gain": 0.7 }
+      ]
+    },
+    "hit": {
+      "group": "impact",
+      "gain": 0.5,
+      "layers": [
+        { "kind": "noise", "seconds": 0.12, "filterHz": 900, "q": 1.2, "attack": 0.004, "gain": 1 },
+        { "kind": "tone", "seconds": 0.14, "fromHz": 180, "toHz": 70, "attack": 0.004, "gain": 0.5, "wave": "sine" }
+      ]
+    },
+    "hurt": {
+      "group": "impact",
+      "gain": 0.5,
+      "layers": [
+        { "kind": "noise", "seconds": 0.18, "filterHz": 500, "q": 1, "attack": 0.004, "gain": 1 },
+        { "kind": "tone", "seconds": 0.22, "fromHz": 240, "toHz": 90, "attack": 0.004, "gain": 0.6, "wave": "sawtooth" }
+      ]
+    },
+    "clang": {
+      "group": "guard",
+      "gain": 0.4,
+      "layers": [
+        { "kind": "tone", "seconds": 0.35, "fromHz": 1900, "toHz": 1500, "attack": 0.002, "gain": 0.5, "wave": "square" },
+        { "kind": "noise", "seconds": 0.05, "filterHz": 3000, "q": 2, "attack": 0.002, "gain": 0.8 }
+      ]
+    },
+    "parry": {
+      "group": "guard",
+      "gain": 0.4,
+      "layers": [
+        { "kind": "tone", "seconds": 0.5, "fromHz": 2600, "toHz": 2400, "attack": 0.002, "gain": 0.45, "wave": "sine" },
+        { "kind": "tone", "seconds": 0.4, "fromHz": 3900, "toHz": 3700, "attack": 0.002, "gain": 0.2, "wave": "sine" }
+      ]
+    },
+    "woodHit": {
+      "group": "impact",
+      "gain": 0.5,
+      "layers": [
+        { "kind": "noise", "seconds": 0.1, "filterHz": 600, "q": 2.5, "attack": 0.002, "gain": 1 },
+        { "kind": "tone", "seconds": 0.1, "fromHz": 260, "toHz": 140, "attack": 0.002, "gain": 0.4, "wave": "triangle" }
+      ]
+    },
+    "breakWood": {
+      "group": "fall",
+      "gain": 0.55,
+      "layers": [
+        { "kind": "noise", "seconds": 0.45, "filterHz": 900, "q": 0.9, "attack": 0.003, "gain": 1 },
+        { "kind": "noise", "seconds": 0.2, "filterHz": 2200, "q": 1.5, "attack": 0.003, "gain": 0.6 }
+      ]
+    },
+    "fall": {
+      "group": "fall",
+      "gain": 0.45,
+      "layers": [
+        { "kind": "tone", "seconds": 0.6, "fromHz": 200, "toHz": 55, "attack": 0.01, "gain": 0.6, "wave": "triangle" },
+        { "kind": "noise", "seconds": 0.25, "filterHz": 400, "q": 0.7, "attack": 0.01, "gain": 0.5 }
+      ]
+    }
+  }
+}
