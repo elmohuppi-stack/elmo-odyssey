@@ -5,6 +5,8 @@ import { createParts, type GameData, type GameOptions, type GameParts } from './
 import { applyOffset } from '../animation/HitReaction';
 import { WeaponTrail } from '../rendering/WeaponTrail';
 import { CrouchToggle } from '../player/CrouchToggle';
+import { WeaponStance } from '../player/WeaponStance';
+import type { SaveGame } from '../save/SaveStore';
 import { buildMoveIntent } from '../player/MoveIntent';
 import { Battle } from '../combat/Battle';
 import { clamp01, lerp, type Vec3 } from './math';
@@ -29,6 +31,7 @@ export class Game {
   private readonly detachFns: Array<() => void> = [];
   private jumpQueued = false;
   private readonly crouch = new CrouchToggle();
+  private readonly weapons = new WeaponStance();
   private readonly exploration: Exploration | null;
   /** Pausenzustand vor Karte oder Kamerafahrt. */
   private pausedBeforeHold = false;
@@ -96,6 +99,16 @@ export class Game {
     this.parts.renderer.dispose();
     this.parts.physics.dispose();
     this.events.clear();
+  }
+
+  /** Stand zum Speichern; `null` außerhalb der Insel, im Tod, beim Klettern oder in der Luft. */
+  progress(): Omit<SaveGame, 'version' | 'savedAt'> | null {
+    if (this.parts.battle.playerCombat.state === 'dead') return null;
+    return this.exploration?.progress() ?? null;
+  }
+
+  restore(save: SaveGame): void {
+    this.exploration?.restore(save);
   }
 
   private frame(rawSeconds: number): void {
@@ -220,6 +233,8 @@ export class Game {
     else animator.setState(player.state);
     animator.update(this.preview.clip ? simSeconds * this.preview.speed : simSeconds);
     figure.applyPose(applyOffset(animator.pose(), battle.playerOffset()), rawSeconds);
+    // Beim Klettern und Schwimmen sind die Hände frei.
+    figure.setArmed(this.weapons.drawn && !player.disarmed);
     battle.view(alpha);
     this.trail ??= new WeaponTrail(renderer.scene);
     this.trail.sample(figure.weaponBlade(), battle.playerSwinging);
@@ -261,6 +276,10 @@ export class Game {
         this.jumpQueued = false;
       },
       free: () => !player.climbing && (player.grounded || player.swimming),
+      turn: (yaw) => {
+        player.face(yaw);
+        this.parts.camera.turnTo(yaw);
+      },
       climb: (route, speed) => {
         player.startClimb(route, speed);
       },
@@ -294,6 +313,13 @@ export class Game {
     if (input.pressed('heavyAttack')) battle.queue('heavy');
     if (input.pressed('dodge')) battle.queue('dodge');
     if (input.pressed('guard')) battle.queue('parry');
+    const fighting =
+      input.pressed('attack') || input.pressed('heavyAttack') || input.isDown('guard');
+    this.weapons.update(
+      input.pressed('sheathe'),
+      fighting && !this.parts.player.disarmed,
+      battle.playerCombat.state !== 'free',
+    );
   }
 
   /** Karte und Benutzen. Wahr, wenn Karte oder Kamerafahrt alle anderen Tasten schlucken. */
@@ -376,6 +402,7 @@ export class Game {
   private resetPlayer(): void {
     this.jumpQueued = false;
     this.crouch.reset();
+    this.weapons.reset();
     this.exploration?.closeMap();
     this.exploration?.stopFlight();
     this.parts.battle.reset();

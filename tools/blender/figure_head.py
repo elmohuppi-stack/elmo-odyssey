@@ -131,6 +131,50 @@ def strands(p, freq, depth):
     return depth * (1 - np.abs(np.sin(wave)) ** 0.7 * 2)
 
 
+def curls(p, size, depth):
+    """Kleine runde Locken: versetzte Buckel wie bei antiken Köpfen."""
+    angle = np.arctan2(p[:, 0], -(p[:, 1] - 0.03))
+    u = angle * 0.095 / size
+    v = p[:, 2] / size
+    u = u + 0.5 * (np.floor(v) % 2)
+    du, dv = u - np.floor(u) - 0.5, v - np.floor(v) - 0.5
+    bump = np.clip(1 - (du * du + dv * dv) * 3.2, 0, 1)
+    swirl = np.sin(np.arctan2(dv, du) + np.hypot(du, dv) * 16)
+    return depth * (0.45 - bump * (0.75 + 0.55 * swirl))
+
+
+def greek_beard():
+    """Kurz getrimmter, gelockter Vollbart mit rundem Kinn und schmalem Schnurrbart."""
+    def mouth(p):
+        q = mirror(p)
+        return chain2d(q, [(0, 1.5130, 0.0080), (0.018, 1.5150, 0.0072), (0.033, 1.5225, 0.0038)])
+
+    def region(p):
+        """Höhere Wangen frei als beim Vollbart: die Kante läuft schräg vom Ohr zum Mundwinkel."""
+        ax = np.abs(p[:, 0])
+        depth = np.clip((p[:, 1] + 0.085) / 0.075, 0, 1)
+        line = 1.518 + 0.028 * np.clip((ax - 0.030) / 0.055, 0, 1) + 0.108 * depth ** 1.6
+        return smax(p[:, 2] - line, p[:, 1] - 0.004 - 0.25 * (p[:, 2] - 1.52), 0.010)
+
+    def trimmed(p):
+        chin = np.clip((1.52 - p[:, 2]) / 0.08, 0, 1)
+        d = skull(p) - 0.0042 - 0.0036 * chin
+        d = smin(d, ell(p, (0, -0.074, 1.470), (0.038, 0.036, 0.026)), 0.022)
+        d = smax(d + curls(p, 0.0210, 0.0050), region(p), 0.006)
+        d = smax(d, -np.maximum(mouth(p), p[:, 1] + 0.07), 0.006)
+        return smax(d, -(skull(p) + 0.016), 0.002)
+
+    def moustache(p):
+        q = mirror(p)
+        stroke = chain(q, [(0.003, -0.127, 1.5380, 0.0068), (0.020, -0.126, 1.5355, 0.0074), (0.036, -0.116, 1.5265, 0.0056),
+                           (0.047, -0.104, 1.5140, 0.0030)])
+        return stroke + 0.0006 * np.sin(q[:, 0] * 520 - p[:, 2] * 380)
+
+    box = ((-0.15, -0.17, 1.39), (0.15, 0.06, 1.67))
+    make("head", "bart", shortened(trimmed), *box, HAIR, voxel=0.0016, tris=5200, ao=0.008)
+    make("head", "schnurrbart", shortened(moustache), (-0.08, -0.16, 1.48), (0.08, -0.07, 1.57), HAIR, voxel=0.0012, tris=900, ao=0.006)
+
+
 def beard():
     def mouth(p):
         q = mirror(p)
@@ -250,7 +294,7 @@ def head():
     eyes()
     mouth_line()
     if STYLE["beard"]:
-        beard()
+        greek_beard() if STYLE["greek_beard"] else beard()
     if STYLE["hair_show"]:
         hair()
     if STYLE["helmet"]:

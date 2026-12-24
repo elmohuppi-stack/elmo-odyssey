@@ -16,7 +16,7 @@ export interface Arrival {
 
 /**
  * Welche Orte der Spieler kennt (auf Karte und Kompass) und welche er besucht hat
- * (Ziel der Schnellreise). Gilt bis zum Neuladen.
+ * (Ziel der Schnellreise). Der Spielstand merkt sich beides.
  */
 export class Discovery {
   private readonly knownIds = new Set<string>();
@@ -34,6 +34,16 @@ export class Discovery {
 
   visited(id: string): boolean {
     return this.visitedIds.has(id);
+  }
+
+  /** Stand für den Spielstand. */
+  progress(): { known: string[]; visited: string[] } {
+    return { known: [...this.knownIds], visited: [...this.visitedIds] };
+  }
+
+  restore(known: readonly string[], visited: readonly string[]): void {
+    for (const id of known) this.knownIds.add(id);
+    for (const id of visited) this.visitedIds.add(id);
   }
 
   /** Meldet das Betreten eines Orts einmal. Kurz hinter dem Rand gilt er noch als derselbe. */

@@ -3,7 +3,7 @@ import type { SoundKey, SoundSettings } from '../audio/AudioSettings';
 import { buildSoundOptions } from './SoundOptions';
 
 /** Adresse der Spieleübersicht (Hub), von der aus Pelagos gestartet wird. */
-const HUB_URL = 'https://games.elmarhepp.de/';
+export const HUB_URL = 'https://games.elmarhepp.de/';
 
 /** Tastenübersicht, gegliedert nach Themen. Reine Anzeige, keine Spielwerte. */
 const CONTROL_GROUPS: ReadonlyArray<ControlGroup> = [
@@ -23,6 +23,7 @@ const CONTROL_GROUPS: ReadonlyArray<ControlGroup> = [
   {
     title: 'Kampf',
     rows: [
+      ['Waffen ziehen/wegstecken', 'T (Steuerkreuz oben). Ein Angriff oder Block zieht sie sofort'],
       ['Leichter Angriff', 'Linke Maustaste oder F (RT). Dreimal hintereinander ergibt die Kombo'],
       ['Schwerer Angriff', 'Rechte Maustaste oder G (RB)'],
       ['Sprunghieb / Ausfallstoß', 'Leicht / schwer, wenn der Gegner weiter weg ist'],
@@ -57,8 +58,8 @@ interface ControlGroup {
 type PlaceId = 'kalos' | 'arena' | 'duel';
 
 const PLACES: ReadonlyArray<{ mode: PlaceId; label: string; search: string }> = [
-  { mode: 'kalos', label: 'Zum Kalos-Strand', search: '?modus=kalos' },
-  { mode: 'arena', label: 'Zur Arena', search: '' },
+  { mode: 'kalos', label: 'Zum Kalos-Strand', search: '' },
+  { mode: 'arena', label: 'Zur Arena', search: '?modus=arena' },
   { mode: 'duel', label: 'Zum Duell', search: '?modus=duell' },
 ];
 
@@ -202,7 +203,8 @@ export class PauseMenu {
       if (mode === this.options.mode) continue;
       buttons.appendChild(
         this.button(label, () => {
-          location.search = search;
+          // Ohne Angabe erscheint der Startbildschirm, dort lässt sich der Spielstand fortsetzen.
+          location.assign(location.pathname + search);
         }),
       );
     }

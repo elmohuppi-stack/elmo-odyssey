@@ -93,6 +93,11 @@ export class Player {
     return this.facing;
   }
 
+  /** Setzt die Blickrichtung ohne Drehbewegung (Spielstand laden). */
+  face(yaw: number): void {
+    this.facing = yaw;
+  }
+
   get grounded(): boolean {
     return this.body.grounded;
   }

@@ -7,6 +7,7 @@ import { compassOffset, yawTowards } from '../world/bearing';
 import { climbRoute, findClimb, type ClimbLink, type ClimbRoute } from '../world/Climbs';
 import { Discovery, type Place } from '../world/Discovery';
 import type { MapImage } from '../world/MapImage';
+import type { SaveGame } from '../save/SaveStore';
 import type { Vec3 } from './math';
 
 export interface ExplorePlace extends Place {
@@ -41,6 +42,8 @@ export interface ExploreHost {
   /** Ob die Figur frei steht: nicht kletternd, nicht schwimmend, am Boden. */
   readonly free: () => boolean;
   readonly climb: (route: ClimbRoute, speed: number) => void;
+  /** Figur und Kamera in eine Richtung stellen. */
+  readonly turn: (yaw: number) => void;
   /** Spiel anhalten, solange Karte oder Kamerafahrt offen sind. */
   readonly hold: (held: boolean) => void;
 }
@@ -74,6 +77,18 @@ export class Exploration {
     this.map.onTravel = (id) => {
       this.travel(id);
     };
+  }
+
+  /** Was in den Spielstand gehört, oder `null`, wenn die Figur gerade nicht frei steht. */
+  progress(): Omit<SaveGame, 'version' | 'savedAt'> | null {
+    if (this.flight || !this.host.free()) return null;
+    return { feet: this.host.feet(), facing: this.host.facing(), ...this.discovery.progress() };
+  }
+
+  restore(save: SaveGame): void {
+    this.discovery.restore(save.known, save.visited);
+    this.host.travel(save.feet);
+    this.host.turn(save.facing);
   }
 
   get mapOpen(): boolean {

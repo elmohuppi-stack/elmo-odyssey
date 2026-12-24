@@ -16,7 +16,7 @@ from figure_style import NAME  # noqa: E402
 OUT = Path(__file__).resolve().parents[2] / "src" / "assets" / f"{NAME}.glb"
 
 # Anteil der Dreiecke, die je Teil bleiben
-KEEP = {"haare": 0.30, "bart": 0.30, "gesicht": 0.40}
+KEEP = {"haare": 0.30, "bart": 0.45 if NAME == "hero" else 0.30, "gesicht": 0.40}
 KEEP_HEAD, KEEP_BODY = 0.55, 0.32
 # Wachen sieht man selten aus der Nähe, und es stehen mehrere im Bild
 LIGHTER = 1.0 if NAME == "hero" else 0.55

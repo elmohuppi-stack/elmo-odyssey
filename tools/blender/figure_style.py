@@ -7,11 +7,11 @@ import os
 HERO = dict(skin="#d08a5e", tunic="#a81a1c", collar="#b8201f", hem="#8f1416", shorts="#7c1214", armor="#b58a45",
             rim="#cba052", leather="#5d3421", leather_edge="#7d4a2c", boot="#5a3220", sole="#3a2015",
             hair="#35241c", brow="#2a1a13", helmet=None, crest=None, beard=True, hair_show=True, greaves=True,
-            grim=False)
+            grim=False, greek_beard=True)
 
 GUARD = dict(HERO, skin="#c98a63", tunic="#2f5d86", collar="#376993", hem="#24486a", shorts="#1f3d5c",
              armor="#8c97a3", rim="#c9ccd2", leather="#2f3442", leather_edge="#4a5266", boot="#2b2420",
-             sole="#1c1714", beard=False, hair_show=False, greaves=False, grim=True)
+             sole="#1c1714", greek_beard=False, beard=False, hair_show=False, greaves=False, grim=True)
 
 VARIANTS = {
     "hero": HERO,

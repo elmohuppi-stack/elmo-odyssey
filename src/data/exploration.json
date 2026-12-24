@@ -20,5 +20,6 @@
     "lookAhead": 60,
     "ease": 0.15
   },
-  "travelBlockedRadius": 16
+  "travelBlockedRadius": 16,
+  "autosaveSeconds": 5
 }

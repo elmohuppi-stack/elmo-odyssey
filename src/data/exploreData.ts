@@ -30,6 +30,8 @@ export const ExplorationSchema = z.object({
     ease: z.number().min(0).max(0.5),
   }),
   travelBlockedRadius: Positive,
+  /** Abstand zwischen zwei automatischen Spielständen. */
+  autosaveSeconds: Positive,
 });
 export type ExplorationConfig = z.infer<typeof ExplorationSchema>;
 

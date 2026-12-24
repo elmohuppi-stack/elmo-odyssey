@@ -282,6 +282,8 @@ interface SaveGame {
 - `migrations.ts`: Funktion pro Versionssprung (`v1 → v2`), Tests mit gespeicherten Beispiel-Saves.
 - 3 manuelle Slots + Autosave + Export/Import als Datei.
 
+**Vorstufe (seit 24.12.2026, `src/save/SaveStore.ts`):** ein einziger automatischer Spielstand der Insel im LocalStorage (`pelagos.save`, Version 1, mit Zod geprüft): Standort, Blickrichtung, bekannte und besuchte Orte. Gegner und Zerbrochenes werden nicht gespeichert. Keine neue Abhängigkeit; IndexedDB, Slots und das volle `SaveGame` folgen mit Inventar und Quests. Ein unlesbarer oder fremder Eintrag gilt als „kein Spielstand“. Der Startbildschirm (`src/ui/StartScreen.ts`) erscheint bei jedem Laden ohne `?modus=`/`?ort=`; nach dem Start werden diese Angaben aus der Adresse entfernt.
+
 ---
 
 ## 10. Performance-Budgets (Zielhardware: Mittelklasse-Laptop 2023, integrierte GPU)

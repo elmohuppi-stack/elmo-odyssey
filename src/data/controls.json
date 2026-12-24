@@ -200,6 +200,10 @@
         "button": 2
       }
     ],
+    "sheathe": [
+      { "type": "key", "code": "KeyT" },
+      { "type": "pad", "button": 12 }
+    ],
     "help": [
       {
         "type": "key",

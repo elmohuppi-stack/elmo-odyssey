@@ -57,6 +57,11 @@ export class OrbitCamera {
     };
   }
 
+  /** Stellt die Kamera sofort hinter eine Blickrichtung (Spielstand laden). */
+  turnTo(yaw: number): void {
+    this.yaw = yaw;
+  }
+
   /**
    * Drehung in Grad/Radiant pro Eingabe. `turnRight` > 0 dreht nach rechts,
    * `lookDown` > 0 neigt nach unten. Die Neigung bleibt in den Grenzen.

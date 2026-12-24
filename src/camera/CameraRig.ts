@@ -40,6 +40,10 @@ export class CameraRig {
     return this.orbit.rightFlat;
   }
 
+  turnTo(yaw: number): void {
+    this.orbit.turnTo(yaw);
+  }
+
   /** Drehen mit Maus oder Stick. Im Kampf folgt die Kamera nach kurzer Ruhe dem Gegner. */
   look(input: LookInput, focusYaw: number | null, mode: CameraModeName, seconds: number): void {
     const { lookSpeed, combatFollow } = this.config;

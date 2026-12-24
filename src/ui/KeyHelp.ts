@@ -11,6 +11,7 @@ const ROWS: ReadonlyArray<readonly [string, string]> = [
   ['LMB / F', 'leichter Angriff, 3× = Kombo'],
   ['RMB / G', 'schwerer Angriff'],
   ['E', 'ausweichen'],
+  ['T', 'Schwert und Schild ziehen/wegstecken'],
   ['Q tippen / halten', 'parieren / blocken'],
   ['F auf Abstand', 'Sprunghieb'],
   ['G auf Abstand', 'Ausfallstoß'],

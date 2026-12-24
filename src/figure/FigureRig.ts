@@ -66,6 +66,9 @@ export class FigureRig {
   /** Umhang-Gruppe und ihre Nachschwing-Feder (nur mit Umhang). */
   private capeGroup: THREE.Object3D | null = null;
   private capeSway: CapeSway | null = null;
+  /** Waffe und Schild in den Händen bzw. verstaut am Körper. */
+  private readonly inHand: THREE.Object3D[] = [];
+  private readonly stowed: THREE.Object3D[] = [];
   private outlineMaterial: THREE.MeshBasicMaterial | null = null;
   private readonly modelMaterials: THREE.MeshStandardMaterial[] = [];
   private readonly outlineShells: THREE.Mesh[] = [];
@@ -128,9 +131,12 @@ export class FigureRig {
       equipment.greave(this.kneeR, -shin * 0.45, shin * 0.84);
     }
     const gripY = -(model?.look.gripDrop ?? 0);
-    equipment.weapon(this.gripAt(this.wristR, gripY), outfit.weapon);
+    const held = equipment.weapon(this.gripAt(this.wristR, gripY), outfit.weapon);
+    if (held) this.inHand.push(held);
+    if (outfit.weapon === 'sword') this.stowed.push(equipment.sheathedSword(this.hips));
     if (outfit.shield !== null) {
-      equipment.shield(this.gripAt(this.wristL, gripY), outfit.shield);
+      this.inHand.push(equipment.shield(this.gripAt(this.wristL, gripY), outfit.shield));
+      this.stowed.push(equipment.slungShield(this.torso, outfit.shield));
     }
     this.glowMaterials = this.parts.bake(this.body);
     // Erst nach `bake`: die Modellnetze bringen ihre Farben je Punkt mit.
@@ -142,6 +148,13 @@ export class FigureRig {
     });
     this.buildOutlines(style.secondary.outlineScale);
     this.capeSway = new CapeSway(style.secondary);
+    this.setArmed(true);
+  }
+
+  /** Waffe und Schild in den Händen oder verstaut. */
+  setArmed(armed: boolean): void {
+    for (const object of this.inHand) object.visible = armed;
+    for (const object of this.stowed) object.visible = !armed;
   }
 
   /** Setzt alle Gelenke auf eine Pose. Winkel in Grad, Versatz in Metern. `dt` für die Nebenbewegung. */

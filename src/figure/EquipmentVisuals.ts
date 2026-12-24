@@ -26,6 +26,7 @@ export interface HeadFrame {
 }
 
 const WOOD = '#7a5230';
+const SCABBARD = '#4a2a1a';
 const PTERYGES_COUNT = 12;
 /** Kuppel-Anteil des Helms (0–1 des Halbkreises), bestimmt die Höhe der Krempe. */
 const HELMET_RIM = 0.42;
@@ -150,8 +151,8 @@ export class EquipmentVisuals {
   }
 
   /** Waffe in der rechten Hand. Steht in Ruhe leicht nach vorn geneigt. */
-  weapon(arm: THREE.Object3D, kind: WeaponKind): void {
-    if (kind === 'none') return;
+  weapon(arm: THREE.Object3D, kind: WeaponKind): THREE.Group | null {
+    if (kind === 'none') return null;
     const { p, m } = this;
     const grip = new THREE.Group();
     grip.position.set(0, -0.01, 0);
@@ -179,14 +180,45 @@ export class EquipmentVisuals {
       p.cylinder(grip, 0.13, 0.05, 0.85, wood, [0, 0.3, 0]);
       p.cylinder(grip, 0.14, 0.14, 0.05, m.metal, [0, 0.62, 0]);
     }
+    return grip;
+  }
+
+  /** Schwert in der Scheide an der linken Hüfte, Griff nach vorn oben. */
+  sheathedSword(hips: THREE.Object3D): THREE.Group {
+    const { p, m } = this;
+    const group = new THREE.Group();
+    group.position.set(-0.27, 0.02, -0.03);
+    group.rotation.x = Math.PI - 0.5;
+    hips.add(group);
+    const leather = p.plastic(SCABBARD);
+    p.cylinder(group, 0.03, 0.03, 0.16, p.plastic(WOOD), [0, -0.05, 0]);
+    p.box(group, [0.06, 0.04, 0.16], m.trim, [0, 0.05, 0]);
+    p.box(group, [0.05, 0.56, 0.095], leather, [0, 0.35, 0]);
+    p.box(group, [0.06, 0.05, 0.105], m.metal, [0, 0.62, 0]);
+    return group;
   }
 
   /** Rundschild an der linken Hand, Vorderseite auf dem Handrücken. Emblem: Sonnenscheibe. */
-  shield(arm: THREE.Object3D, colors: NonNullable<Outfit['shield']>): void {
-    const { p, m } = this;
-    const group = new THREE.Group();
+  shield(arm: THREE.Object3D, colors: NonNullable<Outfit['shield']>): THREE.Group {
+    const group = this.roundShield(colors);
     group.position.set(-0.11, 0.06, 0);
     arm.add(group);
+    return group;
+  }
+
+  /** Derselbe Schild am Rücken, Vorderseite nach hinten. */
+  slungShield(torso: THREE.Object3D, colors: NonNullable<Outfit['shield']>): THREE.Group {
+    const group = this.roundShield(colors);
+    group.position.set(0, 0.27, 0.23);
+    group.rotation.y = Math.PI / 2;
+    torso.add(group);
+    return group;
+  }
+
+  /** Schild mit Vorderseite nach −X, Mitte im Ursprung der Gruppe. */
+  private roundShield(colors: NonNullable<Outfit['shield']>): THREE.Group {
+    const { p, m } = this;
+    const group = new THREE.Group();
     const face = p.plastic(colors.face);
     const emblem = p.plastic(colors.emblem);
     p.cylinder(group, 0.33, 0.33, 0.05, face, [0, 0, 0], [0, 0, Math.PI / 2]);
@@ -215,5 +247,6 @@ export class EquipmentVisuals {
         [a, 0, 0],
       );
     }
+    return group;
   }
 }
