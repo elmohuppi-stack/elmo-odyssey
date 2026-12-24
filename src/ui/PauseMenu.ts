@@ -167,7 +167,7 @@ export class PauseMenu {
     const { mode, places, onChoose } = this.options;
 
     this.resumeButton = this.button('', () => this.onResume?.());
-    this.restartButton = this.button('Neustart (R)', () => this.onRestart?.());
+    this.restartButton = this.button('Neustart', () => this.onRestart?.());
     this.note = document.createElement('p');
     this.note.className = 'menu-note';
     const main = this.row(this.resumeButton, this.restartButton);

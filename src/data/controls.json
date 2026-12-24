@@ -90,12 +90,6 @@
         "code": "KeyO"
       }
     ],
-    "debugReset": [
-      {
-        "type": "key",
-        "code": "KeyR"
-      }
-    ],
     "sprint": [
       {
         "type": "key",

@@ -326,7 +326,6 @@ export class Game {
     if (input.pressed('debugOverlay')) overlay.toggle();
     if (input.pressed('debugPause')) this.setPaused(!this.time.paused);
     if (input.pressed('debugStep')) this.singleStep();
-    if (input.pressed('debugReset')) this.resetPlayer();
     if (input.pressed('jump') && !this.exploration?.tryClimb()) this.jumpQueued = true;
     this.crouch.update(input.pressed('crouch'), input.pressed('jump') || input.isDown('sprint'));
     if (input.pressed('attack')) battle.queue('light');

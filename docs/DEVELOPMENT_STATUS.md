@@ -122,7 +122,9 @@ Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 | Sprinten | Shift | L3 (Stick drücken) |
 | Ducken | C oder Strg | B |
 | Debug-Overlay | F1 | – |
-| Pause / Einzelschritt / Spieler zurücksetzen | P / O / R | – |
+| Pause / Einzelschritt | P / O | – |
+
+Neustart nur noch über den Knopf im Menü (Esc); die Taste R ist entfernt, weil sie versehentlich ausgelöst wurde.
 | Leichter Angriff (Kombo, 3 Schläge) | Linke Maustaste oder F | RT |
 | Schwerer Angriff | Rechte Maustaste oder G | RB |
 | Ausweichen | E | X |

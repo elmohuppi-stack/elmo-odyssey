@@ -134,7 +134,7 @@ export class DebugOverlay {
         },
         'reset',
       )
-      .name('Spieler zurücksetzen (R)');
+      .name('Spieler zurücksetzen');
 
     const anim = this.gui.addFolder('Animation');
     const preview = { clip: 'keine', speed: 1 };

@@ -56,7 +56,6 @@ export const CONTROL_GROUPS: readonly ControlGroup[] = [
     rows: [
       { keys: 'Esc', effect: 'Menü', pad: 'Start' },
       { keys: 'H', effect: 'Tasten-Hilfe' },
-      { keys: 'R', effect: 'Neustart' },
       { keys: 'P / O / F1', effect: 'Pause / Einzelschritt / Debug' },
     ],
   },
