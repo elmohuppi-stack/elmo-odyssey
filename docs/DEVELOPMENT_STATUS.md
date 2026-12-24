@@ -3,11 +3,13 @@
 Letzte Aktualisierung: 24.12.2026
 
 ## Aktuelle Phase
-**Phase 2 – Kampf-Arena, Schritt 2a** (umgesetzt und committet; Playtest, Gruppenkampf und FPS-Messung auf Zielhardware offen – siehe unten). Spezifikation: [specs/COMBAT_ARENA.md](specs/COMBAT_ARENA.md)
+**Phase 4 – Welt-Bausatz & Erkundung, Schritte W1 bis W4** (seit 24.12.2026, vor Phase 3 gezogen auf Wunsch des Auftraggebers). Der Kalos-Strand ist begehbar: `?modus=kalos` oder Pausenmenü. Am 24.12.2026 auf `main` übernommen (deployt automatisch); noch nicht von einem Menschen gespielt. Phase 3 ist noch nicht begonnen. Spezifikation: [specs/WORLD_KIT.md](specs/WORLD_KIT.md)
+
+Davor: **Phase 2 – Kampf-Arena, Schritt 2a** (umgesetzt und committet; Playtest, Gruppenkampf und FPS-Messung auf Zielhardware offen – siehe unten). Spezifikation: [specs/COMBAT_ARENA.md](specs/COMBAT_ARENA.md)
 
 Parallel: **Optik-Runde O1–O4** vorgezogen (Licht, Boden, Props, Figuren; committet, O5 HUD-Look offen). Spezifikation: [specs/ART_PASS.md](specs/ART_PASS.md)
 
-**Duell-Probe „Kampf mit übertragenen Bewegungen“** (seit 24.12.2026 auf `main`) nach dem Urteil „zu statisch und eindimensional“. Spezifikation: [specs/COMBAT_MOVES.md](specs/COMBAT_MOVES.md). Wartet auf das Urteil des Auftraggebers; erst danach geht es mit Gruppen und weiteren Gegnern weiter.
+**Duell-Probe „Kampf mit übertragenen Bewegungen“** (seit 24.12.2026 auf `main`) nach dem Urteil „zu statisch und eindimensional“. Spezifikation: [specs/COMBAT_MOVES.md](specs/COMBAT_MOVES.md). **Angenommen am 24.12.2026.**
 
 Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 
@@ -110,6 +112,9 @@ Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 | Parade (kurz tippen) / Block (halten) | Q | LB |
 | Tasten-Hilfe ein/aus | H | – |
 | Menü | Esc | Start |
+| Benutzen (Umschauen, Grotte) | X | Y |
+| Karte | M | Zurück |
+| Klettern (an Griffsteinen) | Leertaste | A |
 
 Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder frei.
 
@@ -163,6 +168,32 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [x] Geprüft: Bildreihen aller Angriffe im Browser, automatische Durchläufe in Duell und Arena, Draw Calls höchstens 282 (Arena) bzw. 193 (Duell). Trümmer und sehr kleine Teile werfen dafür keinen Schatten mehr
 - [ ] Offen: Spielgefühl und Schwierigkeit (Mensch), flüssige Bildrate auf Zielhardware, Gamepad
 
+### Phase 4, Schritt W1: Welt-Bausatz und Kalos-Strand (Spezifikation: [specs/WORLD_KIT.md](specs/WORLD_KIT.md))
+- [x] Gelände 384 × 384 m aus Daten: Küste, Hügel mit Felsabsätzen, Wege, Plätze, Randklippen (`world/Terrain.ts`, `data/kalos.json`)
+- [x] Baustein-Set mit 12 Typen und 14 Bauplänen (`data/bricks.json`, `data/structures.json`, `world/StructureBuilder.ts`)
+- [x] Orte: Strand mit Wrack, Fischerdorf, Steg, Olivenhof, Aussichtshügel, Wachposten mit begehbarem Turm, Tempelruine
+- [x] Chunks von 64 m für Kollision, Nah-Details und Ausstattung; fernes Gelände bleibt sichtbar
+- [x] Wasser mit Tiefenfarbe, neue Props (Fels, Kiste, Schirmkiefer, Blumen), Schatten folgt der Figur
+- [x] Gegner-Posten: 7 Gegner an 3 Orten, erscheinen beim Näherkommen (`world/EnemyPosts.ts`)
+- [x] Eigene Stufenhilfe in `physics/CharacterBody.ts`: Rapiers Autostep blieb bei Stufen ab 0,25 m in 10 bis 15 % der gemessenen Treppenläufe hängen. Gilt auch für Arena und Gegner
+- [x] Stufen gleiten in Figur und Kamera (`camera/StepSmoother.ts`)
+- [x] Tests: Jeder Ort ist erreichbar, Bauwerke stehen eben, die echte Figur läuft alle Wege in der echten Physik hin und zurück. 244 Tests grün, Lint und Build grün
+- [x] Im Browser geprüft: alle Orte als Bild, Lauf vom Strand ins Land, Kampf im Wachposten mit Tod und Neustart, Arena und Duell starten weiter. Strand: 117 Draw Calls, 0,94 Mio Dreiecke
+- [ ] Offen: 60 FPS auf Zielhardware (der Testbrowser drosselt; die Rechenzeit je Bild lag nicht über der Arena), Spielgefühl beim Erkunden (Mensch), Gamepad
+
+Zum Testen startet `?modus=kalos&ort=…` an einem Ort: `beach`, `village`, `dock`, `farm`, `viewpoint`, `fort`, `temple`, `grotto`.
+
+### Phase 4, Schritte W2 bis W4: Erkunden, Wasser, Zerstörbares ([specs/WORLD_KIT.md](specs/WORLD_KIT.md) §9 bis §11)
+- [x] W2: Klettern an Griffsteinen (Wachposten-Rückwand, Steg, neuer Aussichtsturm), Aussichtspunkt mit Kamerafahrt, Karte (M), Kompass, Ortsnamen, Schnellreise zu besuchten Orten
+- [x] W3: Schwimmen, Felseninsel vor der Küste, Meeresgrotte mit eigenem Licht und großer Kammer samt Steinrund als Platz für einen Mini-Boss (den Gegner gibt es noch nicht)
+- [x] W4: 12 Amphoren, 12 Kisten und 2 Tore zerfallen in Steine; die Tore schließen die Durchgänge des Wachpostens (`data/breakables.json`)
+- [x] Neue Tasten: X benutzen (Gamepad Y), M Karte (Gamepad Zurück)
+- [x] `core/Game.ts` aufgeteilt: Aufbau der Systeme in `core/createParts.ts`, Kameraführung in `camera/CameraRig.ts`
+- [x] 264 Tests grün, Lint und Build grün. Prettier meldet nur Dateien, die es schon vorher gemeldet hat (Dokumente, Workflow, Compose), und die neue `WORLD_KIT.md`
+- [x] Im Browser geprüft: Turm hochklettern, Kamerafahrt, Karte mit Schnellreise, Schwimmen zur Felseninsel, Grotte betreten und durchlaufen, Kisten zerschlagen samt Trümmern; Arena und Duell starten ohne Konsolenfehler
+- [ ] Nur durch Tests geprüft, nicht im Browser durchgespielt: Tor zerschlagen (die Wachen waren schneller), Klettern am Steg und an der Rückwand
+- [ ] Offen: 60 FPS auf Zielhardware, Gamepad, Spielgefühl (Mensch)
+
 ## Offene Entscheidungen
 - [x] E1 Klötzchen-Look bestätigen: ja, griechische Krieger im Spielzeug-Look mit Gesichtern und Ausrüstung (19.12.2026, [specs/ART_PASS.md](specs/ART_PASS.md))
 - [ ] E2 Endgültiger Titel (bis Release)
@@ -171,7 +202,9 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [ ] E5 bis E7 Kampfanimation (siehe [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md) §7)
 
 ## Nächste Aufgaben
-- [ ] Duell-Probe beurteilen (`?modus=duell`), dann entscheiden: ausbauen, nachbessern oder anderer Weg
+- [ ] Kalos-Strand spielen (`?modus=kalos`): Größe, Wege, Dichte, Klettern, Schwimmen, Grotte, Tore, Bildrate
+- [x] W1 bis W4 committet und nach `main` gepusht (24.12.2026)
+- [ ] Phase 3 (KI & Stealth) spezifizieren, erst auf Auftrag
 - [ ] Phase 2 abnehmen: Playtest mit 5 Testern (Parieren, Ausweichen, Gruppe, Gefühl), 60 FPS mit 8 Gegnern messen
 - [ ] Phase 2 committen und pushen (auf Wunsch)
 - [ ] Optik-Runde: FPS vorher/nachher auf Zielhardware notieren, optional O5 HUD-Look; siehe [specs/ART_PASS.md](specs/ART_PASS.md)
@@ -180,6 +213,7 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [ ] Commit und Push des Phase-1-Stands (auf Wunsch)
 
 ## Bekannte Probleme und Vereinfachungen
+- **Insel:** Entdeckte Orte und Zerbrochenes gelten nur bis zum Neuladen (Speichern folgt später). Beim Schwimmen gibt es weder Sprung noch Kampf, getaucht wird nicht. Gegner klettern und schwimmen nicht. Leben heilt nur beim Neustart, Lagerfeuer fehlen noch. Häuser sind nicht betretbar. Gegner auf der Insel laufen ohne Wegfindung und können an Mauern hängen bleiben (Phase 3).
 - **Gegner** laufen ohne Wegfindung direkt auf den Spieler zu. Bei Hindernissen weichen sie kurz seitlich aus (`steering` in `enemies.json`). Ein Gegner hinter einer Wand kann dort hängen bleiben, bis Phase 3 (Navmesh) kommt.
 - **Gegner** kollidieren nicht miteinander (Spezifikation §15).
 - **Erkennung** nur per Distanz (14 m), nicht durch Wände (Spezifikation §15).
@@ -209,6 +243,6 @@ Entwicklung:
 - `prettier` – einheitliche Formatierung.
 - `@types/three`, `@types/stats.js` – Typdefinitionen; `stats.js` bringt keine eigenen mit.
 
-Phase 1 und Phase 2 haben keine neuen Abhängigkeiten eingeführt.
+Phase 1, Phase 2 und Phase 4 (W1 bis W4) haben keine neuen Abhängigkeiten eingeführt.
 
 Noch nicht eingeführt (bewusst): `recast-navigation-js` (Phase 3), `howler` (Audio), `idb` (Speichern), `@playwright/test` (E2E-Smoke-Test).

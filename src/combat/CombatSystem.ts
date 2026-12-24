@@ -2,13 +2,7 @@ import type { FigureRig } from '../figure/FigureRig';
 import RAPIER from '@dimforge/rapier3d-compat';
 import type * as THREE from 'three';
 import type { Vec3 } from '../core/math';
-import type {
-  ArenaConfig,
-  AttackDef,
-  CombatConfig,
-  EnemiesConfig,
-  EnemyType,
-} from '../data/combatSchemas';
+import type { AttackDef, CombatConfig, EnemiesConfig, EnemyType } from '../data/combatSchemas';
 import type { AnimationsConfig, PlayerConfig } from '../data/schemas';
 import { Enemy } from '../enemy/Enemy';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
@@ -24,7 +18,7 @@ import { seededRandom } from '../core/Random';
 import { capsulesOverlap, type Capsule } from './HitGeometry';
 import type { PlayerCombat } from './PlayerCombat';
 import { TimeEffects } from './TimeEffects';
-import { WaveTracker } from './WaveTracker';
+import type { EnemySource, EnemySpawn } from './EnemySource';
 
 export interface CombatDependencies {
   readonly physics: PhysicsWorld;
@@ -43,9 +37,10 @@ export interface CombatDependencies {
   readonly attacks: ReadonlyMap<string, AttackDef>;
   readonly enemyTypes: ReadonlyMap<string, EnemyType>;
   readonly steering: EnemiesConfig['steering'];
-  readonly arena: ArenaConfig;
-  /** Wellen des gewählten Modus. */
-  readonly waves: ArenaConfig['waves'];
+  /** Höchstzahl gleichzeitiger Angreifer. */
+  readonly maxAttackers: number;
+  /** Wellen oder feste Posten. */
+  readonly source: EnemySource;
   readonly animations: AnimationsConfig;
   readonly time: TimeEffects;
   readonly shake: CameraShake;
@@ -70,17 +65,12 @@ export interface EnemyView {
  */
 export class CombatSystem {
   readonly director: Director;
-  readonly waves: WaveTracker;
   private enemies: Enemy[] = [];
   private spawned = 0;
   private kills = 0;
 
   constructor(private readonly deps: CombatDependencies) {
-    this.director = new Director(deps.arena.maxAttackers);
-    this.waves = new WaveTracker(
-      deps.waves.map((wave) => wave.enemies),
-      deps.arena.nextWaveDelaySeconds,
-    );
+    this.director = new Director(deps.maxAttackers);
   }
 
   get killCount(): number {
@@ -92,6 +82,16 @@ export class CombatSystem {
   }
 
   /** Lebende Gegner für das HUD. */
+  /** Abstand zum nächsten lebenden Gegner, ohne Gegner unendlich. */
+  nearestDistance(from: Vec3): number {
+    let best = Infinity;
+    for (const enemy of this.enemies) {
+      if (enemy.isDead) continue;
+      best = Math.min(best, Math.hypot(enemy.center.x - from.x, enemy.center.z - from.z));
+    }
+    return best;
+  }
+
   enemyViews(): EnemyView[] {
     return this.enemies
       .filter((e) => !e.isDead)
@@ -153,10 +153,10 @@ export class CombatSystem {
     this.enemyAttacks();
     this.playerAttacks();
 
-    const event = this.waves.update(simDt, this.aliveCount);
-    if (event?.type === 'spawn') {
-      for (const id of event.enemies) this.spawnEnemy(id);
-    }
+    const alive = new Map(this.enemies.filter((e) => !e.isDead).map((e) => [e.id, e.center]));
+    const orders = this.deps.source.update(simDt, target, alive);
+    for (const key of orders.despawn) this.removeEnemy(key);
+    for (const spawn of orders.spawn) this.spawnEnemy(spawn);
   }
 
   /** Der Spieler beginnt einen Angriff: Gegner in Reichweite können blocken. */
@@ -172,38 +172,46 @@ export class CombatSystem {
     for (const enemy of this.enemies) enemy.view(alpha);
   }
 
-  /** Alle Gegner entfernen und Wellen zurücksetzen (nach Tod oder Neustart). */
+  /** Alle Gegner entfernen und die Gegnerquelle zurücksetzen (nach Tod oder Neustart). */
   reset(): void {
-    for (const enemy of this.enemies) {
-      if (!enemy.isDead) enemy.removeBody();
-      this.deps.scene.remove(enemy.rig.root);
-      enemy.dispose();
-    }
+    for (const enemy of this.enemies) this.dismantle(enemy);
     this.enemies = [];
     this.director.reset();
-    this.waves.reset();
+    this.deps.source.reset();
     this.spawned = 0;
     this.kills = 0;
   }
 
-  private spawnEnemy(typeId: string): void {
+  private dismantle(enemy: Enemy): void {
+    if (!enemy.isDead) enemy.removeBody();
+    this.deps.scene.remove(enemy.rig.root);
+    enemy.dispose();
+  }
+
+  /** Nimmt einen lebenden Gegner ohne Kampf aus der Welt (Spieler ist weit weg). */
+  private removeEnemy(key: string): void {
+    const enemy = this.enemies.find((e) => e.id === key && !e.isDead);
+    if (!enemy) return;
+    this.director.release(key);
+    this.dismantle(enemy);
+    this.enemies = this.enemies.filter((e) => e !== enemy);
+  }
+
+  private spawnEnemy({ key, typeId, center: spawn, yaw }: EnemySpawn): void {
     const type = this.deps.enemyTypes.get(typeId);
     if (!type) throw new Error(`Gegnertyp "${typeId}" fehlt`);
-    const { radius, anglesDeg } = this.deps.arena.spawnRing;
-    const angle = ((anglesDeg[this.spawned % anglesDeg.length] ?? 0) * Math.PI) / 180;
+    // Rest eines früheren Gegners an diesem Posten.
+    const old = this.enemies.find((e) => e.id === key);
+    if (old) {
+      this.dismantle(old);
+      this.enemies = this.enemies.filter((e) => e !== old);
+    }
     this.spawned += 1;
-    // Der Ring liegt um den Startpunkt des Spielers, damit alle Gegner in Sichtweite beginnen.
-    const [cx, cy, cz] = this.deps.playerConfig.spawn;
-    const spawn: Vec3 = {
-      x: cx + radius * Math.sin(angle),
-      y: cy,
-      z: cz + radius * Math.cos(angle),
-    };
     const target = this.deps.player.centers.current;
-    const facing = Math.atan2(-(target.x - spawn.x), -(target.z - spawn.z));
+    const facing = yaw ?? Math.atan2(-(target.x - spawn.x), -(target.z - spawn.z));
 
     const enemy = new Enemy(
-      `${typeId}-${String(this.spawned)}`,
+      key,
       type,
       spawn,
       facing,

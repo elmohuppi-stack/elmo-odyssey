@@ -9,6 +9,9 @@ const CONTROL_GROUPS: ReadonlyArray<ControlGroup> = [
     title: 'Bewegen',
     rows: [
       ['Bewegen', 'W A S D / Pfeiltasten (Gamepad: linker Stick)'],
+      ['Klettern', 'Leertaste vor hellen Griffsteinen'],
+      ['Benutzen', 'X (Gamepad: Y)'],
+      ['Karte und Schnellreise', 'M (Gamepad: Zurück)'],
       ['Kamera drehen', 'Maus nach Klick aufs Spiel (Gamepad: rechter Stick)'],
       ['Springen', 'Leertaste (A)'],
       ['Sprinten', 'Shift (L3)'],
@@ -49,6 +52,14 @@ interface ControlGroup {
   readonly rows: ReadonlyArray<readonly [string, string]>;
 }
 
+type PlaceId = 'kalos' | 'arena' | 'duel';
+
+const PLACES: ReadonlyArray<{ mode: PlaceId; label: string; search: string }> = [
+  { mode: 'kalos', label: 'Zum Kalos-Strand', search: '?modus=kalos' },
+  { mode: 'arena', label: 'Zur Arena', search: '' },
+  { mode: 'duel', label: 'Zum Duell', search: '?modus=duell' },
+];
+
 type TabId = 'menu' | 'controls';
 
 const TABS: ReadonlyArray<readonly [TabId, string]> = [
@@ -59,8 +70,8 @@ const TABS: ReadonlyArray<readonly [TabId, string]> = [
 export interface PauseMenuOptions {
   /** Anzeigezeit der Startnotiz in Sekunden. */
   readonly hintSeconds: number;
-  /** Laufender Modus. Das Menü bietet den jeweils anderen an. */
-  readonly mode: 'arena' | 'duel';
+  /** Laufender Modus. Das Menü bietet die anderen an. */
+  readonly mode: PlaceId;
 }
 
 /**
@@ -179,12 +190,14 @@ export class PauseMenu {
     buttons.className = 'menu-buttons';
     buttons.appendChild(this.button('Weiter (Esc)', () => this.onResume?.()));
     buttons.appendChild(this.button('Neustart (R)', () => this.onRestart?.()));
-    const duel = this.options.mode === 'duel';
-    buttons.appendChild(
-      this.button(duel ? 'Zur Arena wechseln' : 'Zum Duell wechseln', () => {
-        location.search = duel ? '' : '?modus=duell';
-      }),
-    );
+    for (const { mode, label, search } of PLACES) {
+      if (mode === this.options.mode) continue;
+      buttons.appendChild(
+        this.button(label, () => {
+          location.search = search;
+        }),
+      );
+    }
 
     const note = document.createElement('p');
     note.className = 'menu-note';

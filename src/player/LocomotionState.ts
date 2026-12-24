@@ -28,6 +28,12 @@ export class LocomotionState {
     return this.current;
   }
 
+  /** Zustand, den die Figur selbst bestimmt (Klettern, Wasser). */
+  force(state: LocomotionStateName): void {
+    this.current = state;
+    this.landLeft = 0;
+  }
+
   update(input: LocomotionInput, rules: LocomotionRules, dt: number): LocomotionStateName {
     if (input.jumpStarted) {
       this.current = 'jump';

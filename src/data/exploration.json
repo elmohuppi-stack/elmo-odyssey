@@ -1,0 +1,24 @@
+{
+  "climb": {
+    "speed": 2.2,
+    "standoff": 0.45,
+    "reachSide": 0.8,
+    "reachHeight": 1.3,
+    "facingDeg": 70
+  },
+  "interactRadius": 2.2,
+  "bannerSeconds": 3.5,
+  "leaveFactor": 1.25,
+  "compass": {
+    "fovDeg": 180
+  },
+  "flight": {
+    "seconds": 11,
+    "radius": 9,
+    "height": 11,
+    "sweepDeg": 360,
+    "lookAhead": 60,
+    "ease": 0.15
+  },
+  "travelBlockedRadius": 16
+}

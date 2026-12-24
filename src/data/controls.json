@@ -206,6 +206,14 @@
         "code": "KeyH"
       }
     ],
+    "interact": [
+      { "type": "key", "code": "KeyX" },
+      { "type": "pad", "button": 3 }
+    ],
+    "map": [
+      { "type": "key", "code": "KeyM" },
+      { "type": "pad", "button": 8 }
+    ],
     "menu": [
       {
         "type": "key",

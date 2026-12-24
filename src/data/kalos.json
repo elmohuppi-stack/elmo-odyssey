@@ -1,0 +1,1073 @@
+{
+  "name": "Kalos-Strand",
+  "spawn": {
+    "x": 0,
+    "z": 111
+  },
+  "terrain": {
+    "seed": 21,
+    "cell": 1.6,
+    "chunkCells": 40,
+    "chunks": 6,
+    "coast": [
+      [-192, 70],
+      [-150, 92],
+      [-110, 112],
+      [-60, 128],
+      [0, 120],
+      [60, 104],
+      [110, 118],
+      [150, 92],
+      [192, 60]
+    ],
+    "profile": [
+      [-120, -14],
+      [-60, -8],
+      [-25, -3],
+      [-8, -0.9],
+      [0, 0],
+      [12, 0.9],
+      [35, 1.8],
+      [60, 2.6],
+      [120, 6],
+      [200, 10],
+      [290, 13]
+    ],
+    "noise": {
+      "amplitude": 0.7,
+      "scale": 22
+    },
+    "hills": [
+      {
+        "x": -115,
+        "z": -5,
+        "radius": 62,
+        "height": 20
+      },
+      {
+        "x": 92,
+        "z": 12,
+        "radius": 42,
+        "height": 8
+      },
+      {
+        "x": 45,
+        "z": -125,
+        "radius": 62,
+        "height": 16
+      },
+      {
+        "x": -85,
+        "z": -135,
+        "radius": 72,
+        "height": 22
+      },
+      {
+        "x": 152,
+        "z": -130,
+        "radius": 60,
+        "height": 24
+      },
+      {
+        "x": 155,
+        "z": -5,
+        "radius": 45,
+        "height": 12
+      }
+    ],
+    "paths": [
+      {
+        "width": 3.6,
+        "blend": 7,
+        "points": [
+          [0, 0.6, 111],
+          [14, 1.4, 92],
+          [30, 2.3, 76],
+          [46, 2.4, 68]
+        ]
+      },
+      {
+        "width": 3.6,
+        "blend": 8,
+        "points": [
+          [46, 2.4, 64],
+          [24, 3, 55],
+          [20, 4, 35],
+          [12, 5.6, 8],
+          [2, 6.9, -18],
+          [-10, 8, -40],
+          [-10, 8, -50]
+        ]
+      },
+      {
+        "width": 3.2,
+        "blend": 7,
+        "points": [
+          [14, 1.4, 92],
+          [-22, 2.1, 78],
+          [-48, 3.2, 62]
+        ]
+      },
+      {
+        "width": 3.2,
+        "blend": 8,
+        "points": [
+          [-69, 3.2, 55],
+          [-90, 5.8, 48],
+          [-115, 9.8, 42],
+          [-145, 14.5, 22],
+          [-151, 19, -9],
+          [-133, 23.2, -33],
+          [-115, 25, -20],
+          [-115, 25, -10]
+        ]
+      },
+      {
+        "width": 3.2,
+        "blend": 8,
+        "points": [
+          [2, 6.9, -18],
+          [45, 8.8, -32],
+          [82, 11.2, -50],
+          [104, 12, -58]
+        ]
+      },
+      {
+        "width": 3.2,
+        "blend": 6,
+        "points": [
+          [62, 2.4, 72],
+          [69, 1.6, 87],
+          [72, 0.8, 96],
+          [72, 0.8, 99]
+        ]
+      },
+      {
+        "width": 5,
+        "blend": 3,
+        "points": [
+          [-40, -1.6, 139],
+          [-40, 1.0, 154]
+        ]
+      }
+    ],
+    "pads": [
+      {
+        "x": 56,
+        "z": 63,
+        "half": [30, 21],
+        "height": 2.4,
+        "blend": 9,
+        "surface": "plaza"
+      },
+      {
+        "x": -10,
+        "z": -58,
+        "half": [19, 17],
+        "height": 8,
+        "blend": 9,
+        "surface": "plaza"
+      },
+      {
+        "x": 106,
+        "z": -69,
+        "half": [13, 11],
+        "height": 12,
+        "blend": 9,
+        "surface": "plaza"
+      },
+      {
+        "x": -115,
+        "z": -5,
+        "half": [9, 9],
+        "height": 25,
+        "blend": 8,
+        "surface": null
+      },
+      {
+        "x": -50,
+        "z": 64,
+        "half": [20, 13],
+        "height": 3.2,
+        "blend": 9,
+        "surface": null
+      },
+      {
+        "x": -40,
+        "z": 163,
+        "half": [8, 8],
+        "height": 1.0,
+        "blend": 3,
+        "surface": "rock"
+      }
+    ],
+    "terraces": {
+      "height": 1.92,
+      "edge": 0.12
+    },
+    "rim": {
+      "width": 26,
+      "height": 13
+    },
+    "wadeDepth": 0.9,
+    "openWater": [
+      {
+        "x": 72,
+        "z": 109.6,
+        "half": [1.6, 12]
+      }
+    ],
+    "sandBelow": 1.35,
+    "rockFrom": 5,
+    "rockTop": 0.35
+  },
+  "surfaces": {
+    "seabed": {
+      "top": ["#c9b98d", "#bfae82"],
+      "side": "#a8976d"
+    },
+    "sand": {
+      "top": ["#ead3a0", "#e4cb95", "#efdaab", "#e0c68f"],
+      "side": "#cdb27c"
+    },
+    "grass": {
+      "top": ["#8fb75c", "#86ae54", "#98c066", "#80a64f"],
+      "side": "#7d9a4c"
+    },
+    "rock": {
+      "top": ["#b5aa97", "#aa9f8b", "#c0b5a2"],
+      "side": "#a89a82"
+    },
+    "path": {
+      "top": ["#d9bf8e", "#d2b784", "#dfc798"],
+      "side": "#b79a68"
+    },
+    "plaza": {
+      "top": ["#d6c6a6", "#cdbc9b", "#dccdaf"],
+      "side": "#b09c79"
+    }
+  },
+  "tufts": {
+    "color": "#6f9f42",
+    "height": 0.3,
+    "chance": 0.3
+  },
+  "places": [
+    {
+      "id": "beach",
+      "name": "Kalos-Strand",
+      "x": 0,
+      "z": 108,
+      "radius": 18
+    },
+    {
+      "id": "village",
+      "name": "Fischerdorf",
+      "x": 56,
+      "z": 65,
+      "radius": 30
+    },
+    {
+      "id": "dock",
+      "name": "Steg",
+      "x": 72,
+      "z": 118,
+      "radius": 6,
+      "y": 0.8
+    },
+    {
+      "id": "farm",
+      "name": "Olivenhof",
+      "x": -52,
+      "z": 60,
+      "radius": 15
+    },
+    {
+      "id": "viewpoint",
+      "name": "Aussichtshügel",
+      "x": -115,
+      "z": -11,
+      "radius": 12,
+      "vista": {
+        "x": -118.5,
+        "y": 29.6,
+        "z": -9
+      }
+    },
+    {
+      "id": "fort",
+      "name": "Wachposten",
+      "x": -10,
+      "z": -52,
+      "radius": 22
+    },
+    {
+      "id": "temple",
+      "name": "Tempelruine",
+      "x": 106,
+      "z": -60,
+      "radius": 16
+    },
+    {
+      "id": "grotto",
+      "name": "Meeresgrotte",
+      "x": -40,
+      "z": 161,
+      "radius": 9,
+      "byWater": true
+    }
+  ],
+  "structures": [
+    {
+      "id": "wreck",
+      "x": -14,
+      "z": 112,
+      "yawDeg": 35
+    },
+    {
+      "id": "boat",
+      "x": 18,
+      "z": 107,
+      "yawDeg": 70
+    },
+    {
+      "id": "boat",
+      "x": 24,
+      "z": 109,
+      "yawDeg": 95
+    },
+    {
+      "id": "well",
+      "x": 56,
+      "z": 63,
+      "yawDeg": 0
+    },
+    {
+      "id": "house",
+      "x": 42,
+      "z": 51,
+      "yawDeg": 25
+    },
+    {
+      "id": "houseFlat",
+      "x": 57,
+      "z": 47,
+      "yawDeg": 0
+    },
+    {
+      "id": "house",
+      "x": 73,
+      "z": 50,
+      "yawDeg": -20
+    },
+    {
+      "id": "houseFlat",
+      "x": 79,
+      "z": 64,
+      "yawDeg": -90
+    },
+    {
+      "id": "hut",
+      "x": 40,
+      "z": 80,
+      "yawDeg": 160
+    },
+    {
+      "id": "houseFlat",
+      "x": 55,
+      "z": 79,
+      "yawDeg": 180
+    },
+    {
+      "id": "hut",
+      "x": 77,
+      "z": 77,
+      "yawDeg": -130
+    },
+    {
+      "id": "stall",
+      "x": 50,
+      "z": 58,
+      "yawDeg": 30
+    },
+    {
+      "id": "stall",
+      "x": 64,
+      "z": 59,
+      "yawDeg": -35
+    },
+    {
+      "id": "stall",
+      "x": 65,
+      "z": 67,
+      "yawDeg": -120
+    },
+    {
+      "id": "dock",
+      "x": 72,
+      "z": 109.6,
+      "yawDeg": 0,
+      "y": 0
+    },
+    {
+      "id": "boat",
+      "x": 76,
+      "z": 111,
+      "yawDeg": 8,
+      "y": -0.15
+    },
+    {
+      "id": "house",
+      "x": -60,
+      "z": 66,
+      "yawDeg": 155
+    },
+    {
+      "id": "hut",
+      "x": -67,
+      "z": 58,
+      "yawDeg": 70
+    },
+    {
+      "id": "fieldWall",
+      "x": -57,
+      "z": 75.5,
+      "yawDeg": 0
+    },
+    {
+      "id": "fieldWall",
+      "x": -48.5,
+      "z": 75.5,
+      "yawDeg": 0
+    },
+    {
+      "id": "fieldWall",
+      "x": -40,
+      "z": 75.5,
+      "yawDeg": 0
+    },
+    {
+      "id": "fieldWall",
+      "x": -34.5,
+      "z": 71,
+      "yawDeg": 90
+    },
+    {
+      "id": "fort",
+      "x": -10,
+      "z": -58,
+      "yawDeg": 0
+    },
+    {
+      "id": "tower",
+      "x": -0.5,
+      "z": -65,
+      "yawDeg": 0
+    },
+    {
+      "id": "house",
+      "x": -20.5,
+      "z": -64,
+      "yawDeg": 90
+    },
+    {
+      "id": "tent",
+      "x": -19,
+      "z": -55,
+      "yawDeg": 90
+    },
+    {
+      "id": "tent",
+      "x": -1,
+      "z": -54,
+      "yawDeg": -60
+    },
+    {
+      "id": "temple",
+      "x": 106,
+      "z": -70,
+      "yawDeg": 0
+    },
+    {
+      "id": "shrine",
+      "x": -115,
+      "z": -3,
+      "yawDeg": 0
+    },
+    {
+      "id": "lookout",
+      "x": -118.5,
+      "z": -9,
+      "yawDeg": 0
+    },
+    {
+      "id": "grottoMouth",
+      "x": -40,
+      "z": 166,
+      "yawDeg": 0
+    }
+  ],
+  "props": [
+    {
+      "type": "amphora",
+      "x": 47,
+      "z": 55.2,
+      "yawDeg": 0,
+      "scale": 1,
+      "collider": 0.28
+    },
+    {
+      "type": "amphora",
+      "x": 47.9,
+      "z": 55.8,
+      "yawDeg": 0,
+      "scale": 0.85,
+      "collider": 0.28
+    },
+    {
+      "type": "amphora",
+      "x": 61.3,
+      "z": 56.2,
+      "yawDeg": 0,
+      "scale": 1,
+      "collider": 0.28
+    },
+    {
+      "type": "amphora",
+      "x": 62.2,
+      "z": 56,
+      "yawDeg": 0,
+      "scale": 0.9,
+      "collider": 0.28
+    },
+    {
+      "type": "amphora",
+      "x": 37,
+      "z": 52.5,
+      "yawDeg": 0,
+      "scale": 1.1,
+      "collider": 0.28
+    },
+    {
+      "type": "amphora",
+      "x": 68.6,
+      "z": 66.5,
+      "yawDeg": 0,
+      "scale": 1,
+      "collider": 0.28
+    },
+    {
+      "type": "amphora",
+      "x": 69.2,
+      "z": 67.3,
+      "yawDeg": 0,
+      "scale": 0.85,
+      "collider": 0.28
+    },
+    {
+      "type": "amphora",
+      "x": -56,
+      "z": 61.4,
+      "yawDeg": 0,
+      "scale": 1,
+      "collider": 0.28
+    },
+    {
+      "type": "amphora",
+      "x": -55.2,
+      "z": 61.7,
+      "yawDeg": 0,
+      "scale": 0.85,
+      "collider": 0.28
+    },
+    {
+      "type": "amphora",
+      "x": -6,
+      "z": -68.5,
+      "yawDeg": 0,
+      "scale": 1,
+      "collider": 0.28
+    },
+    {
+      "type": "amphora",
+      "x": 99,
+      "z": -65,
+      "yawDeg": 0,
+      "scale": 1,
+      "collider": 0.28
+    },
+    {
+      "type": "amphora",
+      "x": -111.5,
+      "z": -7.5,
+      "yawDeg": 0,
+      "scale": 1,
+      "collider": 0.28
+    },
+    {
+      "type": "crate",
+      "x": 60.5,
+      "z": 62,
+      "yawDeg": 10,
+      "scale": 1,
+      "collider": 0.45
+    },
+    {
+      "type": "crate",
+      "x": 75.5,
+      "z": 58.5,
+      "yawDeg": 20,
+      "scale": 1,
+      "collider": 0.45
+    },
+    {
+      "type": "crate",
+      "x": 76.5,
+      "z": 59,
+      "yawDeg": 40,
+      "scale": 0.8,
+      "collider": 0.45
+    },
+    {
+      "type": "crate",
+      "x": 70.9,
+      "z": 99.5,
+      "yawDeg": 5,
+      "scale": 0.9,
+      "collider": 0.45
+    },
+    {
+      "type": "crate",
+      "x": 70.8,
+      "z": 103,
+      "yawDeg": 15,
+      "scale": 0.8,
+      "collider": 0.45
+    },
+    {
+      "type": "crate",
+      "x": -24,
+      "z": -49,
+      "yawDeg": 12,
+      "scale": 1.2,
+      "collider": 0.45
+    },
+    {
+      "type": "crate",
+      "x": -23,
+      "z": -50.3,
+      "yawDeg": 30,
+      "scale": 1,
+      "collider": 0.45
+    },
+    {
+      "type": "crate",
+      "x": -24.2,
+      "z": -50.8,
+      "yawDeg": 5,
+      "scale": 0.9,
+      "collider": 0.45
+    },
+    {
+      "type": "crate",
+      "x": 3,
+      "z": -48.5,
+      "yawDeg": 20,
+      "scale": 1.1,
+      "collider": 0.45
+    },
+    {
+      "type": "crate",
+      "x": -9,
+      "z": 108.5,
+      "yawDeg": 33,
+      "scale": 1,
+      "collider": 0.45
+    },
+    {
+      "type": "crate",
+      "x": -7.5,
+      "z": 110.4,
+      "yawDeg": 60,
+      "scale": 0.8,
+      "collider": 0.45
+    },
+    {
+      "type": "crate",
+      "x": -64,
+      "z": 61.5,
+      "yawDeg": 15,
+      "scale": 1,
+      "collider": 0.45
+    },
+    {
+      "type": "olive",
+      "x": 50,
+      "z": 72,
+      "yawDeg": 0,
+      "scale": 1.2,
+      "collider": 0.25
+    },
+    {
+      "type": "olive",
+      "x": 66,
+      "z": 75.5,
+      "yawDeg": 80,
+      "scale": 1.1,
+      "collider": 0.25
+    },
+    {
+      "type": "cypress",
+      "x": 33,
+      "z": 63,
+      "yawDeg": 0,
+      "scale": 1.2,
+      "collider": 0.25
+    },
+    {
+      "type": "cypress",
+      "x": 33,
+      "z": 68,
+      "yawDeg": 0,
+      "scale": 1.05,
+      "collider": 0.25
+    },
+    {
+      "type": "cypress",
+      "x": 97,
+      "z": -52,
+      "yawDeg": 0,
+      "scale": 1.15,
+      "collider": 0.25
+    },
+    {
+      "type": "cypress",
+      "x": 111,
+      "z": -52,
+      "yawDeg": 0,
+      "scale": 1.15,
+      "collider": 0.25
+    },
+    {
+      "type": "cypress",
+      "x": 93,
+      "z": -62,
+      "yawDeg": 0,
+      "scale": 1.15,
+      "collider": 0.25
+    },
+    {
+      "type": "cypress",
+      "x": 119,
+      "z": -62,
+      "yawDeg": 0,
+      "scale": 1.15,
+      "collider": 0.25
+    },
+    {
+      "type": "brokenColumn",
+      "x": 96,
+      "z": -76,
+      "yawDeg": 20,
+      "scale": 1.2,
+      "collider": 0.4
+    },
+    {
+      "type": "brokenColumn",
+      "x": 117,
+      "z": -77,
+      "yawDeg": 120,
+      "scale": 1.1,
+      "collider": 0.4
+    },
+    {
+      "type": "column",
+      "x": 118,
+      "z": -66,
+      "yawDeg": 0,
+      "scale": 1,
+      "collider": 0.4
+    },
+    {
+      "type": "olive",
+      "x": -48,
+      "z": 78,
+      "yawDeg": 264,
+      "scale": 1.0,
+      "collider": 0.25
+    },
+    {
+      "type": "olive",
+      "x": -48,
+      "z": 83.5,
+      "yawDeg": 264,
+      "scale": 1.0,
+      "collider": 0.25
+    },
+    {
+      "type": "olive",
+      "x": -43,
+      "z": 78,
+      "yawDeg": 349,
+      "scale": 1.16,
+      "collider": 0.25
+    },
+    {
+      "type": "olive",
+      "x": -43,
+      "z": 83.5,
+      "yawDeg": 349,
+      "scale": 1.16,
+      "collider": 0.25
+    },
+    {
+      "type": "olive",
+      "x": -38,
+      "z": 78,
+      "yawDeg": 74,
+      "scale": 1.08,
+      "collider": 0.25
+    },
+    {
+      "type": "olive",
+      "x": -38,
+      "z": 83.5,
+      "yawDeg": 74,
+      "scale": 1.08,
+      "collider": 0.25
+    }
+  ],
+  "scatter": [
+    {
+      "type": "olive",
+      "count": 46,
+      "surfaces": ["grass"],
+      "scale": [0.9, 1.4],
+      "minSpacing": 5,
+      "clearance": 3,
+      "collider": 0.25,
+      "seed": 101,
+      "area": {
+        "x": 45,
+        "z": 5,
+        "radius": 48
+      }
+    },
+    {
+      "type": "olive",
+      "count": 30,
+      "surfaces": ["grass"],
+      "scale": [0.8, 1.3],
+      "minSpacing": 5,
+      "clearance": 3,
+      "collider": 0.25,
+      "seed": 102,
+      "area": {
+        "x": -55,
+        "z": 25,
+        "radius": 45
+      }
+    },
+    {
+      "type": "cypress",
+      "count": 46,
+      "surfaces": ["grass"],
+      "scale": [0.9, 1.5],
+      "minSpacing": 4,
+      "clearance": 2.5,
+      "collider": 0.25,
+      "seed": 103
+    },
+    {
+      "type": "cypress",
+      "count": 24,
+      "surfaces": ["grass"],
+      "scale": [1, 1.5],
+      "minSpacing": 4,
+      "clearance": 3,
+      "collider": 0.25,
+      "seed": 104,
+      "area": {
+        "x": 100,
+        "z": -75,
+        "radius": 40
+      }
+    },
+    {
+      "type": "pine",
+      "count": 70,
+      "surfaces": ["grass"],
+      "scale": [0.8, 1.4],
+      "minSpacing": 5,
+      "clearance": 3,
+      "collider": 0.28,
+      "seed": 105,
+      "area": {
+        "x": 20,
+        "z": -120,
+        "radius": 120
+      }
+    },
+    {
+      "type": "pine",
+      "count": 34,
+      "surfaces": ["grass"],
+      "scale": [0.8, 1.3],
+      "minSpacing": 5,
+      "clearance": 3,
+      "collider": 0.28,
+      "seed": 106,
+      "area": {
+        "x": -110,
+        "z": 0,
+        "radius": 75
+      }
+    },
+    {
+      "type": "pine",
+      "count": 20,
+      "surfaces": ["sand", "grass"],
+      "scale": [0.8, 1.1],
+      "minSpacing": 6,
+      "clearance": 3,
+      "collider": 0.28,
+      "seed": 107,
+      "area": {
+        "x": 0,
+        "z": 92,
+        "radius": 75
+      }
+    },
+    {
+      "type": "bush",
+      "count": 190,
+      "surfaces": ["grass"],
+      "scale": [0.7, 1.5],
+      "minSpacing": 2,
+      "clearance": 1,
+      "collider": null,
+      "seed": 108
+    },
+    {
+      "type": "rock",
+      "count": 60,
+      "surfaces": ["grass", "rock"],
+      "scale": [0.7, 2],
+      "minSpacing": 4,
+      "clearance": 2,
+      "collider": 0.65,
+      "seed": 109
+    },
+    {
+      "type": "rock",
+      "count": 26,
+      "surfaces": ["sand"],
+      "scale": [0.5, 1.3],
+      "minSpacing": 4,
+      "clearance": 2.5,
+      "collider": 0.65,
+      "seed": 110
+    },
+    {
+      "type": "rock",
+      "count": 30,
+      "surfaces": ["seabed"],
+      "scale": [0.6, 1.8],
+      "minSpacing": 5,
+      "clearance": 1,
+      "collider": 0.65,
+      "seed": 111
+    },
+    {
+      "type": "flower",
+      "count": 240,
+      "surfaces": ["grass"],
+      "scale": [0.8, 1.4],
+      "minSpacing": 1.5,
+      "clearance": 0.4,
+      "collider": null,
+      "seed": 112
+    }
+  ],
+  "posts": {
+    "spawnDistance": 46,
+    "despawnDistance": 70,
+    "enemies": [
+      {
+        "type": "soldier",
+        "x": -14.5,
+        "z": -42.5,
+        "yawDeg": 180
+      },
+      {
+        "type": "soldier",
+        "x": -4,
+        "z": -51,
+        "yawDeg": 180
+      },
+      {
+        "type": "soldier",
+        "x": -15,
+        "z": -60,
+        "yawDeg": 150
+      },
+      {
+        "type": "captain",
+        "x": -9,
+        "z": -59.5,
+        "yawDeg": 180
+      },
+      {
+        "type": "soldier",
+        "x": -112,
+        "z": 38,
+        "yawDeg": 140
+      },
+      {
+        "type": "heavy",
+        "x": 106,
+        "z": -61,
+        "yawDeg": 180
+      },
+      {
+        "type": "soldier",
+        "x": 99,
+        "z": -57,
+        "yawDeg": 160
+      }
+    ]
+  },
+  "streaming": {
+    "physics": 1,
+    "detail": 1,
+    "props": 2
+  },
+  "water": {
+    "shallow": "#5cc4c6",
+    "deep": "#1f6f9e",
+    "foam": "#eefaf7",
+    "deepAt": 5,
+    "waveSpeed": 0.6
+  },
+  "fog": {
+    "color": "#d2e8ef",
+    "near": 70,
+    "far": 330
+  },
+  "gates": [
+    {
+      "x": -10,
+      "z": -46.2,
+      "yawDeg": 0,
+      "width": 3.2,
+      "height": 2.88
+    },
+    {
+      "x": -23.8,
+      "z": -53,
+      "yawDeg": 90,
+      "width": 1.2,
+      "height": 2.4
+    }
+  ]
+}

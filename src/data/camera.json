@@ -9,7 +9,8 @@
   "smoothing": {
     "follow": 12,
     "zoomIn": 15,
-    "zoomOut": 4
+    "zoomOut": 4,
+    "steps": { "minStep": 0.05, "rate": 12 }
   },
   "collision": {
     "radius": 0.2,

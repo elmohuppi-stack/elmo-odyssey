@@ -1,5 +1,21 @@
 import RAPIER, { type Collider, type World } from '@dimforge/rapier3d-compat';
 import { DEG_TO_RAD, type Vec3 } from '../core/math';
+import type { SolidBox } from '../world/TerrainBoxes';
+
+/** Kollisionsgruppen (Rapier: obere 16 Bit Zugehörigkeit, untere 16 Bit Filter). */
+const WATER = 0x0002;
+const BOUNDS = 0x0004;
+const groups = (member: number, filter: number): number => ((member << 16) | filter) >>> 0;
+/** Unsichtbare Sperren: über tiefem Wasser (hält Gegner zurück) und am Kartenrand (hält alle). */
+export type BarrierKind = 'water' | 'bounds';
+const BARRIER_GROUPS: Record<BarrierKind, number> = {
+  water: groups(WATER, 0xffff),
+  bounds: groups(BOUNDS, 0xffff),
+};
+/** Filter für Abfragen, die alle Sperren ignorieren (Kamera). */
+export const IGNORE_BARRIERS = groups(0xffff, 0xffff & ~(WATER | BOUNDS));
+/** Filter für eine Figur, die schwimmen kann. */
+export const PASS_WATER = groups(0xffff, 0xffff & ~WATER);
 
 /** Dünne Hülle um die Rapier-Welt. Kennt keine Three.js-Objekte. */
 export class PhysicsWorld {
@@ -42,6 +58,20 @@ export class PhysicsWorld {
       RAPIER.RigidBodyDesc.fixed().setTranslation(center.x, center.y, center.z),
     );
     return this.world.createCollider(RAPIER.ColliderDesc.cylinder(halfHeight, radius), body);
+  }
+
+  /** Statischer Quader ohne eigenen Körper, z. B. Boden und Mauern eines Chunks. */
+  createSolid(box: SolidBox, barrier?: BarrierKind): Collider {
+    const yaw = box.yaw ?? 0;
+    const desc = RAPIER.ColliderDesc.cuboid(box.hx, box.hy, box.hz)
+      .setTranslation(box.x, box.y, box.z)
+      .setRotation({ x: 0, y: Math.sin(yaw / 2), z: 0, w: Math.cos(yaw / 2) });
+    if (barrier) desc.setCollisionGroups(BARRIER_GROUPS[barrier]);
+    return this.world.createCollider(desc);
+  }
+
+  removeSolid(collider: Collider): void {
+    this.world.removeCollider(collider, false);
   }
 
   /** Linien-Daten für die Wireframe-Anzeige (Positionen und RGBA-Farben). */

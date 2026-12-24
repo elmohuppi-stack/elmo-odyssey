@@ -165,6 +165,73 @@ export function buildPropGeometry(type: PropType): THREE.BufferGeometry {
       }
       break;
     }
+    case 'rock': {
+      kit.add(
+        new THREE.DodecahedronGeometry(r),
+        primary,
+        [0, h * 0.35, 0],
+        [0.3, 0.5, 0.2],
+        [1, h / r / 1.6, 0.85],
+      );
+      kit.add(
+        new THREE.DodecahedronGeometry(r * 0.5),
+        secondary,
+        [r * 0.75, h * 0.18, r * 0.3],
+        [0.8, 0.2, 0.6],
+        [1, 0.8, 1],
+      );
+      break;
+    }
+    case 'crate': {
+      const side = r * 2;
+      const bar = side * 0.14;
+      kit.add(new THREE.BoxGeometry(side * 0.94, h * 0.94, side * 0.94), primary, [0, h / 2, 0]);
+      for (const x of [-1, 1]) {
+        for (const z of [-1, 1]) {
+          const at = (side - bar) / 2;
+          kit.add(new THREE.BoxGeometry(bar, h, bar), secondary, [x * at, h / 2, z * at]);
+        }
+        for (const y of [bar / 2, h - bar / 2]) {
+          const at = (side - bar) / 2;
+          kit.add(new THREE.BoxGeometry(side, bar, bar), secondary, [0, y, x * at]);
+          kit.add(new THREE.BoxGeometry(bar, bar, side), secondary, [x * at, y, 0]);
+        }
+      }
+      break;
+    }
+    case 'pine': {
+      // Schirmkiefer: kahler Stamm, flache Krone aus Kissen.
+      kit.add(
+        new THREE.CylinderGeometry(r * 0.08, r * 0.13, h * 0.75, 8),
+        primary,
+        [0, h * 0.37, 0],
+        [0, 0, 0.05],
+      );
+      const cushions: V3[] = [
+        [0, h * 0.86, 0],
+        [r * 0.55, h * 0.78, r * 0.15],
+        [-r * 0.5, h * 0.79, r * 0.3],
+        [-r * 0.05, h * 0.77, -r * 0.55],
+      ];
+      for (const [i, pos] of cushions.entries()) {
+        const size = r * (i === 0 ? 0.7 : 0.52);
+        kit.add(new THREE.IcosahedronGeometry(size, 1), secondary, pos, [0, i, 0], [1, 0.45, 1]);
+      }
+      break;
+    }
+    case 'flower': {
+      const heads: V3[] = [
+        [0, h, 0],
+        [r * 0.7, h * 0.8, r * 0.3],
+        [-r * 0.5, h * 0.9, r * 0.6],
+        [-r * 0.2, h * 0.7, -r * 0.7],
+      ];
+      for (const [x, y, z] of heads) {
+        kit.add(new THREE.CylinderGeometry(0.012, 0.016, y, 4), primary, [x, y / 2, z]);
+        kit.add(new THREE.BoxGeometry(0.1, 0.06, 0.1), secondary, [x, y, z], [0.2, x * 9, 0.1]);
+      }
+      break;
+    }
   }
   return kit.build();
 }

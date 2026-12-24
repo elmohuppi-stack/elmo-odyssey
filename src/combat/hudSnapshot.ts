@@ -1,6 +1,7 @@
 import type { Vec3 } from '../core/math';
 import type { HudEnemy, HudSnapshot } from '../ui/Hud';
 import type { CombatSystem } from './CombatSystem';
+import type { EnemyProgress } from './EnemySource';
 import type { PlayerCombat } from './PlayerCombat';
 
 export interface ScreenPoint {
@@ -16,6 +17,7 @@ const BAR_HEIGHT = 1.45;
 export function hudSnapshot(
   playerCombat: PlayerCombat,
   combat: CombatSystem,
+  progress: EnemyProgress,
   project: (point: Vec3) => ScreenPoint,
 ): HudSnapshot {
   const enemies: HudEnemy[] = combat.enemyViews().map((view) => {
@@ -36,9 +38,9 @@ export function hudSnapshot(
     maxStance: playerCombat.vitals.maxStance,
     adrenaline: playerCombat.adrenaline.value,
     adrenalineSegments: playerCombat.adrenaline.segments,
-    wave: combat.waves.waveNumber,
-    totalWaves: combat.waves.totalWaves,
-    message: dead ? 'Gefallen' : combat.waves.finished ? 'Sieg' : null,
+    wave: progress.wave,
+    totalWaves: progress.total,
+    message: dead ? 'Gefallen' : progress.finished ? 'Sieg' : null,
     enemies,
   };
 }

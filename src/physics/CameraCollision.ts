@@ -1,6 +1,6 @@
 import RAPIER, { type Collider } from '@dimforge/rapier3d-compat';
 import type { Vec3 } from '../core/math';
-import type { PhysicsWorld } from './PhysicsWorld';
+import { IGNORE_BARRIERS, type PhysicsWorld } from './PhysicsWorld';
 
 /**
  * Wandkollision der Kamera: eine Kugel wird vom Blickpunkt zur Wunschposition geschickt.
@@ -32,7 +32,7 @@ export class CameraCollision {
       1,
       true,
       undefined,
-      undefined,
+      IGNORE_BARRIERS,
       this.ignore,
     );
     if (!hit) return Infinity;

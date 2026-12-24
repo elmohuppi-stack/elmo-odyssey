@@ -1,0 +1,3171 @@
+{
+  "colors": {
+    "plaster": "#ead9bd",
+    "white": "#f1ebdf",
+    "clay": "#d8a878",
+    "stone": "#a89f90",
+    "fort": "#c2a67c",
+    "roof": "#c4623a",
+    "roofDark": "#9c4f33",
+    "wood": "#8f6640",
+    "woodDark": "#5f4430",
+    "plank": "#b08a5c",
+    "shutterBlue": "#3f7ca6",
+    "shutterGreen": "#5d8f6b",
+    "boatBlue": "#3b86a8",
+    "clothRed": "#c65a48",
+    "clothBlue": "#4a6f9a",
+    "marble": "#ece6d8",
+    "marbleDark": "#cfc6b3",
+    "gold": "#d9ab4a",
+    "water": "#3f9fc0",
+    "grip": "#fff3c4",
+    "cliff": "#9c9284",
+    "cliffDark": "#7d7468",
+    "shadow": "#241f1b"
+  },
+  "structures": {
+    "house": {
+      "footprint": [4.4, 3.2],
+      "parts": [
+        {
+          "part": "wall",
+          "x": -10,
+          "z": -7,
+          "y": 0,
+          "axis": "x",
+          "length": 20,
+          "rows": 1,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -10,
+          "z": 6,
+          "y": 0,
+          "axis": "x",
+          "length": 20,
+          "rows": 1,
+          "color": "stone",
+          "openings": [
+            {
+              "at": 8,
+              "width": 3,
+              "from": 0,
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": -10,
+          "z": -6,
+          "y": 0,
+          "axis": "z",
+          "length": 12,
+          "rows": 1,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 9,
+          "z": -6,
+          "y": 0,
+          "axis": "z",
+          "length": 12,
+          "rows": 1,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -10,
+          "z": -7,
+          "y": 3,
+          "axis": "x",
+          "length": 20,
+          "rows": 5,
+          "color": "plaster"
+        },
+        {
+          "part": "wall",
+          "x": -10,
+          "z": 6,
+          "y": 3,
+          "axis": "x",
+          "length": 20,
+          "rows": 5,
+          "color": "plaster",
+          "openings": [
+            {
+              "at": 8,
+              "width": 3,
+              "from": 0,
+              "rows": 3
+            },
+            {
+              "at": 3,
+              "width": 2,
+              "from": 2,
+              "rows": 2
+            },
+            {
+              "at": 14,
+              "width": 2,
+              "from": 2,
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": -10,
+          "z": -6,
+          "y": 3,
+          "axis": "z",
+          "length": 12,
+          "rows": 5,
+          "color": "plaster",
+          "openings": [
+            {
+              "at": 5,
+              "width": 2,
+              "from": 2,
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": 9,
+          "z": -6,
+          "y": 3,
+          "axis": "z",
+          "length": 12,
+          "rows": 5,
+          "color": "plaster",
+          "openings": [
+            {
+              "at": 5,
+              "width": 2,
+              "from": 2,
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "part": "door",
+          "x": -2,
+          "z": 6,
+          "y": 0,
+          "axis": "x",
+          "width": 3,
+          "rows": 4,
+          "color": "shutterBlue"
+        },
+        {
+          "part": "door",
+          "x": -7,
+          "z": 6,
+          "y": 9,
+          "axis": "x",
+          "width": 2,
+          "rows": 2,
+          "color": "shutterBlue"
+        },
+        {
+          "part": "door",
+          "x": 4,
+          "z": 6,
+          "y": 9,
+          "axis": "x",
+          "width": 2,
+          "rows": 2,
+          "color": "shutterBlue"
+        },
+        {
+          "part": "door",
+          "x": -10,
+          "z": -1,
+          "y": 9,
+          "axis": "z",
+          "width": 2,
+          "rows": 2,
+          "color": "shutterBlue"
+        },
+        {
+          "part": "door",
+          "x": 9,
+          "z": -1,
+          "y": 9,
+          "axis": "z",
+          "width": 2,
+          "rows": 2,
+          "color": "shutterBlue"
+        },
+        {
+          "part": "gable",
+          "x": -11,
+          "z": -8,
+          "y": 18,
+          "axis": "x",
+          "w": 22,
+          "d": 16,
+          "color": "roof",
+          "wall": "plaster"
+        }
+      ]
+    },
+    "hut": {
+      "footprint": [2.8, 2.4],
+      "parts": [
+        {
+          "part": "wall",
+          "x": -6,
+          "z": -5,
+          "y": 0,
+          "axis": "x",
+          "length": 12,
+          "rows": 1,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -6,
+          "z": 4,
+          "y": 0,
+          "axis": "x",
+          "length": 12,
+          "rows": 1,
+          "color": "stone",
+          "openings": [
+            {
+              "at": 4,
+              "width": 3,
+              "from": 0,
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": -6,
+          "z": -4,
+          "y": 0,
+          "axis": "z",
+          "length": 8,
+          "rows": 1,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 5,
+          "z": -4,
+          "y": 0,
+          "axis": "z",
+          "length": 8,
+          "rows": 1,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -6,
+          "z": -5,
+          "y": 3,
+          "axis": "x",
+          "length": 12,
+          "rows": 4,
+          "color": "clay"
+        },
+        {
+          "part": "wall",
+          "x": -6,
+          "z": 4,
+          "y": 3,
+          "axis": "x",
+          "length": 12,
+          "rows": 4,
+          "color": "clay",
+          "openings": [
+            {
+              "at": 4,
+              "width": 3,
+              "from": 0,
+              "rows": 3
+            },
+            {
+              "at": 8,
+              "width": 2,
+              "from": 2,
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": -6,
+          "z": -4,
+          "y": 3,
+          "axis": "z",
+          "length": 8,
+          "rows": 4,
+          "color": "clay",
+          "openings": [
+            {
+              "at": 3,
+              "width": 2,
+              "from": 2,
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": 5,
+          "z": -4,
+          "y": 3,
+          "axis": "z",
+          "length": 8,
+          "rows": 4,
+          "color": "clay",
+          "openings": [
+            {
+              "at": 3,
+              "width": 2,
+              "from": 2,
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "part": "door",
+          "x": -2,
+          "z": 4,
+          "y": 0,
+          "axis": "x",
+          "width": 3,
+          "rows": 4,
+          "color": "wood"
+        },
+        {
+          "part": "door",
+          "x": 2,
+          "z": 4,
+          "y": 9,
+          "axis": "x",
+          "width": 2,
+          "rows": 2,
+          "color": "wood"
+        },
+        {
+          "part": "door",
+          "x": -6,
+          "z": -1,
+          "y": 9,
+          "axis": "z",
+          "width": 2,
+          "rows": 2,
+          "color": "wood"
+        },
+        {
+          "part": "door",
+          "x": 5,
+          "z": -1,
+          "y": 9,
+          "axis": "z",
+          "width": 2,
+          "rows": 2,
+          "color": "wood"
+        },
+        {
+          "part": "gable",
+          "x": -7,
+          "z": -6,
+          "y": 15,
+          "axis": "x",
+          "w": 14,
+          "d": 12,
+          "color": "roofDark",
+          "wall": "clay"
+        }
+      ]
+    },
+    "houseFlat": {
+      "footprint": [3.2, 2.6],
+      "parts": [
+        {
+          "part": "wall",
+          "x": -8,
+          "z": -6,
+          "y": 0,
+          "axis": "x",
+          "length": 16,
+          "rows": 1,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -8,
+          "z": 5,
+          "y": 0,
+          "axis": "x",
+          "length": 16,
+          "rows": 1,
+          "color": "stone",
+          "openings": [
+            {
+              "at": 6,
+              "width": 3,
+              "from": 0,
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": -8,
+          "z": -5,
+          "y": 0,
+          "axis": "z",
+          "length": 10,
+          "rows": 1,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 7,
+          "z": -5,
+          "y": 0,
+          "axis": "z",
+          "length": 10,
+          "rows": 1,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -8,
+          "z": -6,
+          "y": 3,
+          "axis": "x",
+          "length": 16,
+          "rows": 5,
+          "color": "white"
+        },
+        {
+          "part": "wall",
+          "x": -8,
+          "z": 5,
+          "y": 3,
+          "axis": "x",
+          "length": 16,
+          "rows": 5,
+          "color": "white",
+          "openings": [
+            {
+              "at": 6,
+              "width": 3,
+              "from": 0,
+              "rows": 3
+            },
+            {
+              "at": 2,
+              "width": 2,
+              "from": 2,
+              "rows": 2
+            },
+            {
+              "at": 11,
+              "width": 2,
+              "from": 2,
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": -8,
+          "z": -5,
+          "y": 3,
+          "axis": "z",
+          "length": 10,
+          "rows": 5,
+          "color": "white",
+          "openings": [
+            {
+              "at": 4,
+              "width": 2,
+              "from": 2,
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": 7,
+          "z": -5,
+          "y": 3,
+          "axis": "z",
+          "length": 10,
+          "rows": 5,
+          "color": "white",
+          "openings": [
+            {
+              "at": 4,
+              "width": 2,
+              "from": 2,
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "part": "door",
+          "x": -2,
+          "z": 5,
+          "y": 0,
+          "axis": "x",
+          "width": 3,
+          "rows": 4,
+          "color": "shutterGreen"
+        },
+        {
+          "part": "door",
+          "x": -6,
+          "z": 5,
+          "y": 9,
+          "axis": "x",
+          "width": 2,
+          "rows": 2,
+          "color": "shutterGreen"
+        },
+        {
+          "part": "door",
+          "x": 3,
+          "z": 5,
+          "y": 9,
+          "axis": "x",
+          "width": 2,
+          "rows": 2,
+          "color": "shutterGreen"
+        },
+        {
+          "part": "door",
+          "x": -8,
+          "z": -1,
+          "y": 9,
+          "axis": "z",
+          "width": 2,
+          "rows": 2,
+          "color": "shutterGreen"
+        },
+        {
+          "part": "door",
+          "x": 7,
+          "z": -1,
+          "y": 9,
+          "axis": "z",
+          "width": 2,
+          "rows": 2,
+          "color": "shutterGreen"
+        },
+        {
+          "part": "slab",
+          "x": -8,
+          "z": -6,
+          "y": 18,
+          "w": 16,
+          "d": 12,
+          "plates": 1,
+          "color": "plaster"
+        },
+        {
+          "part": "wall",
+          "x": -8,
+          "z": -6,
+          "y": 19,
+          "axis": "x",
+          "length": 16,
+          "rows": 1,
+          "color": "white"
+        },
+        {
+          "part": "wall",
+          "x": -8,
+          "z": 5,
+          "y": 19,
+          "axis": "x",
+          "length": 16,
+          "rows": 1,
+          "color": "white"
+        },
+        {
+          "part": "wall",
+          "x": -8,
+          "z": -5,
+          "y": 19,
+          "axis": "z",
+          "length": 10,
+          "rows": 1,
+          "color": "white"
+        },
+        {
+          "part": "wall",
+          "x": 7,
+          "z": -5,
+          "y": 19,
+          "axis": "z",
+          "length": 10,
+          "rows": 1,
+          "color": "white"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -9,
+          "z": 3,
+          "y": 0,
+          "color": "wood"
+        }
+      ]
+    },
+    "well": {
+      "footprint": [1.6, 1.6],
+      "parts": [
+        {
+          "part": "wall",
+          "x": -3,
+          "z": -3,
+          "y": 0,
+          "axis": "x",
+          "length": 6,
+          "rows": 2,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -3,
+          "z": 2,
+          "y": 0,
+          "axis": "x",
+          "length": 6,
+          "rows": 2,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -3,
+          "z": -2,
+          "y": 0,
+          "axis": "z",
+          "length": 4,
+          "rows": 2,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 2,
+          "z": -2,
+          "y": 0,
+          "axis": "z",
+          "length": 4,
+          "rows": 2,
+          "color": "stone"
+        },
+        {
+          "part": "slab",
+          "x": -2,
+          "z": -2,
+          "y": 3,
+          "w": 4,
+          "d": 4,
+          "plates": 1,
+          "color": "water"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -2.5,
+          "z": 0,
+          "y": 6,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -2.5,
+          "z": 0,
+          "y": 9,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -2.5,
+          "z": 0,
+          "y": 12,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 2.5,
+          "z": 0,
+          "y": 6,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 2.5,
+          "z": 0,
+          "y": 9,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 2.5,
+          "z": 0,
+          "y": 12,
+          "color": "wood"
+        },
+        {
+          "part": "gable",
+          "x": -4,
+          "z": -4,
+          "y": 15,
+          "axis": "x",
+          "w": 8,
+          "d": 8,
+          "color": "roof",
+          "wall": "wood"
+        }
+      ]
+    },
+    "stall": {
+      "footprint": [1.8, 1.4],
+      "parts": [
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.5,
+          "z": -2.5,
+          "y": 0,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.5,
+          "z": -2.5,
+          "y": 3,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.5,
+          "z": -2.5,
+          "y": 6,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.5,
+          "z": -2.5,
+          "y": 9,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.5,
+          "z": -2.5,
+          "y": 12,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.5,
+          "z": 2.5,
+          "y": 0,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.5,
+          "z": 2.5,
+          "y": 3,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.5,
+          "z": 2.5,
+          "y": 6,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.5,
+          "z": 2.5,
+          "y": 9,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.5,
+          "z": 2.5,
+          "y": 12,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.5,
+          "z": -2.5,
+          "y": 0,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.5,
+          "z": -2.5,
+          "y": 3,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.5,
+          "z": -2.5,
+          "y": 6,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.5,
+          "z": -2.5,
+          "y": 9,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.5,
+          "z": -2.5,
+          "y": 12,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.5,
+          "z": 2.5,
+          "y": 0,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.5,
+          "z": 2.5,
+          "y": 3,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.5,
+          "z": 2.5,
+          "y": 6,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.5,
+          "z": 2.5,
+          "y": 9,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.5,
+          "z": 2.5,
+          "y": 12,
+          "color": "wood"
+        },
+        {
+          "part": "wall",
+          "x": -3,
+          "z": 2,
+          "y": 0,
+          "axis": "x",
+          "length": 6,
+          "rows": 2,
+          "color": "wood"
+        },
+        {
+          "part": "slab",
+          "x": -4,
+          "z": -3,
+          "y": 15,
+          "w": 2,
+          "d": 6,
+          "plates": 1,
+          "color": "clothRed"
+        },
+        {
+          "part": "slab",
+          "x": -2,
+          "z": -3,
+          "y": 15,
+          "w": 2,
+          "d": 6,
+          "plates": 1,
+          "color": "white"
+        },
+        {
+          "part": "slab",
+          "x": 0,
+          "z": -3,
+          "y": 15,
+          "w": 2,
+          "d": 6,
+          "plates": 1,
+          "color": "clothRed"
+        },
+        {
+          "part": "slab",
+          "x": 2,
+          "z": -3,
+          "y": 15,
+          "w": 2,
+          "d": 6,
+          "plates": 1,
+          "color": "white"
+        }
+      ]
+    },
+    "fieldWall": {
+      "footprint": [4, 0.4],
+      "parts": [
+        {
+          "part": "wall",
+          "x": -10,
+          "z": -0.5,
+          "y": 0,
+          "axis": "x",
+          "length": 20,
+          "rows": 2,
+          "color": "stone",
+          "openings": [
+            {
+              "at": 13,
+              "width": 2,
+              "from": 1,
+              "rows": 1
+            },
+            {
+              "at": 4,
+              "width": 1,
+              "from": 1,
+              "rows": 1
+            }
+          ]
+        }
+      ]
+    },
+    "dock": {
+      "footprint": null,
+      "parts": [
+        {
+          "part": "slab",
+          "x": -4,
+          "z": -30,
+          "y": 4,
+          "w": 8,
+          "d": 60,
+          "plates": 1,
+          "color": "plank"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -27,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -27,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -27,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -27,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -27,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -27,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -27,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -19,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -19,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -19,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -19,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -19,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -19,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -19,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -11,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -11,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -11,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -11,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -11,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -11,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -11,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -3,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -3,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -3,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -3,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -3,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -3,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": -3,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 5,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 5,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 5,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 5,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 5,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 5,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 5,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 13,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 13,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 13,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 13,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 13,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 13,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 13,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 21,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 21,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 21,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 21,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 21,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 21,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 21,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 29,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 29,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 29,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 29,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 29,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 29,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": -3.6,
+          "z": 29,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -27,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -27,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -27,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -27,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -27,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -27,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -27,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -19,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -19,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -19,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -19,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -19,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -19,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -19,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -11,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -11,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -11,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -11,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -11,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -11,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -11,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -3,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -3,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -3,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -3,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -3,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -3,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": -3,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 5,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 5,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 5,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 5,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 5,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 5,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 5,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 13,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 13,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 13,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 13,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 13,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 13,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 13,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 21,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 21,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 21,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 21,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 21,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 21,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 21,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 29,
+          "y": -12,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 29,
+          "y": -9,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 29,
+          "y": -6,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 29,
+          "y": -3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 29,
+          "y": 0,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 29,
+          "y": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 3.6,
+          "z": 29,
+          "y": 5,
+          "color": "woodDark"
+        },
+        {
+          "part": "climb",
+          "x": -4,
+          "z": 25,
+          "y": -8,
+          "dir": "e",
+          "plates": 13,
+          "reach": 3
+        }
+      ]
+    },
+    "boat": {
+      "footprint": null,
+      "parts": [
+        {
+          "part": "slab",
+          "x": -2,
+          "z": -6,
+          "y": 0,
+          "w": 4,
+          "d": 12,
+          "plates": 1,
+          "color": "plank"
+        },
+        {
+          "part": "wall",
+          "x": -3,
+          "z": -6,
+          "y": 1,
+          "axis": "z",
+          "length": 12,
+          "rows": 1,
+          "color": "boatBlue"
+        },
+        {
+          "part": "wall",
+          "x": 2,
+          "z": -6,
+          "y": 1,
+          "axis": "z",
+          "length": 12,
+          "rows": 1,
+          "color": "boatBlue"
+        },
+        {
+          "part": "wall",
+          "x": -2,
+          "z": 6,
+          "y": 1,
+          "axis": "x",
+          "length": 4,
+          "rows": 1,
+          "color": "boatBlue"
+        },
+        {
+          "part": "wall",
+          "x": -2,
+          "z": -7,
+          "y": 1,
+          "axis": "x",
+          "length": 4,
+          "rows": 1,
+          "color": "boatBlue"
+        },
+        {
+          "part": "wall",
+          "x": -1,
+          "z": -8,
+          "y": 2,
+          "axis": "x",
+          "length": 2,
+          "rows": 1,
+          "color": "white"
+        },
+        {
+          "part": "slab",
+          "x": -2,
+          "z": 1,
+          "y": 2,
+          "w": 4,
+          "d": 1,
+          "plates": 1,
+          "color": "wood"
+        },
+        {
+          "part": "slab",
+          "x": -2,
+          "z": -3,
+          "y": 2,
+          "w": 4,
+          "d": 1,
+          "plates": 1,
+          "color": "wood"
+        }
+      ]
+    },
+    "wreck": {
+      "footprint": null,
+      "parts": [
+        {
+          "part": "slab",
+          "x": -3,
+          "z": -12,
+          "y": 0,
+          "w": 6,
+          "d": 22,
+          "plates": 1,
+          "color": "plank"
+        },
+        {
+          "part": "wall",
+          "x": -4,
+          "z": -12,
+          "y": 1,
+          "axis": "z",
+          "length": 22,
+          "rows": 2,
+          "color": "woodDark",
+          "openings": [
+            {
+              "at": 5,
+              "width": 4,
+              "from": 1,
+              "rows": 1
+            },
+            {
+              "at": 14,
+              "width": 8,
+              "from": 1,
+              "rows": 1
+            },
+            {
+              "at": 18,
+              "width": 4,
+              "from": 0,
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": 3,
+          "z": -12,
+          "y": 1,
+          "axis": "z",
+          "length": 22,
+          "rows": 2,
+          "color": "woodDark",
+          "openings": [
+            {
+              "at": 9,
+              "width": 3,
+              "from": 0,
+              "rows": 2
+            },
+            {
+              "at": 16,
+              "width": 6,
+              "from": 1,
+              "rows": 1
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": -3,
+          "z": -13,
+          "y": 1,
+          "axis": "x",
+          "length": 6,
+          "rows": 3,
+          "color": "woodDark"
+        },
+        {
+          "part": "wall",
+          "x": -2,
+          "z": -14,
+          "y": 4,
+          "axis": "x",
+          "length": 4,
+          "rows": 2,
+          "color": "woodDark"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 0,
+          "z": -3,
+          "y": 1,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 0,
+          "z": -3,
+          "y": 4,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 0,
+          "z": -3,
+          "y": 7,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 0,
+          "z": -3,
+          "y": 10,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 0,
+          "z": -3,
+          "y": 13,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "post",
+          "x": 0,
+          "z": -3,
+          "y": 16,
+          "color": "wood"
+        },
+        {
+          "part": "slab",
+          "x": -3,
+          "z": -4,
+          "y": 13,
+          "w": 6,
+          "d": 2,
+          "plates": 1,
+          "color": "wood"
+        },
+        {
+          "part": "brick",
+          "type": "block",
+          "x": 7,
+          "z": 4,
+          "y": 0,
+          "color": "plank"
+        },
+        {
+          "part": "brick",
+          "type": "brick2",
+          "x": -7,
+          "z": -2,
+          "y": 0,
+          "color": "woodDark"
+        }
+      ]
+    },
+    "fort": {
+      "footprint": [14.8, 13],
+      "parts": [
+        {
+          "part": "wall",
+          "x": -35,
+          "z": 29,
+          "y": 0,
+          "axis": "x",
+          "length": 70,
+          "rows": 6,
+          "color": "fort",
+          "openings": [
+            {
+              "at": 31,
+              "width": 8,
+              "from": 0,
+              "rows": 6
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": -35,
+          "z": -30,
+          "y": 0,
+          "axis": "x",
+          "length": 70,
+          "rows": 6,
+          "color": "fort"
+        },
+        {
+          "part": "wall",
+          "x": -35,
+          "z": -29,
+          "y": 0,
+          "axis": "z",
+          "length": 58,
+          "rows": 6,
+          "color": "fort",
+          "openings": [
+            {
+              "at": 40,
+              "width": 3,
+              "from": 0,
+              "rows": 5
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": 34,
+          "z": -29,
+          "y": 0,
+          "axis": "z",
+          "length": 58,
+          "rows": 6,
+          "color": "fort",
+          "openings": [
+            {
+              "at": 20,
+              "width": 3,
+              "from": 3,
+              "rows": 3
+            },
+            {
+              "at": 23,
+              "width": 4,
+              "from": 1,
+              "rows": 5
+            },
+            {
+              "at": 27,
+              "width": 4,
+              "from": 0,
+              "rows": 6
+            },
+            {
+              "at": 31,
+              "width": 3,
+              "from": 2,
+              "rows": 4
+            }
+          ]
+        },
+        {
+          "part": "crenels",
+          "x": -35,
+          "z": 29,
+          "y": 18,
+          "axis": "x",
+          "length": 28,
+          "color": "fort"
+        },
+        {
+          "part": "crenels",
+          "x": 7,
+          "z": 29,
+          "y": 18,
+          "axis": "x",
+          "length": 28,
+          "color": "fort"
+        },
+        {
+          "part": "crenels",
+          "x": -35,
+          "z": -30,
+          "y": 18,
+          "axis": "x",
+          "length": 70,
+          "color": "fort"
+        },
+        {
+          "part": "crenels",
+          "x": -35,
+          "z": -27,
+          "y": 18,
+          "axis": "z",
+          "length": 56,
+          "color": "fort"
+        },
+        {
+          "part": "crenels",
+          "x": 34,
+          "z": -27,
+          "y": 18,
+          "axis": "z",
+          "length": 16,
+          "color": "fort"
+        },
+        {
+          "part": "crenels",
+          "x": 34,
+          "z": 7,
+          "y": 18,
+          "axis": "z",
+          "length": 20,
+          "color": "fort"
+        },
+        {
+          "part": "wall",
+          "x": -28,
+          "z": -32,
+          "y": 0,
+          "axis": "z",
+          "length": 2,
+          "rows": 4,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -28,
+          "z": 30,
+          "y": 0,
+          "axis": "z",
+          "length": 2,
+          "rows": 4,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -14,
+          "z": -32,
+          "y": 0,
+          "axis": "z",
+          "length": 2,
+          "rows": 4,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -14,
+          "z": 30,
+          "y": 0,
+          "axis": "z",
+          "length": 2,
+          "rows": 4,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 0,
+          "z": -32,
+          "y": 0,
+          "axis": "z",
+          "length": 2,
+          "rows": 4,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 14,
+          "z": -32,
+          "y": 0,
+          "axis": "z",
+          "length": 2,
+          "rows": 4,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 14,
+          "z": 30,
+          "y": 0,
+          "axis": "z",
+          "length": 2,
+          "rows": 4,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 28,
+          "z": -32,
+          "y": 0,
+          "axis": "z",
+          "length": 2,
+          "rows": 4,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 28,
+          "z": 30,
+          "y": 0,
+          "axis": "z",
+          "length": 2,
+          "rows": 4,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -37,
+          "z": -20,
+          "y": 0,
+          "axis": "x",
+          "length": 2,
+          "rows": 4,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 35,
+          "z": -20,
+          "y": 0,
+          "axis": "x",
+          "length": 2,
+          "rows": 4,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -37,
+          "z": 20,
+          "y": 0,
+          "axis": "x",
+          "length": 2,
+          "rows": 4,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 35,
+          "z": 20,
+          "y": 0,
+          "axis": "x",
+          "length": 2,
+          "rows": 4,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -8,
+          "z": 30,
+          "y": 0,
+          "axis": "x",
+          "length": 4,
+          "rows": 9,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -8,
+          "z": 28,
+          "y": 18,
+          "axis": "x",
+          "length": 4,
+          "rows": 3,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -8,
+          "z": 31,
+          "y": 0,
+          "axis": "x",
+          "length": 4,
+          "rows": 9,
+          "color": "stone"
+        },
+        {
+          "part": "slab",
+          "x": -8,
+          "z": 28,
+          "y": 27,
+          "w": 4,
+          "d": 4,
+          "plates": 1,
+          "color": "roofDark"
+        },
+        {
+          "part": "wall",
+          "x": 4,
+          "z": 30,
+          "y": 0,
+          "axis": "x",
+          "length": 4,
+          "rows": 9,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 4,
+          "z": 28,
+          "y": 18,
+          "axis": "x",
+          "length": 4,
+          "rows": 3,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 4,
+          "z": 31,
+          "y": 0,
+          "axis": "x",
+          "length": 4,
+          "rows": 9,
+          "color": "stone"
+        },
+        {
+          "part": "slab",
+          "x": 4,
+          "z": 28,
+          "y": 27,
+          "w": 4,
+          "d": 4,
+          "plates": 1,
+          "color": "roofDark"
+        },
+        {
+          "part": "wall",
+          "x": -4,
+          "z": 30,
+          "y": 18,
+          "axis": "x",
+          "length": 8,
+          "rows": 2,
+          "color": "woodDark"
+        },
+        {
+          "part": "slab",
+          "x": -4,
+          "z": 30,
+          "y": 24,
+          "w": 8,
+          "d": 2,
+          "plates": 1,
+          "color": "wood"
+        },
+        {
+          "part": "climb",
+          "x": -7,
+          "z": -30,
+          "y": 0,
+          "dir": "s",
+          "plates": 21,
+          "reach": 3.2
+        }
+      ]
+    },
+    "tower": {
+      "footprint": [3, 3],
+      "parts": [
+        {
+          "part": "wall",
+          "x": -7,
+          "z": -7,
+          "y": 0,
+          "axis": "x",
+          "length": 14,
+          "rows": 8,
+          "color": "fort"
+        },
+        {
+          "part": "wall",
+          "x": -7,
+          "z": 6,
+          "y": 0,
+          "axis": "x",
+          "length": 14,
+          "rows": 8,
+          "color": "fort",
+          "openings": [
+            {
+              "at": 6,
+              "width": 2,
+              "from": 3,
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "part": "wall",
+          "x": -7,
+          "z": -6,
+          "y": 0,
+          "axis": "z",
+          "length": 12,
+          "rows": 8,
+          "color": "fort"
+        },
+        {
+          "part": "wall",
+          "x": 6,
+          "z": -6,
+          "y": 0,
+          "axis": "z",
+          "length": 12,
+          "rows": 8,
+          "color": "fort",
+          "openings": [
+            {
+              "at": 5,
+              "width": 2,
+              "from": 3,
+              "rows": 2
+            }
+          ]
+        },
+        {
+          "part": "slab",
+          "x": -7,
+          "z": -7,
+          "y": 24,
+          "w": 14,
+          "d": 14,
+          "plates": 1,
+          "color": "plank"
+        },
+        {
+          "part": "crenels",
+          "x": -7,
+          "z": -7,
+          "y": 25,
+          "axis": "x",
+          "length": 14,
+          "color": "fort"
+        },
+        {
+          "part": "crenels",
+          "x": -7,
+          "z": 6,
+          "y": 25,
+          "axis": "x",
+          "length": 14,
+          "color": "fort"
+        },
+        {
+          "part": "crenels",
+          "x": 6,
+          "z": -5,
+          "y": 25,
+          "axis": "z",
+          "length": 10,
+          "color": "fort"
+        },
+        {
+          "part": "crenels",
+          "x": -7,
+          "z": -5,
+          "y": 25,
+          "axis": "z",
+          "length": 6,
+          "color": "fort"
+        },
+        {
+          "part": "stairs",
+          "x": -31,
+          "z": 2,
+          "y": 0,
+          "axis": "x",
+          "down": false,
+          "steps": 12,
+          "width": 4,
+          "color": "stone"
+        }
+      ]
+    },
+    "tent": {
+      "footprint": [3.2, 2.6],
+      "parts": [
+        {
+          "part": "gable",
+          "x": -8,
+          "z": -6,
+          "y": 0,
+          "axis": "z",
+          "w": 16,
+          "d": 12,
+          "color": "clothBlue",
+          "wall": "white"
+        }
+      ]
+    },
+    "temple": {
+      "footprint": [8, 4.8],
+      "parts": [
+        {
+          "part": "slab",
+          "x": -20,
+          "z": -12,
+          "y": 0,
+          "w": 40,
+          "d": 24,
+          "plates": 2,
+          "color": "marbleDark"
+        },
+        {
+          "part": "slab",
+          "x": -18,
+          "z": -10,
+          "y": 2,
+          "w": 36,
+          "d": 20,
+          "plates": 2,
+          "color": "marble"
+        },
+        {
+          "part": "slab",
+          "x": -16,
+          "z": -8,
+          "y": 4,
+          "w": 32,
+          "d": 16,
+          "plates": 2,
+          "color": "marbleDark"
+        },
+        {
+          "part": "column",
+          "x": -15,
+          "z": -7,
+          "y": 6,
+          "rows": 8,
+          "color": "marble",
+          "capital": true
+        },
+        {
+          "part": "column",
+          "x": -15,
+          "z": 7,
+          "y": 6,
+          "rows": 8,
+          "color": "marble",
+          "capital": true
+        },
+        {
+          "part": "column",
+          "x": -9,
+          "z": -7,
+          "y": 6,
+          "rows": 8,
+          "color": "marble",
+          "capital": true
+        },
+        {
+          "part": "column",
+          "x": -9,
+          "z": 7,
+          "y": 6,
+          "rows": 8,
+          "color": "marble",
+          "capital": true
+        },
+        {
+          "part": "column",
+          "x": -3,
+          "z": -7,
+          "y": 6,
+          "rows": 8,
+          "color": "marble",
+          "capital": true
+        },
+        {
+          "part": "column",
+          "x": -3,
+          "z": 7,
+          "y": 6,
+          "rows": 2,
+          "color": "marble",
+          "capital": false
+        },
+        {
+          "part": "column",
+          "x": 3,
+          "z": -7,
+          "y": 6,
+          "rows": 8,
+          "color": "marble",
+          "capital": true
+        },
+        {
+          "part": "column",
+          "x": 3,
+          "z": 7,
+          "y": 6,
+          "rows": 8,
+          "color": "marble",
+          "capital": true
+        },
+        {
+          "part": "column",
+          "x": 9,
+          "z": -7,
+          "y": 6,
+          "rows": 3,
+          "color": "marble",
+          "capital": false
+        },
+        {
+          "part": "column",
+          "x": 9,
+          "z": 7,
+          "y": 6,
+          "rows": 5,
+          "color": "marble",
+          "capital": false
+        },
+        {
+          "part": "column",
+          "x": 15,
+          "z": -7,
+          "y": 6,
+          "rows": 8,
+          "color": "marble",
+          "capital": true
+        },
+        {
+          "part": "column",
+          "x": 15,
+          "z": 7,
+          "y": 6,
+          "rows": 1,
+          "color": "marble",
+          "capital": false
+        },
+        {
+          "part": "column",
+          "x": -15,
+          "z": 0,
+          "y": 6,
+          "rows": 8,
+          "color": "marble",
+          "capital": true
+        },
+        {
+          "part": "column",
+          "x": 15,
+          "z": 0,
+          "y": 6,
+          "rows": 4,
+          "color": "marble",
+          "capital": false
+        },
+        {
+          "part": "wall",
+          "x": -16,
+          "z": -7.5,
+          "y": 32,
+          "axis": "x",
+          "length": 20,
+          "rows": 1,
+          "color": "marble"
+        },
+        {
+          "part": "wall",
+          "x": -16,
+          "z": -6.5,
+          "y": 35,
+          "axis": "x",
+          "length": 20,
+          "rows": 1,
+          "color": "marble"
+        },
+        {
+          "part": "wall",
+          "x": -15.5,
+          "z": -6,
+          "y": 32,
+          "axis": "z",
+          "length": 14,
+          "rows": 1,
+          "color": "marble"
+        },
+        {
+          "part": "slab",
+          "x": -4,
+          "z": -2,
+          "y": 6,
+          "w": 8,
+          "d": 4,
+          "plates": 3,
+          "color": "marbleDark"
+        },
+        {
+          "part": "brick",
+          "type": "block",
+          "x": -1,
+          "z": 0,
+          "y": 9,
+          "color": "gold"
+        },
+        {
+          "part": "brick",
+          "type": "block",
+          "x": 7,
+          "z": -3,
+          "y": 6,
+          "color": "marble"
+        },
+        {
+          "part": "brick",
+          "type": "drum",
+          "x": 10,
+          "z": 1,
+          "y": 6,
+          "color": "marble"
+        }
+      ]
+    },
+    "shrine": {
+      "footprint": [3.2, 3.2],
+      "parts": [
+        {
+          "part": "slab",
+          "x": -8,
+          "z": -8,
+          "y": 0,
+          "w": 16,
+          "d": 16,
+          "plates": 2,
+          "color": "marbleDark"
+        },
+        {
+          "part": "slab",
+          "x": -6,
+          "z": -6,
+          "y": 2,
+          "w": 12,
+          "d": 12,
+          "plates": 2,
+          "color": "marble"
+        },
+        {
+          "part": "column",
+          "x": -4,
+          "z": -4,
+          "y": 4,
+          "rows": 6,
+          "color": "marble",
+          "capital": true
+        },
+        {
+          "part": "column",
+          "x": -4,
+          "z": 4,
+          "y": 4,
+          "rows": 6,
+          "color": "marble",
+          "capital": true
+        },
+        {
+          "part": "column",
+          "x": 4,
+          "z": -4,
+          "y": 4,
+          "rows": 6,
+          "color": "marble",
+          "capital": true
+        },
+        {
+          "part": "column",
+          "x": 4,
+          "z": 4,
+          "y": 4,
+          "rows": 6,
+          "color": "marble",
+          "capital": true
+        },
+        {
+          "part": "wall",
+          "x": -5,
+          "z": -4.5,
+          "y": 24,
+          "axis": "x",
+          "length": 10,
+          "rows": 1,
+          "color": "marble"
+        },
+        {
+          "part": "wall",
+          "x": -5,
+          "z": 3.5,
+          "y": 24,
+          "axis": "x",
+          "length": 10,
+          "rows": 1,
+          "color": "marble"
+        },
+        {
+          "part": "wall",
+          "x": -4.5,
+          "z": -3,
+          "y": 24,
+          "axis": "z",
+          "length": 6,
+          "rows": 1,
+          "color": "marble"
+        },
+        {
+          "part": "wall",
+          "x": 3.5,
+          "z": -3,
+          "y": 24,
+          "axis": "z",
+          "length": 6,
+          "rows": 1,
+          "color": "marble"
+        },
+        {
+          "part": "brick",
+          "type": "block",
+          "x": 0,
+          "z": 0,
+          "y": 4,
+          "color": "marbleDark"
+        },
+        {
+          "part": "brick",
+          "type": "plate2",
+          "x": 0,
+          "z": 0,
+          "y": 7,
+          "color": "gold"
+        }
+      ]
+    },
+    "lookout": {
+      "footprint": [1.6, 1.6],
+      "parts": [
+        {
+          "part": "wall",
+          "x": -4,
+          "z": -4,
+          "y": 0,
+          "axis": "x",
+          "length": 8,
+          "rows": 9,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -4,
+          "z": 3,
+          "y": 0,
+          "axis": "x",
+          "length": 8,
+          "rows": 9,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": -4,
+          "z": -3,
+          "y": 0,
+          "axis": "z",
+          "length": 6,
+          "rows": 9,
+          "color": "stone"
+        },
+        {
+          "part": "wall",
+          "x": 3,
+          "z": -3,
+          "y": 0,
+          "axis": "z",
+          "length": 6,
+          "rows": 9,
+          "color": "stone"
+        },
+        {
+          "part": "slab",
+          "x": -4,
+          "z": -4,
+          "y": 27,
+          "w": 8,
+          "d": 8,
+          "plates": 1,
+          "color": "plank"
+        },
+        {
+          "part": "climb",
+          "x": 0,
+          "z": 4,
+          "y": 0,
+          "dir": "n",
+          "plates": 28,
+          "reach": 3
+        }
+      ]
+    },
+    "grottoMouth": {
+      "footprint": [3, 1.4],
+      "parts": [
+        {
+          "part": "wall",
+          "x": -7,
+          "z": -1,
+          "y": 0,
+          "axis": "x",
+          "length": 4,
+          "rows": 6,
+          "color": "cliff"
+        },
+        {
+          "part": "wall",
+          "x": 3,
+          "z": -1,
+          "y": 0,
+          "axis": "x",
+          "length": 4,
+          "rows": 6,
+          "color": "cliffDark"
+        },
+        {
+          "part": "wall",
+          "x": -7,
+          "z": 0,
+          "y": 0,
+          "axis": "x",
+          "length": 4,
+          "rows": 5,
+          "color": "cliffDark"
+        },
+        {
+          "part": "wall",
+          "x": 3,
+          "z": 0,
+          "y": 0,
+          "axis": "x",
+          "length": 4,
+          "rows": 6,
+          "color": "cliff"
+        },
+        {
+          "part": "wall",
+          "x": -5,
+          "z": -1,
+          "y": 18,
+          "axis": "x",
+          "length": 10,
+          "rows": 2,
+          "color": "cliff"
+        },
+        {
+          "part": "wall",
+          "x": -3,
+          "z": -1,
+          "y": 24,
+          "axis": "x",
+          "length": 6,
+          "rows": 1,
+          "color": "cliffDark"
+        },
+        {
+          "part": "wall",
+          "x": -3,
+          "z": 1,
+          "y": 0,
+          "axis": "x",
+          "length": 6,
+          "rows": 6,
+          "color": "shadow"
+        },
+        {
+          "part": "wall",
+          "x": -3,
+          "z": 0,
+          "y": 0,
+          "axis": "x",
+          "length": 1,
+          "rows": 6,
+          "color": "cliffDark"
+        },
+        {
+          "part": "wall",
+          "x": 2,
+          "z": 0,
+          "y": 0,
+          "axis": "x",
+          "length": 1,
+          "rows": 6,
+          "color": "cliffDark"
+        }
+      ]
+    }
+  }
+}

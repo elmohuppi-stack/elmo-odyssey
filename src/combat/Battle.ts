@@ -2,13 +2,7 @@ import type { FigureRig } from '../figure/FigureRig';
 import type * as THREE from 'three';
 import type { Vec3 } from '../core/math';
 import type { AnimationsConfig, CameraModeName, PlayerConfig } from '../data/schemas';
-import type {
-  ArenaConfig,
-  AttackDef,
-  CombatConfig,
-  EnemiesConfig,
-  EnemyType,
-} from '../data/combatSchemas';
+import type { AttackDef, CombatConfig, EnemiesConfig, EnemyType } from '../data/combatSchemas';
 import { CameraShake } from '../camera/CameraShake';
 import { Hud } from '../ui/Hud';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
@@ -17,9 +11,12 @@ import { CombatSystem } from './CombatSystem';
 import { HitSpring, hitFrame, hitPeak, type HitOffset } from '../animation/HitReaction';
 import { HitEffects } from '../rendering/HitEffects';
 import type { Enemy } from '../enemy/Enemy';
+import type { EnemySource } from './EnemySource';
 import { hudSnapshot, type ScreenPoint } from './hudSnapshot';
 import { InputBuffer, type CombatAction } from './InputBuffer';
 import { lungeSpeed, lungeTravel } from './Lunge';
+import { horizontalDirection, weaponCapsule } from './WeaponCapsule';
+import type { Strike, StrikeHit } from '../world/Breakables';
 import { PlayerCombat } from './PlayerCombat';
 import { PlayerMotion, type Motion } from './PlayerMotion';
 import { TimeEffects } from './TimeEffects';
@@ -56,13 +53,17 @@ export interface BattleDependencies {
   readonly attacks: ReadonlyMap<string, AttackDef>;
   readonly enemyTypes: ReadonlyMap<string, EnemyType>;
   readonly steering: EnemiesConfig['steering'];
-  readonly arena: ArenaConfig;
-  readonly waves: ArenaConfig['waves'];
+  readonly maxAttackers: number;
+  readonly source: EnemySource;
   readonly animations: AnimationsConfig;
   readonly hudParent: HTMLElement;
   /** Weltposition auf den Bildschirm abbilden. */
   readonly project: (point: Vec3) => ScreenPoint;
   readonly createEnemyFigure: (typeId: string) => FigureRig;
+  /** Der Angriff trifft auch Zerbrechliches in der Welt. */
+  readonly strikeWorld: (strike: Strike) => readonly StrikeHit[];
+  /** Der Spieler steht wieder am Startpunkt (Neustart, Tod). */
+  readonly onReset: (spawn: Vec3) => void;
 }
 
 const DEATH_SECONDS = 2;
@@ -116,8 +117,8 @@ export class Battle {
       attacks: deps.attacks,
       enemyTypes: deps.enemyTypes,
       steering: deps.steering,
-      arena: deps.arena,
-      waves: deps.waves,
+      maxAttackers: deps.maxAttackers,
+      source: deps.source,
       animations: deps.animations,
       time: this.time,
       shake: this.shake,
@@ -128,6 +129,7 @@ export class Battle {
 
   /** Merkt eine Kampftaste vor. Sie wirkt im nächsten Simulationsschritt, der nicht eingefroren ist. */
   queue(action: CombatAction): void {
+    if (this.deps.player.disarmed) return;
     this.buffer.press(action);
   }
 
@@ -141,7 +143,11 @@ export class Battle {
     const target = this.combat.target(player.lockOnRange, wish);
     const result = playerCombat.step(
       dt,
-      { ...this.buffer.pressed, guardHeld, moving: move.intensity > 0 },
+      {
+        ...this.buffer.pressed,
+        guardHeld: guardHeld && !this.deps.player.disarmed,
+        moving: move.intensity > 0,
+      },
       this.combat.nearestThreatSeconds(),
       this.combat.moveContext(target),
     );
@@ -159,7 +165,26 @@ export class Battle {
       }
     }
     this.combat.update(dt, scale);
+    this.strikeWorld();
     return { frozen: false, ...this.steer(move, wish) };
+  }
+
+  /** Kisten, Amphoren und Tore im Schwung der Waffe. */
+  private strikeWorld(): void {
+    const attack = this.playerCombat.attack;
+    if (!attack || !attack.hitActive) return;
+    const { player, combat } = this.deps;
+    const from = player.centers.current;
+    const blade = weaponCapsule(from, player.facingYaw, attack.def);
+    // Gegen Dinge zählt schon der Körper: Wer direkt davorsteht, soll sie nicht verfehlen.
+    const weapon = { ...blade, a: { x: from.x, y: blade.a.y, z: from.z } };
+    const hits = this.deps.strikeWorld({ weapon, damage: attack.def.damage, swing: attack });
+    for (const { point } of hits) {
+      this.effects.burst(point, horizontalDirection(from, point));
+    }
+    if (hits.length === 0) return;
+    this.time.addHitStop(attack.def.hitStop);
+    this.shake.trigger(combat.feedback.cameraShakeAmplitude, combat.feedback.cameraShakeSeconds);
   }
 
   /** Bewegung und Blick des Spielers: Ausweichen, Angriffsschritt, Kampfstellung oder frei. */
@@ -210,7 +235,12 @@ export class Battle {
     this.playerSpring.update(rawSeconds);
     this.updateDeath(rawSeconds);
     this.note.seconds = Math.max(0, this.note.seconds - rawSeconds);
-    const snapshot = hudSnapshot(this.playerCombat, this.combat, this.deps.project);
+    const snapshot = hudSnapshot(
+      this.playerCombat,
+      this.combat,
+      this.deps.source.progress,
+      this.deps.project,
+    );
     const note = this.note.seconds > 0 ? this.note.text : null;
     this.hud.update({ ...snapshot, message: snapshot.message ?? note });
   }
@@ -281,6 +311,7 @@ export class Battle {
     this.buffer.clear();
     const [x, y, z] = this.deps.playerConfig.spawn;
     this.deps.player.teleport({ x, y, z });
+    this.deps.onReset({ x, y, z });
   }
 
   dispose(): void {

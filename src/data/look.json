@@ -224,6 +224,34 @@
         "secondary": "#4f7a32",
         "height": 0.8,
         "radius": 0.6
+      },
+      "rock": {
+        "shape": "rock",
+        "primary": "#a99e8c",
+        "secondary": "#bdb3a1",
+        "height": 0.9,
+        "radius": 0.75
+      },
+      "crate": {
+        "shape": "crate",
+        "primary": "#a97a4a",
+        "secondary": "#6f4c2e",
+        "height": 0.9,
+        "radius": 0.45
+      },
+      "pine": {
+        "shape": "pine",
+        "primary": "#7a5a40",
+        "secondary": "#4d7d3f",
+        "height": 6,
+        "radius": 2
+      },
+      "flower": {
+        "shape": "flower",
+        "primary": "#5f8f37",
+        "secondary": "#e7c54f",
+        "height": 0.35,
+        "radius": 0.3
       }
     },
     "scatter": [

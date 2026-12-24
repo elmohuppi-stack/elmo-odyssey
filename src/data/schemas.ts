@@ -57,6 +57,15 @@ export const PlayerConfigSchema = z.object({
   intensity: z.object({ run: z.number().min(0.05).max(0.95), idleSpeed: NonNegative }),
   landTime: NonNegative,
   turnSpeedDeg: Positive,
+  swim: z.object({
+    /** Ab dieser Wassertiefe treibt die Figur; so tief liegen dabei die Füße. */
+    depth: Positive,
+    speed: Positive,
+    sprintSpeed: Positive,
+    /** Wie schnell sie zur Schwimmhöhe zurückkehrt und wie weit sie vorausschaut. */
+    buoyancy: Positive,
+    lookAhead: Positive,
+  }),
   controller: z.object({
     offset: NonNegative,
     stepHeight: NonNegative,
@@ -82,7 +91,13 @@ export const CameraConfigSchema = z
     startPitchDeg: z.number(),
     pitchLimitsDeg: z.tuple([z.number(), z.number()]),
     lookSpeed: z.object({ mouse: Positive, stick: Positive }),
-    smoothing: z.object({ follow: Positive, zoomIn: Positive, zoomOut: Positive }),
+    smoothing: z.object({
+      follow: Positive,
+      zoomIn: Positive,
+      zoomOut: Positive,
+      /** Höhenstufen ab `minStep` (m) gleiten mit `rate` (1/s) nach. */
+      steps: z.object({ minStep: NonNegative, rate: Positive }),
+    }),
     collision: z.object({ radius: Positive, margin: NonNegative, minDistance: Positive }),
     /** Kamera folgt dem Gegner im Kampf, außer kurz nach eigener Kamerabewegung. */
     combatFollow: z.object({
@@ -187,6 +202,9 @@ const LocomotionStateNames = [
   'jump',
   'fall',
   'land',
+  'climb',
+  'swim',
+  'tread',
 ] as const;
 
 export const AnimationsConfigSchema = z

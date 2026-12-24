@@ -1,0 +1,152 @@
+/* Kompass, Ortsname, Tastenhinweis und Karte. Liegt über dem Spiel. */
+
+.explore {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  color: #f4efe6;
+  user-select: none;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+}
+
+.compass {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: min(440px, 54vw);
+  height: 26px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.45) 15% 85%, transparent);
+  overflow: hidden;
+}
+
+.compass span {
+  position: absolute;
+  top: 4px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.compass-cardinal {
+  font-weight: 700;
+  font-size: 14px !important;
+}
+
+.compass-place {
+  color: #e8c27a;
+}
+
+.place-banner {
+  position: absolute;
+  top: 16%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.place-banner.visible {
+  opacity: 1;
+}
+
+.place-title {
+  font-size: 30px;
+  letter-spacing: 0.08em;
+}
+
+.place-subtitle {
+  font-size: 14px;
+  color: #e8c27a;
+}
+
+.action-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 70px;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  background: rgba(0, 0, 0, 0.55);
+  border-radius: 6px;
+  font-size: 15px;
+}
+
+.action-hint[hidden] {
+  display: none;
+}
+
+.map-panel {
+  width: min(640px, 94vw, calc(88vh - 120px));
+}
+
+.map-board {
+  position: relative;
+  aspect-ratio: 1;
+}
+
+.map-board canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  image-rendering: pixelated;
+}
+
+.map-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.map-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 3px 8px;
+  background: rgba(24, 18, 12, 0.82);
+  color: #bfb5a4;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.map-marker.visited {
+  color: #f4efe6;
+  border-color: #e8c27a;
+}
+
+.map-marker:not(:disabled) {
+  cursor: pointer;
+}
+
+.map-marker:not(:disabled):hover {
+  background: #b5452e;
+}
+
+.map-player {
+  position: absolute;
+  width: 14px;
+  height: 18px;
+  background: #e0402a;
+  clip-path: polygon(50% 0, 100% 100%, 50% 74%, 0 100%);
+  pointer-events: none;
+}
+
+.veil {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+}
+
+.veil.fading {
+  animation: veil 0.9s ease-in;
+}
+
+@keyframes veil {
+  from,
+  30% {
+    opacity: 1;
+  }
+}

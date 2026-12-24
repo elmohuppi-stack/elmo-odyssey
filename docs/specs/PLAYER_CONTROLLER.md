@@ -18,7 +18,7 @@ Eine Klötzchenfigur läuft präzise durch eine Testwelt mit Rampen, Treppen, Ma
 
 ### 3.1 Zustände
 
-`idle · walk · run · sprint · crouch · jump · fall · land`
+`idle · walk · run · sprint · crouch · jump · fall · land` · seit Phase 4 dazu `climb · swim · tread` (siehe [WORLD_KIT.md](WORLD_KIT.md) §9 und §10)
 
 Die Zustandsmaschine ist rein logisch (ohne Three.js, ohne Rapier) und wird aus Boden-Flag, Geschwindigkeit, vertikaler Geschwindigkeit und Eingaben abgeleitet. Übergänge:
 
@@ -67,7 +67,7 @@ Alle Werte stehen in `src/data/player.json` und werden mit Zod validiert. Keine 
 
 - Die Figur ist ein **kinematischer Character Controller** (Rapier `KinematicCharacterController`) auf einem kinematisch positionsbasierten Körper. Rapier löst Kollisionen auf; die Figur wird nicht dynamisch simuliert.
 - Die vertikale Bewegung (Sprung, Fallen) berechnet die Figur selbst. Die Fallbeschleunigung `gravity` gilt nur für die Figur, nicht für die Welt.
-- Stufen: Autostep mit `stepHeight` und `stepMinWidth`. Rampen: `maxSlopeClimbDeg`, plus `snapToGround`, damit die Figur auf Rampen am Boden bleibt.
+- Stufen: Autostep mit `stepHeight` und `stepMinWidth`, dazu ein eigener zweiter Versuch (`CharacterBody.stepUp`), weil Rapiers Autostep an manchen Kanten hängen bleibt. Rampen: `maxSlopeClimbDeg`, plus `snapToGround`, damit die Figur auf Rampen am Boden bleibt.
 - Bodenprüfung: `computedGrounded()` des Controllers. Ein eigener Zähler (Coyote-Time) überbrückt kurze Lücken.
 
 ## 5. Kamera
@@ -144,7 +144,7 @@ Ein Clip besteht aus Keyframes mit Zeitstempel (Sekunden) und Pose. Er ist optio
 ## 7. Bekannte Vereinfachungen (Phase 1)
 
 - Ducken ändert die Körperhöhe (Collider) nicht. Enge Räume mit geduckter Figur werden erst mit Schleichen (Phase 3) relevant.
-- Keine Zustandswechsel durch Schwimmen, Klettern oder Kampf.
+- Keine Zustandswechsel durch Schwimmen, Klettern oder Kampf (in Phase 4 nachgezogen, WORLD_KIT §9 und §10).
 - Kamera-Lock-on fehlt (Phase 2).
 
 ## 8. Testwelt (Phase 1)

@@ -19,7 +19,7 @@ Stand 19.12.2026 · Gilt verbindlich für alle Beiträge (Mensch und KI). Änder
 | Speicher | **IndexedDB** (via `idb`) | Spielstände; LocalStorage nur Einstellungen |
 | Debug | **lil-gui**, **stats.js** | Parameter, Overlay |
 | Tests | **Vitest** (Logik), **Playwright** (Smoke-Test im Browser) | |
-| Assets | **Blender** → glTF/GLB, **glTF-Transform** (Meshopt, KTX2) | Pipeline |
+| Assets | Welt als Daten (§8.2); **Blender** → glTF/GLB nur für Einzelstücke | Pipeline |
 
 Bewusst **nicht**: Game-Engine-Frameworks, vollständiges ECS-Framework, React im MVP, WebGPU als Pflicht. Neue Abhängigkeiten nur mit Begründung in `DEVELOPMENT_STATUS.md`.
 
@@ -57,30 +57,32 @@ elmo-odyssey/
 ├── tools/                     # Asset-Pipeline-Skripte (glTF-Transform), Level-Validator
 ├── src/
 │   ├── main.ts
-│   ├── core/          Game.ts  GameLoop.ts  EventBus.ts  Time.ts  Random.ts
+│   ├── core/          Game.ts  createParts.ts  Exploration.ts  GameLoop.ts  EventBus.ts  Time.ts  Random.ts
 │   ├── input/         InputManager.ts  ActionMap.ts  GamepadSource.ts
-│   ├── ui/            Hud.ts  styles/hud.css                   (DOM-HUD, liest nur Zustand)
+│   ├── ui/            Hud.ts  ExploreHud.ts  MapScreen.ts  styles/hud.css                   (DOM-HUD, liest nur Zustand)
 │   ├── rendering/     Renderer.ts  WorldView.ts  SceneManager.ts  Lighting.ts (Licht, Himmelskuppel, Dunst)
 │   │                  AssetManager.ts  BrickInstancer.ts  Effects.ts
 │   │                  GroundLayout.ts (rein, ohne Three.js: Kachelzonen, Streuung per Seed; getestet)
 │   │                  BrickInstancer.ts (Bodenkacheln, Fugen, Grasbüschel, Meer als Instanzen)
 │   │                  PropView.ts  PropShapes.ts (Deko-Props ohne Kollision: Formen und Instanzen)
+│   │                  IslandView.ts  TerrainMesh.ts  BrickShapes.ts  InstancePool.ts  Water.ts (Insel, siehe §8)
                   FigureShatter.ts  HitEffects.ts (geplant, siehe §7.1: Zerfall, Splitter, Ringwelle, Symbole)
 │   ├── physics/       PhysicsWorld.ts  CharacterBody.ts  CameraCollision.ts  Debris.ts
-│   ├── camera/        OrbitCamera.ts  CameraModes.ts  CameraShake.ts
+│   ├── camera/        CameraRig.ts  Flight.ts  OrbitCamera.ts  CameraModes.ts  CameraShake.ts  StepSmoother.ts
 │   ├── animation/     ClipSampler.ts  Animator.ts  HitReaction.ts (geplant, siehe §7.1)
 │   ├── figure/        FigureRig.ts  PoseLibrary.ts  EquipmentVisuals.ts  PartBuilder.ts
 │   │                  (FigureRig: Körper und Gelenke; EquipmentVisuals: Helm, Kamm, Rüstung, Umhang,
 │   │                   Waffe, Schild, Bart; PartBuilder: Meshes bauen, Geometrie/Material freigeben)
-│   ├── player/        Player.ts  LocomotionState.ts  Locomotion.ts  JumpBuffer.ts  MoveIntent.ts  Climbing.ts
+│   ├── player/        Player.ts  LocomotionState.ts  Locomotion.ts  JumpBuffer.ts  MoveIntent.ts  Climb.ts
 │   ├── combat/        Battle.ts  CombatSystem.ts  PlayerCombat.ts  AttackTimeline.ts  Combo.ts
 │   │                  Dodge.ts  Defense.ts  DamageResolver.ts  Vitals.ts  Adrenaline.ts
 │   │                  HitGeometry.ts  Director.ts  WaveTracker.ts  TimeEffects.ts
 │   ├── enemy/         Enemy.ts  EnemyBrain.ts          (Phase 2; Wahrnehmung, Navigation folgen)
 │   ├── ai/            Perception.ts  Navigation.ts  Patrol.ts  AlertSystem.ts  (später)
 │   ├── stealth/       Stealth.ts  Assassination.ts  NoiseEvents.ts  Hiding.ts
-│   ├── world/         TestWorld.ts  WorldManager.ts  ChunkManager.ts  LevelLoader.ts  Markers.ts
-│   │                  Interactables.ts  Discovery.ts  Water.ts  Destructibles.ts
+│   ├── world/         GameWorld.ts  ArenaWorld.ts  IslandWorld.ts  TestWorld.ts  Terrain.ts  TerrainBoxes.ts
+│   │                  levels.ts  StructureBuilder.ts  IslandLayout.ts  ChunkGrid.ts  EnemyPosts.ts  IslandPhysics.ts
+│   │                  Climbs.ts  Discovery.ts  Breakables.ts  BreakableField.ts  Grotto.ts  MapImage.ts
 │   ├── rpg/           Stats.ts  Inventory.ts  Equipment.ts  Loot.ts  Leveling.ts  SkillTree.ts
 │   ├── quests/        QuestManager.ts  Conditions.ts  Dialogue.ts  Flags.ts
 │   ├── vehicles/      Ship.ts
@@ -91,6 +93,7 @@ elmo-odyssey/
 │   └── data/          config.json  controls.json  player.json  camera.json  animations.json
 │                      testWorld.json  schemas.ts  loadData.ts  weapons.json  enemies.json
 │                      look.json  lookSchemas.ts  (Optik: Licht, Himmel, Figuren-Outfits)
+│   │                  bricks.json  structures.json  kalos.json  exploration.json  grotto.json  breakables.json  worldSchemas.ts  worldData.ts  (Welt, §8)
 │                      abilities.json  attacks.json  loot.json  quests/*.json
 └── tests/
     ├── unit/   (vitest)
@@ -192,7 +195,7 @@ Parade wird **beim Treffer** geprüft: Das Paradefenster (`Defense.parryOpen`, D
 - **`combat/MoveSelector.ts`** wählt den Angriff aus der Situation, **`combat/Lunge.ts`** liefert den Schritt nach vorn. Beide sind rein und getestet.
 - **Gegner:** `enemy/AttackPlan.ts` (nächster Angriff), `enemy/Footwork.ts` (Umkreisen), `enemy/EnemyFigure.ts` (Darstellung, aus `Enemy.ts` herausgelöst).
 - **`combat/PlayerMotion.ts`** übersetzt den Kampfzustand in Clips, **`combat/InputBuffer.ts`** merkt Tasten vor, **`combat/Targeting.ts`** wählt das Ziel, **`combat/hudSnapshot.ts`** fasst den Zustand fürs HUD zusammen.
-- **Modus:** `GameOptions.mode` (`arena` oder `duel`) bestimmt Wellen und Testwelt (`arena.json` → `duel`).
+- **Modus:** `GameOptions.mode` (`arena` oder `duel`) bestimmt Wellen und Testwelt (`arena.json` → `duel`); `kalos` startet die Insel (§8.4).
 - **Tasten-Hilfe:** `ui/KeyHelp.ts`, Aktion `help` (H). Reine Anzeige, pausiert nicht.
 - **Kampfstellung:** `animation/StanceClips.ts` wählt Seitwärts-, Rückwärts- und Vorwärtslauf relativ zum Gegner.
 
@@ -214,21 +217,35 @@ Stand: **nicht umgesetzt.** Der Ist-Stand weicht von §7 oben ab: Es gibt nur li
 
 ## 8. Welt
 
+Spezifikation: [specs/WORLD_KIT.md](specs/WORLD_KIT.md).
+
 ### 8.1 Bausteine und Instancing
-- Jeder Baustein-Typ = eine Geometrie; Platzierungen als Instanzen pro Chunk (`InstancedMesh`), Farbe pro Instanz.
-- Statische Kollision: zusammengefasste Box-Collider pro Bauwerk, nicht pro Stein.
+- Jeder Baustein-Typ = eine Geometrie (`bricks.json`, `rendering/BrickShapes.ts`). Ein `InstancedMesh` je Typ über alle geladenen Chunks, Farbe pro Instanz. So hängen die Draw Calls von der Zahl der Typen ab, nicht von der Zahl der Chunks.
+- Statische Kollision: zusammengefasste Quader je Mauerstück, nicht pro Stein.
 - Zerstörbare Objekte: vorgefertigte „Zerlegung" in 10–40 Steine, beim Bruch als Rapier-Dynamikkörper für max. 3 s, dann ausblenden.
 
 ### 8.2 Level-Workflow
-1. Insel in Blender bauen (Baustein-Bibliothek als verlinkte Assets).
-2. **Marker-Objekte** mit Custom Properties: `type=spawn|patrol|climb_edge|hide|viewpoint|interact|chest|nav_block`, Parameter als Properties.
-3. Export glTF → `tools/build-level.ts` konvertiert in Chunk-Dateien + `markers.json`, validiert (z. B. jede Patrouille hat ≥ 2 Punkte, jeder Viewpoint erreichbar).
-4. Navmesh-Generierung beim Build (nicht zur Laufzeit) und als Binärdatei gespeichert.
+1. Baupläne in `structures.json` aus Teilen (Mauer, Platte, Dach, Säule …), Insel in `<insel>.json` (Gelände, Wege, Plätze, Bauwerke, Streuung, Gegner-Posten).
+2. Zod prüft beim Laden, `validateIslandReferences` die Querverweise.
+3. Unit-Tests prüfen die Spielbarkeit: Jeder Ort ist vom Startpunkt erreichbar, Bauwerke stehen auf ebenem Grund.
+4. Navmesh folgt mit Phase 3 aus denselben Kollisionsquadern.
+
+Blender mit glTF-Import war der frühere Plan. Er bleibt möglich für Einzelstücke, ist aber nicht der Weg für das Layout: Daten sind im Repository vergleichbar, testbar und ohne Zusatzwerkzeug änderbar.
 
 ### 8.3 Chunks
-- 64 × 64 m (Startwert), aktiver Radius 2 Chunks, sichtbarer Radius über LOD-Silhouetten.
-- Laden asynchron mit Vorhersage aus Laufrichtung.
-- Inseln = getrennte Pakete, Laden beim Ablegen des Schiffes.
+- 64 × 64 m. Radien für Kollision, Nah-Details und Ausstattung stehen in den Insel-Daten (`streaming`). Fernes Gelände bleibt in einfacher Form sichtbar.
+- Höchstens ein Chunk je Simulationsschritt bzw. Bild wird aufgebaut, der nächste zuerst. Beim Start und nach einem Neustart sofort alle nötigen.
+- Inseln = getrennte Pakete, Laden beim Ablegen des Schiffes (Phase 6).
+
+### 8.4 Schnittstelle `GameWorld`
+`Game` kennt nur `world/GameWorld.ts`: `fixedUpdate(Spielerposition)`, `frame(Sekunden, Spielerposition)`, `settle(Position)` (alles Nötige sofort laden), `dispose()`. `ArenaWorld` (Arena, Duell) und `IslandWorld` setzen sie um, `world/levels.ts` wählt zum Modus Welt, Startpunkt, Optik und Gegnerquelle. Gegner kommen über `EnemySource` (`combat/EnemySource.ts`): `WaveTracker` für Wellen, `world/EnemyPosts.ts` für feste Posten.
+
+### 8.5 Erkundung, Wasser, Zerstörbares (WORLD_KIT §9 bis §11)
+- `core/createParts.ts` baut alle Systeme auf, `core/Game.ts` führt die Hauptschleife.
+- Regeln als reine Logik in `world/`: `Climbs`, `Discovery`, `Breakables`, `Grotto`, `MapImage`. `world/BreakableField.ts` hält Treffer, Kollision und Bild zusammen (`rendering/BreakableView.ts`, `rendering/GrottoView.ts`). `player/Climb.ts` führt das Klettern aus, `camera/Flight.ts` die Kamerafahrt.
+- `core/Exploration.ts` verbindet sie mit der UI (`ui/MapScreen`, `ui/ExploreHud` mit Kompass, Ortsnamen und Hinweis). Die UI meldet nur Befehle zurück.
+- `GameWorld` liefert zusätzlich Wassertiefe, nimmt Schläge auf Zerbrechliches an und setzt es beim Neustart zurück.
+- Die Figur fragt die Wassertiefe über `WaterQuery` ab; Sperren über tiefem Wasser gelten per Kollisionsgruppe nur für Gegner.
 
 ---
 

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { GameConfig } from '../data/schemas';
 import type { Vec3 } from '../core/math';
 import type { LookConfig } from '../data/lookSchemas';
-import { Lighting } from './Lighting';
+import { Lighting, type Ambience } from './Lighting';
 
 export type RenderingConfig = GameConfig['rendering'];
 
@@ -37,6 +37,16 @@ export class Renderer {
       y: ((1 - v.y) / 2) * height,
       visible: v.z > -1 && v.z < 1,
     };
+  }
+
+  /** Schatten folgen diesem Punkt. Ohne Aufruf liegen sie um den Ursprung. */
+  focusShadow(point: Vec3): void {
+    this.lighting.focusShadow(point.x, point.y, point.z);
+  }
+
+  /** Licht eines Innenraums, `null` für Tageslicht. */
+  setAmbience(ambience: Ambience | null): void {
+    this.lighting.setAmbience(ambience);
   }
 
   render(): void {

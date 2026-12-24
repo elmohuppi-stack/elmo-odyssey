@@ -96,6 +96,10 @@ export const PropShapeSchema = z.enum([
   'olive',
   'cypress',
   'bush',
+  'rock',
+  'crate',
+  'pine',
+  'flower',
 ]);
 export type PropShape = z.infer<typeof PropShapeSchema>;
 

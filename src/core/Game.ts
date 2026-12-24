@@ -1,40 +1,10 @@
-import type {
-  AnimationsConfig,
-  CameraConfig,
-  ControlsConfig,
-  GameConfig,
-  PlayerConfig,
-  TestWorld,
-} from '../data/schemas';
-import type {
-  ArenaConfig,
-  AttacksConfig,
-  CombatConfig,
-  EnemiesConfig,
-} from '../data/combatSchemas';
-import type { LookConfig } from '../data/lookSchemas';
-import { ActionMap } from '../input/ActionMap';
-import { InputManager } from '../input/InputManager';
-import { DebugOverlay } from '../debug/DebugOverlay';
-import { PauseMenu } from '../ui/PauseMenu';
-import { KeyHelp } from '../ui/KeyHelp';
-import { PhysicsDebugDraw } from '../debug/PhysicsDebugDraw';
-import { CameraCollision } from '../physics/CameraCollision';
-import { PhysicsWorld } from '../physics/PhysicsWorld';
-import { Renderer } from '../rendering/Renderer';
-import { WorldView } from '../rendering/WorldView';
-import { BrickInstancer } from '../rendering/BrickInstancer';
-import { PropView } from '../rendering/PropView';
-import { buildTestWorldPhysics } from '../world/TestWorld';
-import { Animator } from '../animation/Animator';
+import type { CameraPose } from '../camera/OrbitCamera';
+import { Exploration, type ExploreData } from './Exploration';
+import { createParts, type GameData, type GameOptions, type GameParts } from './createParts';
 import { applyOffset } from '../animation/HitReaction';
 import { WeaponTrail } from '../rendering/WeaponTrail';
-import { FigureRig } from '../figure/FigureRig';
-import { CameraModes } from '../camera/CameraModes';
-import { OrbitCamera } from '../camera/OrbitCamera';
-import { Player } from '../player/Player';
 import { buildMoveIntent } from '../player/MoveIntent';
-import { Battle, type ScreenPoint } from '../combat/Battle';
+import { Battle } from '../combat/Battle';
 import { clamp01, lerp, type Vec3 } from './math';
 import { EventBus } from './EventBus';
 import { FixedStepper } from './FixedStepper';
@@ -42,52 +12,9 @@ import { GameLoop } from './GameLoop';
 import type { DebugCommand, GameEvents } from './events';
 import { TimeControl } from './TimeControl';
 
-/** Alle Daten, die das Spiel beim Start braucht. Stammen aus `src/data`. */
-export interface GameData {
-  readonly config: GameConfig;
-  readonly controls: ControlsConfig;
-  readonly player: PlayerConfig;
-  readonly camera: CameraConfig;
-  readonly animations: AnimationsConfig;
-  readonly world: TestWorld;
-  readonly attacks: AttacksConfig;
-  readonly combat: CombatConfig;
-  readonly enemies: EnemiesConfig;
-  readonly arena: ArenaConfig;
-  readonly look: LookConfig;
-}
+export type { GameData, GameOptions };
 
-export interface GameOptions {
-  readonly canvas: HTMLCanvasElement;
-  readonly overlayParent: HTMLElement;
-  readonly data: GameData;
-  /** Arena mit Wellen oder Duell gegen einzelne Gegner (COMBAT_MOVES.md). */
-  readonly mode: GameMode;
-}
-
-export type GameMode = 'arena' | 'duel';
-
-interface GameParts {
-  readonly data: GameData;
-  readonly actions: ActionMap;
-  readonly input: InputManager;
-  readonly physics: PhysicsWorld;
-  readonly renderer: Renderer;
-  readonly worldView: WorldView;
-  readonly ground: BrickInstancer;
-  readonly props: PropView;
-  readonly player: Player;
-  readonly figure: FigureRig;
-  readonly animator: Animator;
-  readonly modes: CameraModes;
-  readonly orbit: OrbitCamera;
-  readonly cameraCollision: CameraCollision;
-  readonly debugDraw: PhysicsDebugDraw;
-  readonly overlay: DebugOverlay;
-  readonly battle: Battle;
-  readonly menu: PauseMenu;
-  readonly keyHelp: KeyHelp;
-}
+const CAMERA_ABOVE_WATER = 0.5;
 
 /**
  * Verdrahtet die Systeme und führt die Hauptschleife aus (BAU §4):
@@ -99,8 +26,9 @@ export class Game {
   private readonly loop: GameLoop;
   private readonly detachFns: Array<() => void> = [];
   private jumpQueued = false;
-  /** Sekunden seit der letzten Kamerabewegung des Spielers. */
-  private sinceLook = 0;
+  private readonly exploration: Exploration | null;
+  /** Pausenzustand vor Karte oder Kamerafahrt. */
+  private pausedBeforeHold = false;
   /** Pausenzustand vor dem Öffnen des Menüs. Beim Schließen wird er wiederhergestellt. */
   private pausedBeforeMenu = false;
 
@@ -125,96 +53,12 @@ export class Game {
       this.resetPlayer();
       this.closeMenu();
     };
+    this.exploration = parts.explore ? this.createExploration(parts.explore) : null;
   }
 
   static async create(options: GameOptions): Promise<Game> {
-    const { data } = options;
     const events = new EventBus<GameEvents>();
-
-    const physics = await PhysicsWorld.create(
-      data.config.physics.gravity,
-      1 / data.config.simulation.hz,
-    );
-    buildTestWorldPhysics(physics, data.world);
-    const player = new Player(physics, data.player);
-    physics.step();
-
-    const renderer = new Renderer(options.canvas, data.config.rendering, data.look);
-    const worldView = new WorldView(renderer.scene, data.world);
-    const ground = new BrickInstancer(renderer.scene, data.look);
-    const props = new PropView(renderer.scene, data.look);
-    const figure = new FigureRig(data.look.figures.player, data.look.figures);
-    renderer.scene.add(figure.root);
-
-    const project = (point: Vec3): ScreenPoint => {
-      const width = options.canvas.clientWidth || window.innerWidth;
-      const height = options.canvas.clientHeight || window.innerHeight;
-      return renderer.toScreen(point, width, height);
-    };
-    const battle = new Battle({
-      physics,
-      scene: renderer.scene,
-      player,
-      playerConfig: data.player,
-      combat: data.combat,
-      attacks: new Map(data.attacks.attacks.map((a) => [a.id, a])),
-      enemyTypes: new Map(data.enemies.enemies.map((e) => [e.id, e])),
-      steering: data.enemies.steering,
-      arena: data.arena,
-      waves: options.mode === 'duel' ? data.arena.duel.waves : data.arena.waves,
-      animations: data.animations,
-      hudParent: options.overlayParent,
-      project,
-      createEnemyFigure: (typeId) => {
-        const outfit = data.look.figures.enemies[typeId];
-        if (outfit === undefined) throw new Error(`Kein Outfit für Gegner ${typeId}`);
-        return new FigureRig(outfit, data.look.figures);
-      },
-    });
-
-    const orbit = new OrbitCamera(data.camera, data.camera.modes.explore.distance);
-    const cameraCollision = new CameraCollision(
-      physics,
-      data.camera.collision.radius,
-      player.shape,
-    );
-    const debugDraw = new PhysicsDebugDraw(renderer.scene);
-    const overlay = new DebugOverlay(
-      events,
-      options.overlayParent,
-      Object.keys(data.animations.clips),
-    );
-    const menu = new PauseMenu(options.overlayParent, {
-      hintSeconds: data.controls.menuHintSeconds,
-      mode: options.mode,
-    });
-    const actions = new ActionMap(data.controls);
-    const input = new InputManager(actions, options.canvas);
-
-    return new Game(
-      {
-        data,
-        actions,
-        input,
-        physics,
-        renderer,
-        worldView,
-        ground,
-        props,
-        player,
-        figure,
-        animator: new Animator(data.animations),
-        modes: new CameraModes(data.camera),
-        orbit,
-        cameraCollision,
-        debugDraw,
-        overlay,
-        battle,
-        menu,
-        keyHelp: new KeyHelp(options.overlayParent),
-      },
-      events,
-    );
+    return new Game(await createParts(options, events), events);
   }
 
   start(): void {
@@ -233,14 +77,13 @@ export class Game {
     this.stop();
     for (const fn of this.detachFns.splice(0)) fn();
     this.parts.battle.dispose();
+    this.exploration?.dispose();
     this.parts.menu.dispose();
     this.parts.keyHelp.dispose();
     this.parts.overlay.dispose();
     this.parts.debugDraw.dispose();
     this.parts.figure.dispose();
-    this.parts.worldView.dispose();
-    this.parts.ground.dispose();
-    this.parts.props.dispose();
+    this.parts.world.dispose();
     this.parts.renderer.dispose();
     this.parts.physics.dispose();
     this.events.clear();
@@ -266,7 +109,9 @@ export class Game {
 
     this.updateCamera(rawSeconds);
     this.updateView(simSeconds, rawSeconds, alpha);
+    this.exploration?.update(rawSeconds, this.parts.camera.yaw);
     this.parts.battle.frame(rawSeconds);
+    this.parts.world.frame(simSeconds, this.parts.player.centers.current);
     this.parts.debugDraw.update(this.parts.physics);
     this.parts.renderer.render();
     overlay.frameEnd({
@@ -283,13 +128,13 @@ export class Game {
    * Hit-Stop friert alles ein. Dann bleiben Eingaben gepuffert, bis sie wirksam werden.
    */
   private fixedUpdate(): void {
-    const { input, orbit, player, physics, data, battle } = this.parts;
+    const { input, camera, player, physics, data, battle, world, steps } = this.parts;
     const intent = buildMoveIntent(
       {
         x: input.value('moveRight') - input.value('moveLeft'),
         y: input.value('moveForward') - input.value('moveBack'),
       },
-      { forward: orbit.forwardFlat, right: orbit.rightFlat },
+      { forward: camera.forwardFlat, right: camera.rightFlat },
       {
         sprint: input.isDown('sprint'),
         crouch: input.isDown('crouch'),
@@ -305,6 +150,7 @@ export class Game {
     if (step.frozen) return;
 
     this.jumpQueued = false;
+    world.fixedUpdate(player.centers.current);
     const forced = step.forcedVelocity;
     player.fixedUpdate(
       {
@@ -317,34 +163,34 @@ export class Game {
       1 / data.config.simulation.hz,
     );
     physics.step();
+    const { previous, current } = player.centers;
+    steps.step(current.y - previous.y, player.grounded, 1 / data.config.simulation.hz);
   }
 
-  /** Kamera-Drehung (Maus und rechter Stick) und Kameramodus-Übergänge. Läuft mit Echtzeit. */
+  /** Kamera-Drehung (Maus und rechter Stick). Läuft mit Echtzeit, ruht hinter der Karte. */
   private updateCamera(rawSeconds: number): void {
-    const { input, orbit, modes, data, battle } = this.parts;
-    const { lookSpeed } = data.camera;
+    const { input, camera, battle } = this.parts;
+    if (this.exploration?.mapOpen) return;
     const mouse = input.pointerDelta;
-    const stickTurn = input.value('lookRight') - input.value('lookLeft');
-    const stickDown = input.value('lookDown') - input.value('lookUp');
-    orbit.look(
-      mouse.x * lookSpeed.mouse + stickTurn * lookSpeed.stick * rawSeconds,
-      mouse.y * lookSpeed.mouse + stickDown * lookSpeed.stick * rawSeconds,
+    camera.look(
+      {
+        mouseX: mouse.x,
+        mouseY: mouse.y,
+        stickTurn: input.value('lookRight') - input.value('lookLeft'),
+        stickDown: input.value('lookDown') - input.value('lookUp'),
+      },
+      battle.focusYaw,
+      battle.cameraMode,
+      rawSeconds,
     );
-    const turned = mouse.x !== 0 || stickTurn !== 0;
-    this.sinceLook = turned ? 0 : this.sinceLook + rawSeconds;
-    if (battle.focusYaw !== null && this.sinceLook >= data.camera.combatFollow.pauseSeconds) {
-      orbit.follow(battle.focusYaw, rawSeconds);
-    }
-    modes.setMode(battle.cameraMode);
-    modes.update(rawSeconds);
   }
 
   /** Figur, Animation und Kameraposition für die Darstellung. `alpha` interpoliert zwischen Schritten. */
   private updateView(simSeconds: number, rawSeconds: number, alpha: number): void {
-    const { player, animator, figure, modes, orbit, cameraCollision, renderer, data, battle } =
-      this.parts;
+    const { player, animator, figure, camera, renderer, data, battle } = this.parts;
     const { previous, current } = player.centers;
     const center = lerpVec(previous, current, alpha);
+    center.y += this.parts.steps.offset;
 
     figure.root.position.set(center.x, center.y, center.z);
     figure.root.rotation.y = player.facingYaw;
@@ -360,26 +206,50 @@ export class Game {
     this.trail.sample(figure.weaponBlade(), battle.playerSwinging);
     this.trail.update(rawSeconds);
 
-    const params = modes.params;
-    const { collision } = data.camera;
     const feetY = center.y - (data.player.capsule.halfHeight + data.player.capsule.radius);
-    const pivot: Vec3 = { x: center.x, y: feetY + params.height, z: center.z };
-    const origin = orbit.pose(pivot, params).target;
-    const clearance = cameraCollision.clearance(origin, orbit.directionToCamera, params.distance);
-    const limit =
-      clearance === Infinity
-        ? Infinity
-        : Math.max(collision.minDistance, clearance - collision.margin);
-    orbit.updateDistance(rawSeconds, params.distance, limit);
+    const flight = this.exploration?.flightPose(rawSeconds);
+    const view = flight ?? camera.pose(center, feetY, rawSeconds);
+    // Beim Schwimmen bleibt die Kamera über dem Wasser.
+    const position = player.swimming
+      ? { ...view.position, y: Math.max(view.position.y, CAMERA_ABOVE_WATER) }
+      : view.position;
+    this.placeCamera({ position, target: view.target }, flight ? null : battle);
+  }
 
-    const view = orbit.pose(pivot, params);
-    const shake = battle.shakeOffset();
+  private placeCamera(view: CameraPose, battle: Battle | null): void {
+    const { renderer } = this.parts;
+    const shake = battle?.shakeOffset() ?? { x: 0, y: 0 };
     renderer.camera.position.set(
       view.position.x + shake.x,
       view.position.y + shake.y,
       view.position.z,
     );
     renderer.camera.lookAt(view.target.x + shake.x, view.target.y + shake.y, view.target.z);
+  }
+
+  private createExploration(explore: ExploreData): Exploration {
+    const { player, battle, world, steps, data, overlayParent } = this.parts;
+    return new Exploration(explore, overlayParent, {
+      feet: () => player.feet,
+      facing: () => player.facingYaw,
+      enemyDistance: () => battle.combat.nearestDistance(player.centers.current),
+      travel: (feet) => {
+        const { halfHeight, radius } = data.player.capsule;
+        const center = { x: feet.x, y: feet.y + halfHeight + radius + 0.05, z: feet.z };
+        player.teleport(center);
+        world.settle(center);
+        steps.reset();
+        this.jumpQueued = false;
+      },
+      free: () => !player.climbing && (player.grounded || player.swimming),
+      climb: (route, speed) => {
+        player.startClimb(route, speed);
+      },
+      hold: (held) => {
+        if (held) this.pausedBeforeHold = this.time.paused;
+        this.setPaused(held ? true : this.pausedBeforeHold);
+      },
+    });
   }
 
   private footPosition(): { x: number; y: number; z: number } {
@@ -392,17 +262,36 @@ export class Game {
   /** Tasten für Debug-Aktionen, Sprung und Kampf. Sprung und Kampf werden bis zum nächsten Schritt gepuffert. */
   private handleActions(): void {
     const { input, overlay, battle } = this.parts;
+    if (this.handleExploreActions()) return;
     if (input.pressed('menu')) this.toggleMenu();
     if (input.pressed('help')) this.parts.keyHelp.toggle();
     if (input.pressed('debugOverlay')) overlay.toggle();
     if (input.pressed('debugPause')) this.setPaused(!this.time.paused);
     if (input.pressed('debugStep')) this.singleStep();
     if (input.pressed('debugReset')) this.resetPlayer();
-    if (input.pressed('jump')) this.jumpQueued = true;
+    if (input.pressed('jump') && !this.exploration?.tryClimb()) this.jumpQueued = true;
     if (input.pressed('attack')) battle.queue('light');
     if (input.pressed('heavyAttack')) battle.queue('heavy');
     if (input.pressed('dodge')) battle.queue('dodge');
     if (input.pressed('guard')) battle.queue('parry');
+  }
+
+  /** Karte und Benutzen. Wahr, wenn Karte oder Kamerafahrt alle anderen Tasten schlucken. */
+  private handleExploreActions(): boolean {
+    const { input, menu, camera } = this.parts;
+    const exploration = this.exploration;
+    if (!exploration || menu.isOpen) return false;
+    if (exploration.mapOpen) {
+      if (input.pressed('map') || input.pressed('menu')) exploration.closeMap();
+      return true;
+    }
+    if (exploration.flying) {
+      if (input.pressed('interact') || input.pressed('menu')) exploration.stopFlight();
+      return true;
+    }
+    if (input.pressed('map')) exploration.toggleMap();
+    else if (input.pressed('interact')) exploration.interact(camera.yaw);
+    return false;
   }
 
   /** Menü öffnen oder schließen. Offen heißt Pause; beim Schließen gilt der alte Pausenzustand. */
@@ -463,6 +352,8 @@ export class Game {
   /** Neustart: Spieler am Spawn, Gegner und Wellen zurück. */
   private resetPlayer(): void {
     this.jumpQueued = false;
+    this.exploration?.closeMap();
+    this.exploration?.stopFlight();
     this.parts.battle.reset();
   }
 

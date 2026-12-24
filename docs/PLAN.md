@@ -2,6 +2,8 @@
 
 Stand 19.12.2026 · Annahme: **1 Entwickler mit KI-Unterstützung (Claude Code / Codex), ca. 20–25 h pro Woche.** Bei Vollzeit Dauer etwa halbieren.
 
+> **Änderung 24.12.2026 (Entscheidung des Auftraggebers):** Die Duell-Probe ist angenommen. **Phase 4 kommt vor Phase 3.** Der Wachposten am Kalos-Strand steht zunächst ohne Patrouillen und Schleichen; beides folgt mit Phase 3 auf der fertigen Karte. Der Playtest von Phase 2 mit 5 Personen bleibt offen und wird mit dem Kalos-Strand zusammengelegt.
+
 Jede Phase endet mit einem **spielbaren Build** und einer **Weiter-/Stopp-Entscheidung**. Eine Phase gilt erst als fertig, wenn alle Abnahmekriterien erfüllt sind.
 
 ---
@@ -13,8 +15,8 @@ Jede Phase endet mit einem **spielbaren Build** und einer **Weiter-/Stopp-Entsch
 | 0 | Fundament | 1–2 Wochen | Projekt, Tooling, Debug-Overlay | |
 | 1 | Bewegung & Kamera | 2–3 Wochen | Figur läuft durch Testwelt | |
 | 2 | Kampf-Arena | 4–6 Wochen | Kampf gegen 3 Gegnertypen | **A: Kampf-Arena** |
-| 3 | KI & Stealth | 3–5 Wochen | Infiltrierbarer Wachposten | |
-| 4 | Welt-Bausatz & Erkundung | 4–6 Wochen | Kalos-Strand begehbar | |
+| 4 (vorgezogen) | Welt-Bausatz & Erkundung | 4–6 Wochen | Kalos-Strand begehbar | |
+| 3 (danach) | KI & Stealth | 3–5 Wochen | Infiltrierbarer Wachposten | |
 | 5 | RPG & Quests | 3–5 Wochen | Beute, Level, 4–5 Quests, Speichern | **B: Vertical Slice** |
 | 6 | Weltausbau | 8–12 Wochen | Asteria, Schiff, Fraktionen | |
 | 7 | Inhalte | 8–12 Wochen | Thalassa, Kerberos-Fels, Story, Bosse | |
@@ -97,7 +99,7 @@ Jede Phase endet mit einem **spielbaren Build** und einer **Weiter-/Stopp-Entsch
 ## Phase 4 – Welt-Bausatz & Erkundung (4–6 Wochen)
 
 - Baustein-Set v1 (ca. 40 Teile) + Instancing-Renderer.
-- Level-Workflow: Blender-Szene → glTF mit Markern (Spawns, Kletterkanten, Verstecke, Patrouillen, Interaktionen) → Laufzeit-Import.
+- Level-Workflow: Insel als Daten (`kalos.json`, Baupläne in `structures.json`), geprüft beim Laden und in Tests. Spezifikation: [specs/WORLD_KIT.md](specs/WORLD_KIT.md). Blender nur, falls Daten nicht mehr reichen.
 - Terrain (gestuftes Höhenfeld), Wasser (Shader), Vegetation instanziert.
 - Chunk-System v1 (Laden/Entladen, KI-Aktivierung nach Distanz).
 - Klettern über markierte Kanten, Schwimmen.

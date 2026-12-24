@@ -1,0 +1,24 @@
+{
+  "types": {
+    "amphora": {
+      "health": 10,
+      "pieces": 10,
+      "pieceSize": 0.14,
+      "colors": ["#b5603a", "#9c4f30"]
+    },
+    "crate": {
+      "health": 24,
+      "pieces": 12,
+      "pieceSize": 0.2,
+      "colors": ["#a97a4a", "#6f4c2e"]
+    },
+    "gate": {
+      "health": 60,
+      "pieces": 22,
+      "pieceSize": 0.28,
+      "colors": ["#8f6640", "#5f4430", "#4a4a4e"]
+    }
+  },
+  "gateThickness": 0.24,
+  "strikeMargin": 0.25
+}

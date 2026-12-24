@@ -68,7 +68,7 @@ export class BrickInstancer {
 }
 
 /** Ein Büschel aus fünf schmalen, leicht gekippten Halmen. */
-function buildTuftGeometry(color: string, height: number): THREE.BufferGeometry {
+export function buildTuftGeometry(color: string, height: number): THREE.BufferGeometry {
   const kit = new ShapeKit();
   for (let i = 0; i < 5; i++) {
     const a = (i / 5) * Math.PI * 2;

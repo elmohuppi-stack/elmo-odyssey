@@ -6,6 +6,8 @@ const ROWS: ReadonlyArray<readonly [string, string]> = [
   ['Maus', 'Kamera drehen (nach Klick)'],
   ['Leertaste / Shift', 'springen / sprinten'],
   ['C / Strg', 'ducken'],
+  ['X / M', 'benutzen / Karte (Insel)'],
+  ['Leertaste an Griffen', 'klettern'],
   ['LMB / F', 'leichter Angriff, 3× = Kombo'],
   ['RMB / G', 'schwerer Angriff'],
   ['E', 'ausweichen'],
