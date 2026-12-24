@@ -19,7 +19,7 @@ import { ActionMap } from '../input/ActionMap';
 import { InputManager } from '../input/InputManager';
 import { AiDebug } from '../debug/AiDebug';
 import { DebugOverlay } from '../debug/DebugOverlay';
-import { PauseMenu } from '../ui/PauseMenu';
+import { PauseMenu, type PauseMenuOptions } from '../ui/PauseMenu';
 import { KeyHelp } from '../ui/KeyHelp';
 import { PhysicsDebugDraw } from '../debug/PhysicsDebugDraw';
 import { CameraCollision } from '../physics/CameraCollision';
@@ -61,6 +61,8 @@ export interface GameOptions {
   readonly mode: GameMode;
   /** Start an einem Ort der Insel (`?ort=…`), nur zum Testen. */
   readonly startPlace: string | null;
+  /** Was das Menü außer dem laufenden Spiel anbietet. */
+  readonly menu: Pick<PauseMenuOptions, 'places' | 'savedNote' | 'onChoose'>;
 }
 
 /** Die fertig verdrahteten Systeme, mit denen die Hauptschleife arbeitet. */
@@ -173,6 +175,7 @@ export async function createParts(
     hintSeconds: data.controls.menuHintSeconds,
     mode: options.mode,
     sound: audio.current,
+    ...options.menu,
   });
   const actions = new ActionMap(data.controls);
   const input = new InputManager(actions, options.canvas);

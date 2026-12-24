@@ -109,7 +109,7 @@ describe('Animator', () => {
     expect(atStart.legL[0]).toBeCloseTo(before.legL[0], 6);
     animator.update(0.2);
     const done = animator.pose();
-    expect(done.armL[0]).toBeCloseTo(-150, 6);
+    expect(done.armL[0]).toBeCloseTo(52.5, 6);
   });
 });
 

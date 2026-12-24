@@ -94,8 +94,12 @@ const REST = {
   wristL: euler(0, 0, -HALF),
   armR: euler(0, 0, HALF),
   elbowR: euler(0, 0, HALF),
-  wristR: euler(HALF, 0, 0),
+  wristR: euler(0, 0, HALF),
 };
+/** Die Waffe sitzt quer in der rechten Faust (wie `WEAPON_GRIP` in `FigureRig`). */
+const GRIP = euler(0, 0, HALF)
+  .invert()
+  .multiply(euler(HALF, 0, 0));
 
 /** Welt-Drehung je Gelenk unserer Figur zur Zeit `t`, dazu die Lage der Quelle. */
 export function solveFrame(glb, bones, rest, clip, t, scale) {
@@ -154,5 +158,5 @@ export function bladeTip(world, body, shift) {
   p.add(new Vector3(0.27, 0.52, 0).applyQuaternion(world.torso));
   p.add(new Vector3(0, -body.armLength / 2, 0).applyQuaternion(world.armR));
   p.add(new Vector3(0, -body.armLength / 2, 0).applyQuaternion(world.elbowR));
-  return p.add(new Vector3(0, -0.75, 0).applyQuaternion(world.wristR));
+  return p.add(new Vector3(0, -0.75, 0).applyQuaternion(world.wristR.clone().multiply(GRIP)));
 }

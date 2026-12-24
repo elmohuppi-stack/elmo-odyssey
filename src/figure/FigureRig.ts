@@ -28,6 +28,15 @@ const MOUTH_Y = HEAD_RADIUS - 0.1;
 const WEAPON_BASE_Y = -0.15;
 const WEAPON_TIP_Y = -0.75;
 
+/**
+ * Lage der Waffe in der rechten Faust: Der Griff läuft quer durch die Finger, die Klinge zeigt
+ * zum Daumen hinaus. So bleibt die Hand selbst gerade am Unterarm.
+ */
+const WEAPON_GRIP = new THREE.Quaternion()
+  .setFromEuler(new THREE.Euler(0, 0, Math.PI / 2))
+  .invert()
+  .multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, 0, 0)));
+
 /** Farben und Glanz, die für alle Figuren gleich sind. */
 export type FigureStyle = Pick<
   LookConfig['figures'],
@@ -72,6 +81,7 @@ export class FigureRig {
   private outlineMaterial: THREE.MeshBasicMaterial | null = null;
   private readonly modelMaterials: THREE.MeshStandardMaterial[] = [];
   private readonly outlineShells: THREE.Mesh[] = [];
+  private weaponGrip = new THREE.Group();
   /** Symbol über dem Kopf ("!" Angriff, "?" Konter). */
   readonly marker: StatusMarker;
   /** Höhe des Körpers ohne Root-Versatz (Ausgleich für die Skalierung). */
@@ -131,7 +141,9 @@ export class FigureRig {
       equipment.greave(this.kneeR, -shin * 0.45, shin * 0.84);
     }
     const gripY = -(model?.look.gripDrop ?? 0);
-    const held = equipment.weapon(this.gripAt(this.wristR, gripY), outfit.weapon);
+    this.weaponGrip = this.gripAt(this.wristR, gripY);
+    this.weaponGrip.quaternion.copy(WEAPON_GRIP);
+    const held = equipment.weapon(this.weaponGrip, outfit.weapon);
     if (held) this.inHand.push(held);
     if (outfit.weapon === 'sword') this.stowed.push(equipment.sheathedSword(this.hips));
     if (outfit.shield !== null) {
@@ -196,11 +208,10 @@ export class FigureRig {
 
   /** Klinge in Weltkoordinaten: Parierstange und Spitze (die Waffe zeigt vom Handgelenk nach unten). */
   weaponBlade(): { base: THREE.Vector3; tip: THREE.Vector3 } {
-    this.wristR.updateWorldMatrix(true, false);
-    const drop = this.model?.look.gripDrop ?? 0;
+    this.weaponGrip.updateWorldMatrix(true, false);
     return {
-      base: this.wristR.localToWorld(new THREE.Vector3(0, WEAPON_BASE_Y - drop, 0)),
-      tip: this.wristR.localToWorld(new THREE.Vector3(0, WEAPON_TIP_Y - drop, 0)),
+      base: this.weaponGrip.localToWorld(new THREE.Vector3(0, WEAPON_BASE_Y, 0)),
+      tip: this.weaponGrip.localToWorld(new THREE.Vector3(0, WEAPON_TIP_Y, 0)),
     };
   }
 

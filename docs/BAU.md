@@ -282,7 +282,7 @@ interface SaveGame {
 - `migrations.ts`: Funktion pro Versionssprung (`v1 → v2`), Tests mit gespeicherten Beispiel-Saves.
 - 3 manuelle Slots + Autosave + Export/Import als Datei.
 
-**Vorstufe (seit 24.12.2026, `src/save/SaveStore.ts`):** ein einziger automatischer Spielstand der Insel im LocalStorage (`pelagos.save`, Version 1, mit Zod geprüft): Standort, Blickrichtung, bekannte und besuchte Orte. Gegner und Zerbrochenes werden nicht gespeichert. Keine neue Abhängigkeit; IndexedDB, Slots und das volle `SaveGame` folgen mit Inventar und Quests. Ein unlesbarer oder fremder Eintrag gilt als „kein Spielstand“. Der Startbildschirm (`src/ui/StartScreen.ts`) erscheint bei jedem Laden ohne `?modus=`/`?ort=`; nach dem Start werden diese Angaben aus der Adresse entfernt.
+**Vorstufe (seit 24.12.2026, `src/save/SaveStore.ts`):** ein einziger automatischer Spielstand der Insel im LocalStorage (`pelagos.save`, Version 1, mit Zod geprüft): Standort, Blickrichtung, bekannte und besuchte Orte. Gegner und Zerbrochenes werden nicht gespeichert. Keine neue Abhängigkeit; IndexedDB, Slots und das volle `SaveGame` folgen mit Inventar und Quests. Ein unlesbarer oder fremder Eintrag gilt als „kein Spielstand“. Start und Pause sind dasselbe Menü (`src/ui/PauseMenu.ts`). Beim Laden ohne `?modus=`/`?ort=` liegt es über dem angehaltenen Spiel am gespeicherten Standort. Ein neuer Ort oder eine Übung wird im SessionStorage (`pelagos.choice`) vermerkt und lädt neu. Die Tasten stehen einmal in `src/ui/controlGroups.ts`, für Menü und Tasten-Hilfe.
 
 ---
 

@@ -1,30 +1,5 @@
 import './styles/keyhelp.css';
-
-/** Kurzübersicht aller Tasten: links die Taste, rechts die Wirkung. Reine Anzeige, keine Spielwerte. */
-const ROWS: ReadonlyArray<readonly [string, string]> = [
-  ['W A S D / Pfeile', 'bewegen'],
-  ['Maus', 'Kamera drehen (nach Klick)'],
-  ['Leertaste / Shift', 'springen / sprinten'],
-  ['C / Strg', 'schleichen ein/aus'],
-  ['X / M', 'benutzen / Karte (Insel)'],
-  ['Leertaste an Griffen', 'klettern'],
-  ['LMB / F', 'leichter Angriff, 3× = Kombo'],
-  ['RMB / G', 'schwerer Angriff'],
-  ['E', 'ausweichen'],
-  ['T', 'Schwert und Schild ziehen/wegstecken'],
-  ['Q tippen / halten', 'parieren / blocken'],
-  ['F auf Abstand', 'Sprunghieb'],
-  ['G auf Abstand', 'Ausfallstoß'],
-  ['E, dann F', 'Hieb aus der Bewegung'],
-  ['Q halten + F', 'Schildstoß'],
-  ['G gegen Block', 'Tritt, bricht den Block'],
-  ['G bei 2+ Gegnern', 'Drehhieb'],
-  ['F bei „?“', 'Konter'],
-  ['F am Boden', 'Finisher'],
-  ['R', 'Neustart'],
-  ['P / O / F1', 'Pause / Einzelschritt / Debug'],
-  ['Esc / H', 'Menü / diese Hilfe'],
-];
+import { CONTROL_GROUPS } from './controlGroups';
 
 /** Ein- und ausblendbare Tasten-Hilfe oben rechts (Taste H oder Klick). Pausiert das Spiel nicht. */
 export class KeyHelp {
@@ -49,12 +24,18 @@ export class KeyHelp {
 
     this.list = document.createElement('dl');
     this.list.className = 'keyhelp-list';
-    for (const [keys, effect] of ROWS) {
-      const dt = document.createElement('dt');
-      dt.textContent = keys;
-      const dd = document.createElement('dd');
-      dd.textContent = effect;
-      this.list.append(dt, dd);
+    for (const group of CONTROL_GROUPS) {
+      const heading = document.createElement('div');
+      heading.className = 'keyhelp-heading';
+      heading.textContent = group.title;
+      this.list.append(heading);
+      for (const { keys, effect } of group.rows) {
+        const dt = document.createElement('dt');
+        dt.textContent = keys;
+        const dd = document.createElement('dd');
+        dd.textContent = effect;
+        this.list.append(dt, dd);
+      }
     }
 
     this.root.append(this.toggleButton, this.list);

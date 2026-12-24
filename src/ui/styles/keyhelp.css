@@ -35,7 +35,7 @@
 .keyhelp-list {
   display: grid;
   grid-template-columns: auto auto;
-  gap: 6px 18px;
+  gap: 3px 18px;
   max-height: calc(100vh - 70px);
   margin: 0;
   padding: 14px 16px;
@@ -54,4 +54,16 @@
 
 .keyhelp-list dd {
   margin: 0;
+}
+.keyhelp-heading {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  color: #e8c27a;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.keyhelp-heading:first-child {
+  margin-top: 0;
 }

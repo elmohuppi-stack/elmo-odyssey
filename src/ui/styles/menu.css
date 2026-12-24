@@ -36,8 +36,9 @@
 
 .menu-header h2 {
   margin: 0;
-  font-size: 22px;
-  letter-spacing: 0.04em;
+  color: #e8c27a;
+  font-size: 30px;
+  letter-spacing: 0.08em;
 }
 
 .menu-hub {
@@ -95,7 +96,21 @@
 
 .menu-buttons {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.menu-heading {
+  margin: 20px 0 8px;
+  color: #bfb5a4;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.menu-buttons button[hidden] {
+  display: none;
 }
 
 .menu-buttons button {
@@ -110,6 +125,15 @@
 
 .menu-buttons button:hover {
   background: #cc5a40;
+}
+
+.menu-buttons.secondary button {
+  background: transparent;
+  border: 1px solid rgba(232, 194, 122, 0.4);
+}
+
+.menu-buttons.secondary button:hover {
+  background: rgba(232, 194, 122, 0.14);
 }
 
 .menu-group + .menu-group {

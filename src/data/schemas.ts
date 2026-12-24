@@ -234,6 +234,8 @@ export const AnimationsConfigSchema = z
         z.ZodString
       >,
     ),
+    /** Ziehen und Wegstecken: ab wann die Waffen umgehängt sind und wie weich die Arme einblenden. */
+    weaponSwap: z.object({ drawAt: NonNegative, sheatheAt: NonNegative, fadeSeconds: Positive }),
     clips: z.record(z.string().min(1), ClipSchema),
   })
   .superRefine((config, ctx) => {

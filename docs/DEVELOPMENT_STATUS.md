@@ -6,8 +6,11 @@ Letzte Aktualisierung: 24.12.2026
 **Waffen ziehen, griechischer Bart, Startbildschirm** (24.12.2026, auf Wunsch des Auftraggebers):
 - `T` (Steuerkreuz oben) zieht oder verstaut Schwert und Schild; verstaut hängt das Schwert an der Hüfte, der Schild auf dem Rücken. Angriff oder Block ziehen sofort. Start verstaut; beim Klettern und Schwimmen sind die Hände frei.
 - Bart kürzer, klein gelockt, schmaler Schnurrbart (`greek_beard` in `tools/blender/figure_head.py`); Wachen unverändert.
-- Startbildschirm bei jedem Laden: fortsetzen, neues Spiel an einem Ort, Arena, Duell. Automatischer Spielstand (BAU §9, Vorstufe): Standort, Blickrichtung, entdeckte Orte; Gegner und Zerbrochenes nicht. Arena und Duell speichern nicht, Aufrufe mit `?modus=`/`?ort=` auch nicht.
-- Offen: `src/core/Game.ts` liegt leicht über der 400-Zeilen-Grenze; Gamepad-Bedienung des Startbildschirms fehlt.
+- Ein Menü für Start und Pause (Titel „Pelagos“): beim Laden über dem angehaltenen Spiel; fortsetzen, neues Spiel an einem Ort, Arena, Duell. Tasten-Hilfe und Menü zeigen dieselbe nach Themen gegliederte Liste. Automatischer Spielstand (BAU §9, Vorstufe): Standort, Blickrichtung, entdeckte Orte; Gegner und Zerbrochenes nicht. Arena und Duell speichern nicht, Aufrufe mit `?modus=`/`?ort=` auch nicht.
+- Ziehen und Wegstecken mit `T` sind animiert (Arme als Schicht, Beine laufen weiter; Zeiten in `animations.json` → `weaponSwap`). Ein Angriff zieht weiter ohne Verzögerung.
+- Rechte Hand gerade: Die Waffe sitzt jetzt quer in der Faust (`WEAPON_GRIP` in `FigureRig`), `motions.json` und `tools/retarget.js` sind angepasst. Gilt auch für die Wachen.
+- Arme bei Sprung, Fall und Landung schwingen nach vorn und zur Seite statt nach hinten.
+- Offen: `src/core/Game.ts` liegt leicht über der 400-Zeilen-Grenze; im Menü lässt sich mit dem Gamepad nur starten/schließen (Start-Taste), nicht auswählen.
 
 **Phase 3 – KI & Stealth** (seit 24.12.2026, [specs/STEALTH.md](specs/STEALTH.md)): K1 (Wege, Patrouillen) ist auf `main`. **K2 (Sehen, Hören) und K3 (Schleichen, Verstecke)** sind umgesetzt und auf `main` (deployt automatisch). Als Nächstes spielen und entscheiden, ob das Schleichen Spaß macht; erst dann K4. Außerdem ist das Meeresrauschen auf Wunsch entfernt (der Wind bleibt).
 

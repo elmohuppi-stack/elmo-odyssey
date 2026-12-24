@@ -1,69 +1,20 @@
 import './styles/menu.css';
+import { CONTROL_GROUPS } from './controlGroups';
+import type { Choice } from '../save/pendingChoice';
 import type { SoundKey, SoundSettings } from '../audio/AudioSettings';
 import { buildSoundOptions } from './SoundOptions';
 
 /** Adresse der Spieleübersicht (Hub), von der aus Pelagos gestartet wird. */
-export const HUB_URL = 'https://games.elmarhepp.de/';
+const HUB_URL = 'https://games.elmarhepp.de/';
 
-/** Tastenübersicht, gegliedert nach Themen. Reine Anzeige, keine Spielwerte. */
-const CONTROL_GROUPS: ReadonlyArray<ControlGroup> = [
-  {
-    title: 'Bewegen',
-    rows: [
-      ['Bewegen', 'W A S D / Pfeiltasten (Gamepad: linker Stick)'],
-      ['Klettern', 'Leertaste vor hellen Griffsteinen'],
-      ['Benutzen', 'X (Gamepad: Y)'],
-      ['Karte und Schnellreise', 'M (Gamepad: Zurück)'],
-      ['Kamera drehen', 'Maus nach Klick aufs Spiel (Gamepad: rechter Stick)'],
-      ['Springen', 'Leertaste (A)'],
-      ['Sprinten', 'Shift (L3)'],
-      ['Schleichen ein/aus', 'C oder Strg (B)'],
-    ],
-  },
-  {
-    title: 'Kampf',
-    rows: [
-      ['Waffen ziehen/wegstecken', 'T (Steuerkreuz oben). Ein Angriff oder Block zieht sie sofort'],
-      ['Leichter Angriff', 'Linke Maustaste oder F (RT). Dreimal hintereinander ergibt die Kombo'],
-      ['Schwerer Angriff', 'Rechte Maustaste oder G (RB)'],
-      ['Sprunghieb / Ausfallstoß', 'Leicht / schwer, wenn der Gegner weiter weg ist'],
-      ['Tritt', 'Schwer gegen einen Gegner mit gehobenem Schild. Bricht den Block'],
-      ['Schildstoß', 'Block halten und angreifen'],
-      ['Hieb aus der Bewegung', 'Direkt nach dem Ausweichen angreifen'],
-      ['Drehhieb', 'Schwer, wenn mehrere Gegner nah sind'],
-      [
-        'Konter und Finisher',
-        'Angreifen nach einer Parade („?“) oder wenn der Gegner am Boden liegt',
-      ],
-      ['Ausweichen', 'E (X). Kurz vor einem roten Angriff ausweichen, dann kommt Zeitlupe'],
-      ['Parade', 'Q kurz tippen, kurz vor dem Treffer (LB). Gibt dem Gegner die Haltung zurück'],
-      ['Block', 'Q gedrückt halten (LB). Schwächt den Schaden, kostet Haltung'],
-    ],
-  },
-  {
-    title: 'System',
-    rows: [
-      ['Neustart', 'R'],
-      ['Tasten-Hilfe', 'H blendet die Kurzübersicht ein und aus'],
-      ['Debug-Overlay', 'F1'],
-    ],
-  },
-];
-
-interface ControlGroup {
-  readonly title: string;
-  readonly rows: ReadonlyArray<readonly [string, string]>;
-}
-
-type PlaceId = 'kalos' | 'arena' | 'duel';
-
-const PLACES: ReadonlyArray<{ mode: PlaceId; label: string; search: string }> = [
-  { mode: 'kalos', label: 'Zum Kalos-Strand', search: '' },
-  { mode: 'arena', label: 'Zur Arena', search: '?modus=arena' },
-  { mode: 'duel', label: 'Zum Duell', search: '?modus=duell' },
-];
+type ModeId = 'kalos' | 'arena' | 'duel';
 
 type TabId = 'menu' | 'controls' | 'sound';
+
+const TRAINING = [
+  ['arena', 'Arena'],
+  ['duel', 'Duell'],
+] as const;
 
 const TABS: ReadonlyArray<readonly [TabId, string]> = [
   ['menu', 'Menü'],
@@ -75,13 +26,19 @@ export interface PauseMenuOptions {
   /** Anzeigezeit der Startnotiz in Sekunden. */
   readonly hintSeconds: number;
   /** Laufender Modus. Das Menü bietet die anderen an. */
-  readonly mode: PlaceId;
+  readonly mode: ModeId;
   /** Aktuelle Ton-Schalter. */
   readonly sound: SoundSettings;
+  /** Orte der Insel; jeder beginnt ein neues Spiel. */
+  readonly places: ReadonlyArray<{ readonly id: string; readonly name: string }>;
+  /** Beschreibung des Spielstands, ohne Spielstand `null`. */
+  readonly savedNote: string | null;
+  /** Neuer Ort, Übung oder mit `null` zurück zur Insel. */
+  readonly onChoose: (choice: Choice | null) => void;
 }
 
 /**
- * Pausen- und Hilfemenü (Esc, Gamepad Start). Reines DOM, liest keinen Spielzustand.
+ * Das eine Menü für Start und Pause (Esc, Gamepad Start). Reines DOM, liest keinen Spielzustand.
  * Der Aufrufer setzt Pause und Neustart; das Menü sendet nur Befehle über `onResume` und `onRestart`.
  */
 export class PauseMenu {
@@ -96,6 +53,10 @@ export class PauseMenu {
   private readonly pages = new Map<TabId, HTMLElement>();
   private hintTimer: ReturnType<typeof setTimeout> | null = null;
   private open = false;
+  private atStart = false;
+  private resumeButton!: HTMLButtonElement;
+  private restartButton!: HTMLButtonElement;
+  private note!: HTMLParagraphElement;
 
   constructor(
     parent: HTMLElement,
@@ -127,16 +88,25 @@ export class PauseMenu {
     }, this.options.hintSeconds * 1000);
   }
 
+  /** Öffnet das Menü als Startbildschirm; nach dem Schließen ist es das Pausenmenü. */
+  showStart(): void {
+    this.atStart = true;
+    this.show();
+    this.resumeButton.focus();
+  }
+
   /** Öffnet das Menü immer auf dem Reiter „Menü“. */
   show(): void {
     this.open = true;
     this.hint.classList.remove('visible');
     this.selectTab('menu');
+    this.labelMenu();
     this.root.hidden = false;
   }
 
   hide(): void {
     this.open = false;
+    this.atStart = false;
     this.root.hidden = true;
   }
 
@@ -164,7 +134,7 @@ export class PauseMenu {
     header.className = 'menu-header';
 
     const title = document.createElement('h2');
-    title.textContent = 'Pause';
+    title.textContent = 'Pelagos';
 
     // Gleicher Tab: die Spieleübersicht ersetzt das Spiel.
     const hub = this.button('Spieleübersicht', () => {
@@ -194,27 +164,70 @@ export class PauseMenu {
 
   private buildMenuPage(): HTMLElement {
     const page = this.page('menu');
+    const { mode, places, onChoose } = this.options;
 
-    const buttons = document.createElement('div');
-    buttons.className = 'menu-buttons';
-    buttons.appendChild(this.button('Weiter (Esc)', () => this.onResume?.()));
-    buttons.appendChild(this.button('Neustart (R)', () => this.onRestart?.()));
-    for (const { mode, label, search } of PLACES) {
-      if (mode === this.options.mode) continue;
-      buttons.appendChild(
-        this.button(label, () => {
-          // Ohne Angabe erscheint der Startbildschirm, dort lässt sich der Spielstand fortsetzen.
-          location.assign(location.pathname + search);
+    this.resumeButton = this.button('', () => this.onResume?.());
+    this.restartButton = this.button('Neustart (R)', () => this.onRestart?.());
+    this.note = document.createElement('p');
+    this.note.className = 'menu-note';
+    const main = this.row(this.resumeButton, this.restartButton);
+    if (mode !== 'kalos') {
+      main.append(
+        this.button('Zurück zur Insel', () => {
+          onChoose(null);
         }),
       );
     }
 
-    const note = document.createElement('p');
-    note.className = 'menu-note';
-    note.textContent = 'Esc schließt das Menü und setzt das Spiel fort.';
+    const fresh = places.map(({ id, name }) =>
+      this.button(name, () => {
+        onChoose({ kind: 'place', id });
+      }),
+    );
+    const training = TRAINING.map(([id, label]) =>
+      this.button(label, () => {
+        onChoose({ kind: 'training', id });
+      }),
+    );
 
-    page.append(buttons, note);
+    page.append(
+      main,
+      this.note,
+      this.heading('Neues Spiel (überschreibt den Spielstand)'),
+      this.secondaryRow(fresh),
+      this.heading('Üben'),
+      this.secondaryRow(training),
+    );
     return page;
+  }
+
+  /** Beschriftung je nach Lage: Start oder Pause. */
+  private labelMenu(): void {
+    const { savedNote } = this.options;
+    const start = savedNote === null ? 'Spiel starten' : 'Spiel fortsetzen';
+    this.resumeButton.textContent = this.atStart ? start : 'Weiter (Esc)';
+    this.restartButton.hidden = this.atStart;
+    this.note.textContent = this.atStart ? (savedNote ?? '') : 'Das Spiel ist angehalten.';
+  }
+
+  private row(...buttons: HTMLButtonElement[]): HTMLDivElement {
+    const row = document.createElement('div');
+    row.className = 'menu-buttons';
+    row.append(...buttons);
+    return row;
+  }
+
+  private secondaryRow(buttons: HTMLButtonElement[]): HTMLDivElement {
+    const row = this.row(...buttons);
+    row.classList.add('secondary');
+    return row;
+  }
+
+  private heading(text: string): HTMLHeadingElement {
+    const heading = document.createElement('h3');
+    heading.className = 'menu-heading';
+    heading.textContent = text;
+    return heading;
   }
 
   private buildControlsPage(): HTMLElement {
@@ -228,11 +241,11 @@ export class PauseMenu {
 
       const list = document.createElement('dl');
       list.className = 'menu-keys';
-      for (const [action, keys] of group.rows) {
+      for (const { keys, effect, pad } of group.rows) {
         const dt = document.createElement('dt');
-        dt.textContent = action;
+        dt.textContent = keys;
         const dd = document.createElement('dd');
-        dd.textContent = keys;
+        dd.textContent = pad === undefined ? effect : `${effect} (Gamepad: ${pad})`;
         list.append(dt, dd);
       }
       section.append(heading, list);

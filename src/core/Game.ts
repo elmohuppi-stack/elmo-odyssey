@@ -5,6 +5,7 @@ import { createParts, type GameData, type GameOptions, type GameParts } from './
 import { applyOffset } from '../animation/HitReaction';
 import { WeaponTrail } from '../rendering/WeaponTrail';
 import { CrouchToggle } from '../player/CrouchToggle';
+import { WeaponSwap } from '../animation/WeaponSwap';
 import { WeaponStance } from '../player/WeaponStance';
 import type { SaveGame } from '../save/SaveStore';
 import { buildMoveIntent } from '../player/MoveIntent';
@@ -32,6 +33,9 @@ export class Game {
   private jumpQueued = false;
   private readonly crouch = new CrouchToggle();
   private readonly weapons = new WeaponStance();
+  private readonly swap: WeaponSwap;
+  /** Ein Kampfbefehl zieht ohne Bewegung. */
+  private fighting = false;
   private readonly exploration: Exploration | null;
   /** Pausenzustand vor Karte oder Kamerafahrt. */
   private pausedBeforeHold = false;
@@ -43,6 +47,7 @@ export class Game {
     private readonly events: EventBus<GameEvents>,
   ) {
     const { simulation } = parts.data.config;
+    this.swap = new WeaponSwap(parts.data.animations);
     this.stepper = new FixedStepper(1 / simulation.hz, simulation.maxFrameSeconds);
     this.loop = new GameLoop((delta) => {
       this.frame(delta);
@@ -109,6 +114,17 @@ export class Game {
 
   restore(save: SaveGame): void {
     this.exploration?.restore(save);
+  }
+
+  /** Das Menü als Startbildschirm über dem angehaltenen Spiel. */
+  openStartMenu(): void {
+    this.pausedBeforeMenu = false;
+    this.parts.menu.showStart();
+    this.setPaused(true);
+  }
+
+  get menuOpen(): boolean {
+    return this.parts.menu.isOpen;
   }
 
   private frame(rawSeconds: number): void {
@@ -232,9 +248,12 @@ export class Game {
       animator.setClip('sneak');
     else animator.setState(player.state);
     animator.update(this.preview.clip ? simSeconds * this.preview.speed : simSeconds);
-    figure.applyPose(applyOffset(animator.pose(), battle.playerOffset()), rawSeconds);
+    const busy = this.fighting || battle.playerCombat.state !== 'free' || player.disarmed;
+    this.swap.update(simSeconds, this.weapons.drawn, busy);
+    const pose = this.swap.apply(animator.pose());
+    figure.applyPose(applyOffset(pose, battle.playerOffset()), rawSeconds);
     // Beim Klettern und Schwimmen sind die Hände frei.
-    figure.setArmed(this.weapons.drawn && !player.disarmed);
+    figure.setArmed(this.swap.armed && !player.disarmed);
     battle.view(alpha);
     this.trail ??= new WeaponTrail(renderer.scene);
     this.trail.sample(figure.weaponBlade(), battle.playerSwinging);
@@ -302,6 +321,7 @@ export class Game {
     const { input, overlay, battle } = this.parts;
     if (this.handleExploreActions()) return;
     if (input.pressed('menu')) this.toggleMenu();
+    if (this.parts.menu.isOpen) return;
     if (input.pressed('help')) this.parts.keyHelp.toggle();
     if (input.pressed('debugOverlay')) overlay.toggle();
     if (input.pressed('debugPause')) this.setPaused(!this.time.paused);
@@ -313,11 +333,11 @@ export class Game {
     if (input.pressed('heavyAttack')) battle.queue('heavy');
     if (input.pressed('dodge')) battle.queue('dodge');
     if (input.pressed('guard')) battle.queue('parry');
-    const fighting =
+    this.fighting =
       input.pressed('attack') || input.pressed('heavyAttack') || input.isDown('guard');
     this.weapons.update(
       input.pressed('sheathe'),
-      fighting && !this.parts.player.disarmed,
+      this.fighting && !this.parts.player.disarmed,
       battle.playerCombat.state !== 'free',
     );
   }
