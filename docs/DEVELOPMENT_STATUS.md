@@ -115,7 +115,9 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 
 ### Kampf-Feinschliff (Runde nach Playtest-Eindruck)
 - [x] Pausen- und Hilfemenü über Esc bzw. Gamepad-Start: alle Tasten, Weiter, Neustart; Startnotiz mit den Basistasten (`ui/PauseMenu.ts`, `controls.json` → `menuHintSeconds`)
-- [x] Pausenmenü neu gegliedert: Reiter „Menü“ (Weiter, Neustart) und „Steuerung“ (Tasten in Gruppen Bewegen / Kampf / System); Link „Spieleübersicht ↗“ im Kopf (`https://games.elmarhepp.de/`). Im Browser geprüft, `npm run lint` und `npm test` grün
+- [x] Pausenmenü neu gegliedert: Reiter „Menü“ (Weiter, Neustart) und „Steuerung“ (Tasten in Gruppen Bewegen / Kampf / System); Knopf „Spieleübersicht“ im Kopf, öffnet im gleichen Tab (`https://games.elmarhepp.de/`). Im Browser geprüft, `npm run lint` und `npm test` grün
+- [x] Rückmeldung 24.12.2026 (Playtest-Eindruck): Beine als Zylinder mit Knie- und Wadenkugel statt Quader, Beinschienen rund (`figure/FigureRig.ts`, `figure/EquipmentVisuals.ts`). Meldungen „Parade“ und „Geblockt“ in der Mitte, 0,7 s (`combat/Battle.ts`), damit sichtbar ist, ob die Abwehr gewirkt hat
+- [x] Block und Parade geprüft (Browser, Konsolenausgabe der Auflösung): Halten von Q ergibt „blocked“ (30 % Schaden, −15 Haltung). Kurzer Tipp auf Q ergibt „parried“, wenn er höchstens 0,18 s vor dem Treffer liegt. Offen: Ob das Fenster von 0,18 s für Spieler fair genug ist, entscheidet der Playtest (Werte in `combat.json` → `parry.window`)
 - [x] Spieler trägt jetzt ein Schwert statt Speer (`look.json`). Lauf-Arm mit fester Haltung (walk, run, sprint)
 - [x] Angriffs-Clips: `slashR` und `slashL` für die Schläge 1 und 2 (Schwerthiebe mit Oberkörper-Drehung), `thrust` für Schlag 3, `heavy` mit Ausholen über Kopf
 - [x] Tastatur für Angriffe: **F** leicht, **G** schwer (zusätzlich zu Maus und Gamepad)

@@ -275,8 +275,12 @@ export class FigureRig {
       [this.legR, this.kneeR, this.ankleR],
     ] as const;
     for (const [leg, knee, ankle] of legs) {
-      p.box(leg, [0.2, legPart, 0.22], m.legs, [0, -legPart / 2, 0]);
-      p.box(knee, [0.17, legPart, 0.19], m.legs, [0, -legPart / 2, 0]);
+      // Oberschenkel und Unterschenkel als runde Zylinder, Hüfte, Knie und Wade als Kugeln.
+      p.sphere(leg, 0.11, m.legs, [0, 0, 0]);
+      p.cylinder(leg, 0.11, 0.095, legPart, m.legs, [0, -legPart / 2, 0]);
+      p.sphere(knee, 0.095, m.legs, [0, 0, 0]);
+      p.cylinder(knee, 0.09, 0.07, legPart, m.legs, [0, -legPart / 2, 0]);
+      p.sphere(knee, 0.11, m.legs, [0, -legPart * 0.4, 0]);
       p.box(ankle, [0.2, 0.1, heelZ - toeZ], m.sandals, [0, 0.05 - soleDrop, (heelZ + toeZ) / 2]);
     }
   }

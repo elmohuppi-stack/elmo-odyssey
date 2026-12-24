@@ -145,7 +145,8 @@ export class EquipmentVisuals {
   /** Beinschiene über dem Unterschenkel. */
   /** Beinschiene am Knie-Gelenk; `centerY` und `height` in Metern relativ zum Knie. */
   greave(knee: THREE.Object3D, centerY: number, height: number): void {
-    this.p.box(knee, [0.2, height, 0.22], this.m.metal, [0, centerY, 0]);
+    // Rundes Schienenrohr um den Unterschenkel.
+    this.p.cylinder(knee, 0.11, 0.095, height, this.m.metal, [0, centerY, 0]);
   }
 
   /** Waffe in der rechten Hand. Steht in Ruhe leicht nach vorn geneigt. */

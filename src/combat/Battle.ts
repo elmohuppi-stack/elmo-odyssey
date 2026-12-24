@@ -66,6 +66,8 @@ export interface BattleDependencies {
 }
 
 const DEATH_SECONDS = 2;
+/** Anzeigezeit der Meldung „Parade“ und „Geblockt“ (s, Echtzeit). */
+const NOTE_SECONDS = 0.7;
 /** Schweif beginnt so lange vor dem Treffer (s). */
 const TRAIL_LEAD = 0.1;
 
@@ -84,6 +86,7 @@ export class Battle {
   /** Feder für den Spieler: Stöße durch Treffer, Block und Parade. */
   private readonly playerSpring: HitSpring;
   private deathLeft = 0;
+  private note = { text: '', seconds: 0 };
   private readonly buffer: InputBuffer;
   private readonly motion: PlayerMotion;
   /** Laufender Schritt nach vorn: Richtung und Strecke, beim Angriffsbeginn festgelegt. */
@@ -206,7 +209,15 @@ export class Battle {
     this.effects.update(rawSeconds);
     this.playerSpring.update(rawSeconds);
     this.updateDeath(rawSeconds);
-    this.hud.update(hudSnapshot(this.playerCombat, this.combat, this.deps.project));
+    this.note.seconds = Math.max(0, this.note.seconds - rawSeconds);
+    const snapshot = hudSnapshot(this.playerCombat, this.combat, this.deps.project);
+    const note = this.note.seconds > 0 ? this.note.text : null;
+    this.hud.update({ ...snapshot, message: snapshot.message ?? note });
+  }
+
+  /** Kurze Meldung in der Mitte, damit der Spieler sieht, ob Parade oder Block gewirkt haben. */
+  private showNote(text: string): void {
+    this.note = { text, seconds: NOTE_SECONDS };
   }
 
   /** Clip für die Spielerfigur, wenn der Kampf einen verlangt. `null` = Bewegungszustand gilt. */
@@ -231,6 +242,8 @@ export class Battle {
     kind: 'hit' | 'blocked' | 'parried',
     push: { readonly x: number; readonly z: number },
   ): void {
+    if (kind === 'parried') this.showNote('Parade');
+    if (kind === 'blocked') this.showNote('Geblockt');
     const p = this.deps.player.centers.current;
     this.playerSpring.trigger(
       hitPeak(hitFrame(push, this.deps.player.facingYaw), this.deps.animations.hitReaction),

@@ -146,12 +146,11 @@ export class PauseMenu {
     const title = document.createElement('h2');
     title.textContent = 'Pause';
 
-    const hub = document.createElement('a');
-    hub.className = 'menu-link';
-    hub.href = HUB_URL;
-    hub.target = '_blank';
-    hub.rel = 'noopener noreferrer';
-    hub.textContent = 'Spieleübersicht ↗';
+    // Gleicher Tab: die Spieleübersicht ersetzt das Spiel.
+    const hub = this.button('Spieleübersicht', () => {
+      location.href = HUB_URL;
+    });
+    hub.className = 'menu-hub';
 
     header.append(title, hub);
     return header;
