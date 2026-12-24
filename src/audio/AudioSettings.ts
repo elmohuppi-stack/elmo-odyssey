@@ -7,29 +7,31 @@ export type SoundSettings = Readonly<Record<SoundKey, boolean>>;
 export const SOUND_KEYS: readonly SoundKey[] = [...SOUND_GROUPS, 'music'];
 export const STORAGE_KEY = 'pelagos.sound';
 
-export const ALL_ON: SoundSettings = {
+/** Standard: alle Klänge an, die Musik aus. */
+export const DEFAULT_SETTINGS: SoundSettings = {
   swing: true,
   dodge: true,
   impact: true,
   guard: true,
   fall: true,
-  music: true,
+  music: false,
 };
 
-/** Liest die Schalter. Fehlt etwas oder ist es kaputt, bleibt es an. */
+/** Liest die Schalter. Fehlt etwas oder ist es kaputt, gilt der Standard. */
 export function parseSoundSettings(raw: string | null): SoundSettings {
-  if (raw === null) return ALL_ON;
+  if (raw === null) return DEFAULT_SETTINGS;
   let data: unknown;
   try {
     data = JSON.parse(raw);
   } catch {
-    return ALL_ON;
+    return DEFAULT_SETTINGS;
   }
-  if (typeof data !== 'object' || data === null) return ALL_ON;
+  if (typeof data !== 'object' || data === null) return DEFAULT_SETTINGS;
   const record = data as Record<string, unknown>;
   const result: Partial<Record<SoundKey, boolean>> = {};
   for (const key of SOUND_KEYS) {
-    result[key] = record[key] !== false;
+    const value = record[key];
+    result[key] = typeof value === 'boolean' ? value : DEFAULT_SETTINGS[key];
   }
   return result as SoundSettings;
 }
@@ -48,11 +50,11 @@ export function browserStorage(): Storage | null {
 }
 
 export function loadSoundSettings(storage: Storage | null = browserStorage()): SoundSettings {
-  if (!storage) return ALL_ON;
+  if (!storage) return DEFAULT_SETTINGS;
   try {
     return parseSoundSettings(storage.getItem(STORAGE_KEY));
   } catch {
-    return ALL_ON;
+    return DEFAULT_SETTINGS;
   }
 }
 

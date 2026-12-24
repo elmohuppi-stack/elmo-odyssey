@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { loadAudio } from '../../src/data/audioData';
 import {
-  ALL_ON,
+  DEFAULT_SETTINGS,
   STORAGE_KEY,
   loadSoundSettings,
   parseSoundSettings,
@@ -21,31 +21,32 @@ function fakeStorage(initial: Record<string, string> = {}): Storage {
 }
 
 describe('Ton-Einstellungen', () => {
-  it('sind ohne Eintrag alle an', () => {
-    expect(loadSoundSettings(fakeStorage())).toEqual(ALL_ON);
-    expect(parseSoundSettings('kaputt{')).toEqual(ALL_ON);
-    expect(parseSoundSettings('42')).toEqual(ALL_ON);
+  it('sind ohne Eintrag: Klänge an, Musik aus', () => {
+    expect(loadSoundSettings(fakeStorage())).toEqual(DEFAULT_SETTINGS);
+    expect(parseSoundSettings('kaputt{')).toEqual(DEFAULT_SETTINGS);
+    expect(parseSoundSettings('42')).toEqual(DEFAULT_SETTINGS);
   });
 
   it('übernehmen einzelne Schalter aus dem Speicher, fehlende bleiben an', () => {
-    const storage = fakeStorage({ [STORAGE_KEY]: JSON.stringify({ music: false, swing: false }) });
+    const storage = fakeStorage({ [STORAGE_KEY]: JSON.stringify({ swing: false }) });
     const settings = loadSoundSettings(storage);
     expect(settings.music).toBe(false);
     expect(settings.swing).toBe(false);
     expect(settings.impact).toBe(true);
+    expect(parseSoundSettings(JSON.stringify({ music: true })).music).toBe(true);
   });
 
   it('werden gespeichert und wieder gelesen', () => {
     const storage = fakeStorage();
-    const off = withSetting(ALL_ON, 'guard', false);
+    const off = withSetting(DEFAULT_SETTINGS, 'guard', false);
     saveSoundSettings(off, storage);
     expect(loadSoundSettings(storage)).toEqual(off);
   });
 
   it('ohne Speicher gelten sie nur für die Sitzung', () => {
-    expect(loadSoundSettings(null)).toEqual(ALL_ON);
+    expect(loadSoundSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(() => {
-      saveSoundSettings(ALL_ON, null);
+      saveSoundSettings(DEFAULT_SETTINGS, null);
     }).not.toThrow();
   });
 });
