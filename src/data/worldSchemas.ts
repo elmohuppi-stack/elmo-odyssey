@@ -257,6 +257,8 @@ export const IslandSchema = z.object({
         y: z.number().optional(),
         /** Nur schwimmend zu erreichen. */
         byWater: z.boolean().optional(),
+        /** Ankunft bei Schnellreise und `?ort=`, wenn die Mitte des Orts bewacht ist. */
+        start: z.object({ x: z.number(), z: z.number() }).optional(),
         /** Aussichtspunkt: Standfläche, von der aus die Kamerafahrt startet. */
         vista: z.object({ x: z.number(), y: z.number(), z: z.number() }).optional(),
       }),

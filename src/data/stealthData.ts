@@ -38,6 +38,8 @@ export const StealthConfigSchema = z.object({
     lookSeconds: Positive,
   }),
   sight: z.object({
+    /** Im Versteck sieht man den Spieler erst aus dieser Nähe. */
+    hiddenRange: Positive,
     coneDeg: Positive,
     range: Positive,
     /** Bis hierher füllt sich die Erkennung in `nearSeconds`, am Rand in `farSeconds`. */

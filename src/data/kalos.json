@@ -294,7 +294,11 @@
       "name": "Wachposten",
       "x": -10,
       "z": -52,
-      "radius": 22
+      "radius": 22,
+      "start": {
+        "x": -10,
+        "z": -18
+      }
     },
     {
       "id": "temple",
@@ -987,8 +991,8 @@
   "hideouts": [
     {
       "x": -13.5,
-      "z": -43,
-      "radius": 1.7,
+      "z": -44.5,
+      "radius": 1.4,
       "kind": "grass"
     },
     {

@@ -26,6 +26,37 @@ describe('Verstecke', () => {
     expect(hiding.hidden).toBe(true);
   });
 
+  it('liegt abseits der Patrouillenwege', () => {
+    const { hiddenRange } = loadStealth().sight;
+    for (const { patrol } of island.posts.enemies) {
+      if (!patrol) continue;
+      const points = patrol.map(([x, z]) => ({ x, z }));
+      points.forEach((a, i) => {
+        const b = points[(i + 1) % points.length] ?? a;
+        for (const h of island.hideouts) {
+          const length = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+          const along = ((h.x - a.x) * (b.x - a.x) + (h.z - a.z) * (b.z - a.z)) / length ** 2;
+          const t = Math.min(1, Math.max(0, along));
+          const gap = Math.hypot(a.x + (b.x - a.x) * t - h.x, a.z + (b.z - a.z) * t - h.z);
+          expect(gap - h.radius, `${String(h.x)}, ${String(h.z)}`).toBeGreaterThanOrEqual(
+            hiddenRange,
+          );
+        }
+      });
+    }
+  });
+
+  it('setzt niemanden in Sichtweite der Wachen ab', () => {
+    const { range } = loadStealth().sight;
+    const start = island.places.find((p) => p.id === 'fort')?.start;
+    expect(start).toBeDefined();
+    for (const post of island.posts.enemies) {
+      for (const [x, z] of post.patrol ?? [[post.x, post.z] as const]) {
+        expect(Math.hypot(x - (start?.x ?? 0), z - (start?.z ?? 0))).toBeGreaterThan(range);
+      }
+    }
+  });
+
   it('liegt auf der Insel erreichbar und an jedem Zugang des Wachpostens', () => {
     const grid = new NavGrid(layout.terrain, layout.solidBoxes(), loadStealth().nav);
     for (const hideout of island.hideouts) {

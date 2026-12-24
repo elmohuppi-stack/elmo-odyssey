@@ -115,7 +115,7 @@ function kalosLevel(
     z,
   });
   const place = island.places.find(({ id }) => id === startPlace);
-  const start = place ?? island.spawn;
+  const start = place?.start ?? place ?? island.spawn;
   const spawn = above(start.x, start.z, place?.y);
   const posts = island.posts.enemies.map((post, i) => ({
     key: `${post.type}-${String(i)}`,
@@ -134,10 +134,10 @@ function kalosLevel(
     stealth: new StealthSystem(stealth, island.hideouts),
     explore: {
       config: loadExploration(),
-      places: island.places.map((p) => ({
-        ...p,
-        arrive: { x: p.x, y: p.y ?? layout.ground(p.x, p.z).y, z: p.z },
-      })),
+      places: island.places.map((p) => {
+        const { x, z } = p.start ?? p;
+        return { ...p, arrive: { x, y: p.y ?? layout.ground(x, z).y, z } };
+      }),
       climbs: layout.climbs,
       portals: grottoPortals(grotto),
       map: drawMap(layout.terrain, island, layout.buildings),

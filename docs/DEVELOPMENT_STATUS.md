@@ -239,6 +239,12 @@ Zum Testen startet `?modus=kalos&ort=…` an einem Ort: `beach`, `village`, `doc
 - [ ] Offen: Spielgefühl und Werte (Mensch). Nicht im Browser gezielt geprüft: Ruf an andere, Rückkehr zum Posten, Pfeil hinter der Kamera
 - [ ] `Enemy.ts` (413 Zeilen) und `CombatSystem.ts` (rund 400) sind an der Grenze; vor K4 aufteilen
 
+### Rückmeldung zum Spieltest (24.12.2026)
+- [x] Sofort angegriffen: `?ort=fort` setzte mitten zwischen die Wachen. Ankunft (auch Schnellreise) liegt jetzt vor dem Haupttor (`places[].start`)
+- [x] Gras am Haupttor lag am Patrouillenweg, verschoben; Test hält Verstecke abseits der Wege. Auf `main`
+- [ ] Laufen und Schleichen sehen seltsam aus (Laufen: KayKit-Bewegung für andere Proportionen, vermutet; Schleichen: 4 eigene Posen)
+- [ ] Wachen passen stilistisch nicht zur Spielfigur. Vorschlag: aus der Spielfigur in Blender ableiten, Bewegungen aus der Universal Animation Library (CC0); Entscheidung offen
+
 ## Offene Entscheidungen
 - [x] E1 Klötzchen-Look bestätigen: ja, griechische Krieger im Spielzeug-Look mit Gesichtern und Ausrüstung (19.12.2026, [specs/ART_PASS.md](specs/ART_PASS.md))
 - [ ] E2 Endgültiger Titel (bis Release)

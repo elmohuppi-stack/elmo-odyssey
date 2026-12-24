@@ -16,6 +16,7 @@
     "lookSeconds": 4
   },
   "sight": {
+    "hiddenRange": 2,
     "coneDeg": 110,
     "range": 20,
     "nearDistance": 3,

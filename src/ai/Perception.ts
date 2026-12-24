@@ -27,9 +27,6 @@ export interface Sight {
 
 export const UNSEEN: Sight = { visible: false, rate: 0 };
 
-/** Im Versteck sieht man den Spieler erst aus dieser Nähe. */
-const HIDDEN_RANGE = 2;
-
 /** Sieht die Wache den Spieler? `allRound` gilt im Kampf: Dann zählt der Blickkegel nicht. */
 export function see(
   rules: SightRules,
@@ -43,7 +40,7 @@ export function see(
   const dz = quarry.center.z - center.z;
   const distance = Math.hypot(dx, dz);
   let range = rules.range * (quarry.crouched ? rules.crouchRange : 1);
-  if (quarry.hidden) range = HIDDEN_RANGE;
+  if (quarry.hidden) range = rules.hiddenRange;
   if (distance > range) return UNSEEN;
 
   const half = (rules.coneDeg * Math.PI) / 360;
