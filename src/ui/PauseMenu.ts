@@ -70,7 +70,7 @@ export class PauseMenu {
 
     this.hint = document.createElement('div');
     this.hint.className = 'menu-hint';
-    this.hint.textContent = 'H zeigt alle Tasten, Esc öffnet das Menü. E weicht aus, Q pariert.';
+    this.hint.textContent = 'H zeigt alle Tasten, Esc öffnet das Menü. Leertaste weicht Gegnern aus, Q pariert.';
     parent.appendChild(this.hint);
   }
 

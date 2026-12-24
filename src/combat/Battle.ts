@@ -138,6 +138,13 @@ export class Battle {
     this.stealthHud = new StealthHud(deps.hudParent);
   }
 
+  /** Ein aufmerksamer Gegner ist so nah, dass die Leertaste ausweicht statt zu springen. */
+  get enemyNear(): boolean {
+    if (this.deps.player.disarmed) return false;
+    const range = this.deps.combat.player.stance.range;
+    return this.combat.target(range, { x: 0, z: 0 })?.engaged === true;
+  }
+
   /** Merkt eine Kampftaste vor. Sie wirkt im nächsten Simulationsschritt, der nicht eingefroren ist. */
   queue(action: CombatAction): void {
     if (this.deps.player.disarmed) return;

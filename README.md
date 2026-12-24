@@ -55,11 +55,12 @@ Danach http://localhost:5173 öffnen. Weitere Befehle (Tests, Build, Asset-Pipel
 | Aktion | Taste |
 |---|---|
 | Bewegen / Kamera | WASD / Maus |
-| Leichter / schwerer Angriff | LMB / RMB |
-| Parieren / Blocken | Q tippen / halten |
+| Leichter / schwerer Angriff | LMB oder F / halten oder G |
+| Parieren / Blocken | Q oder RMB tippen / halten |
 | Ausweichen / Springen | Leertaste |
 | Sprinten / Ducken | Shift / C |
-| Interagieren / Attentat | E |
+| Waffe ziehen / wegstecken | R |
+| Benutzen | E |
 | Fähigkeiten | 1–4 |
 
 Vollständige Belegung inkl. Gamepad: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md) §3.

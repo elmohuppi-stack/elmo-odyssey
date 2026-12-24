@@ -1,4 +1,5 @@
 import type { CameraPose } from '../camera/OrbitCamera';
+import { HoldAttack } from '../input/HoldAttack';
 import { aiSnapshot, guardSummary } from '../combat/hudSnapshot';
 import { Exploration, type ExploreData } from './Exploration';
 import { createParts, type GameData, type GameOptions, type GameParts } from './createParts';
@@ -316,6 +317,8 @@ export class Game {
     return { x: c.x, y: c.y - halfTotal, z: c.z };
   }
 
+  private readonly holdAttack = new HoldAttack();
+
   /** Tasten für Debug-Aktionen, Sprung und Kampf. Sprung und Kampf werden bis zum nächsten Schritt gepuffert. */
   private handleActions(): void {
     const { input, overlay, battle } = this.parts;
@@ -326,9 +329,14 @@ export class Game {
     if (input.pressed('debugOverlay')) overlay.toggle();
     if (input.pressed('debugPause')) this.setPaused(!this.time.paused);
     if (input.pressed('debugStep')) this.singleStep();
-    if (input.pressed('jump') && !this.exploration?.tryClimb()) this.jumpQueued = true;
+    // Leertaste: erst klettern, mit Gegner in der Nähe ausweichen, sonst springen.
+    if (input.pressed('jump') && !this.exploration?.tryClimb()) {
+      if (battle.enemyNear) battle.queue('dodge');
+      else this.jumpQueued = true;
+    }
     this.crouch.update(input.pressed('crouch'), input.pressed('jump') || input.isDown('sprint'));
-    if (input.pressed('attack')) battle.queue('light');
+    const strike = this.holdAttack.update(input.isDown('attack'), performance.now());
+    if (strike) battle.queue(strike);
     if (input.pressed('heavyAttack')) battle.queue('heavy');
     if (input.pressed('dodge')) battle.queue('dodge');
     if (input.pressed('guard')) battle.queue('parry');
