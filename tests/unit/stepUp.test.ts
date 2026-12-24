@@ -46,11 +46,11 @@ async function climbs(rise: number): Promise<string> {
 }
 
 describe('Stufen ohne Sprung', () => {
-  it.each([0.16, 0.32])('steigt Stufen von %f m aus jedem Winkel', async (rise) => {
+  it.each([0.16, 0.32, 0.48])('steigt Stufen von %f m aus jedem Winkel', async (rise) => {
     expect(await climbs(rise)).toBe('12/12');
   });
 
-  it('bleibt vor 0,5 m stehen', async () => {
-    expect(await climbs(0.5)).toBe('0/12');
+  it('bleibt vor 0,64 m stehen', async () => {
+    expect(await climbs(0.64)).toBe('0/12');
   });
 });

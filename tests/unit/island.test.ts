@@ -17,8 +17,8 @@ const look = loadLookConfig();
 const layout = new IslandLayout(island, structures, bricks, look.props.types);
 const { terrain } = layout;
 
-/** Schritt ohne Sprung: höchstens zwei Platten (Autostep der Figur, player.json). */
-const MAX_STEP = 2;
+/** Schritt ohne Sprung: höchstens drei Platten (ein Baustein) (Autostep der Figur, player.json). */
+const MAX_STEP = 3;
 const HEADROOM = 1.8;
 const RADIUS = 0.35;
 
@@ -120,6 +120,28 @@ describe('Kalos-Strand', () => {
       }
     }
     expect(uneven).toEqual([]);
+  });
+
+  it('lässt außer in den Randbergen keinen Hügel höher als einen Schritt steigen', () => {
+    const { rim } = island.terrain;
+    const inner = (ix: number, iz: number): boolean =>
+      terrain.half - Math.max(Math.abs(terrain.toWorld(ix)), -terrain.toWorld(iz)) >= rim.width &&
+      island.terrain.hills.some(
+        (h) => Math.hypot(terrain.toWorld(ix) - h.x, terrain.toWorld(iz) - h.z) < h.radius,
+      );
+    let steep = 0;
+    for (let iz = 0; iz < terrain.cells - 1; iz++) {
+      for (let ix = 0; ix < terrain.cells - 1; ix++) {
+        for (const [nx, nz] of [
+          [ix + 1, iz],
+          [ix, iz + 1],
+        ] as const) {
+          if (!inner(ix, iz) || !inner(nx, nz)) continue;
+          if (Math.abs(terrain.level(nx, nz) - terrain.level(ix, iz)) > MAX_STEP) steep += 1;
+        }
+      }
+    }
+    expect(steep).toBe(0);
   });
 
   it('stellt Gegner-Posten auf erreichbaren Boden', () => {

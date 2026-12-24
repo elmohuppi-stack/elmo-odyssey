@@ -212,6 +212,8 @@ export const TerrainSchema = z.object({
     z.object({ x: z.number(), z: z.number(), half: z.tuple([Positive, Positive]) }),
   ),
   sandBelow: z.number(),
+  /** Größter Höhenunterschied zum Nachbarn in Platten, außer in den Randbergen. */
+  maxRise: Count.positive(),
   /** Höhenunterschied zum Nachbarn in Platten, ab dem die Kante Fels ist. */
   rockFrom: Count,
   /** Anteil der Zellen über einer Felskante, deren Oberseite auch Fels ist. */

@@ -3,7 +3,7 @@
     "nodesPerCell": 2,
     "agentRadius": 0.35,
     "headroom": 1.8,
-    "maxStepPlates": 2,
+    "maxStepPlates": 3,
     "maxDropPlates": 4,
     "maxExpansions": 6000,
     "replanSeconds": 0.5,

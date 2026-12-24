@@ -11,8 +11,8 @@
   "swim": { "depth": 1.15, "speed": 2.6, "sprintSpeed": 3.8, "buoyancy": 5, "lookAhead": 0.8 },
   "controller": {
     "offset": 0.02,
-    "stepHeight": 0.35,
-    "stepMinWidth": 0.2,
+    "stepHeight": 0.48,
+    "stepMinWidth": 0.3,
     "maxSlopeClimbDeg": 40,
     "minSlopeSlideDeg": 50,
     "snapToGround": 0.3

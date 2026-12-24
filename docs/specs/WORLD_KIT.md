@@ -29,8 +29,8 @@ Nicht in W1: Dorfbewohner, Patrouillen und Wegfindung (Phase 3), Häuser von inn
 
 ## 4. Gelände
 
-- Raster: Zelle 1,6 m, Höhenstufe („Platte“) 0,16 m = ein Drittel eines Bausteins. Die Figur steigt bis zu zwei Platten ohne Sprung.
-- Höhe = Küstenprofil (Abstand zur Küstenlinie) + Hügel + Rauschen; Hügel und Rand steigen in Absätzen (`terraces`); danach **Wege** (Höhe je Wegpunkt) und **Plätze** (ebene Flächen), dann Runden auf Platten.
+- Raster: Zelle 1,6 m, Höhenstufe („Platte“) 0,16 m = ein Drittel eines Bausteins. Die Figur steigt bis zu drei Platten (ein Baustein) ohne Sprung.
+- Höhe = Küstenprofil (Abstand zur Küstenlinie) + Hügel + Rauschen; Hügel und Rand steigen in Absätzen (`terraces`); danach **Wege** (Höhe je Wegpunkt) und **Plätze** (ebene Flächen), dann Runden auf Platten. Zuletzt werden auf Hügeln (innerhalb ihres Radius) Zellen gesenkt, bis keine mehr als `maxRise` Platten über einem Nachbarn liegt: jeder Hang ist ohne Sprung begehbar. Küste und Randberge sind ausgenommen. Steile Hügel werden dadurch niedriger.
 - Oberfläche je Zelle: Weg, Platz, Fels (über einer Kante), Sand (niedrig), Gras. Farben je Oberfläche in den Daten.
 - Meeresspiegel ist y = 0. Über tiefem Wasser sperrt eine unsichtbare Barriere die Gegner; die Figur schwimmt (§10). Die Kamera ignoriert Sperren.
 - Kollision: gleich hohe Zellen werden zu großen Quadern zusammengefasst. Kein Heightfield, weil die Darstellung Stufen hat.

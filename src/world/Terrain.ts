@@ -30,7 +30,48 @@ export class Terrain {
         forced.push(surface);
       }
     }
+    this.limitRise();
     this.kinds = forced.map((surface, i) => this.classify(i, surface));
+  }
+
+  /**
+   * Senkt Zellen auf Hügeln, bis keine mehr als `maxRise` Platten über einem Nachbarn liegt, damit
+   * jeder Hang ohne Sprung begehbar ist. Küste und Randberge bleiben, wie sie sind.
+   */
+  private limitRise(): void {
+    const { cells, levels } = this;
+    const { maxRise, rim } = this.config;
+    const count = cells * cells;
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (let i = 0; i < count * 2; i++) {
+        // Abwechselnd vorwärts und rückwärts, damit sich die Grenze schnell ausbreitet.
+        const index = i < count ? i : count * 2 - 1 - i;
+        const ix = index % cells;
+        const iz = Math.floor(index / cells);
+        const toRim = this.half - Math.max(Math.abs(this.toWorld(ix)), -this.toWorld(iz));
+        if (toRim < rim.width || !this.onHill(ix, iz)) continue;
+        const limit =
+          maxRise +
+          Math.min(
+            this.level(ix + 1, iz),
+            this.level(ix - 1, iz),
+            this.level(ix, iz + 1),
+            this.level(ix, iz - 1),
+          );
+        if ((levels[index] ?? 0) > limit) {
+          levels[index] = limit;
+          changed = true;
+        }
+      }
+    }
+  }
+
+  private onHill(ix: number, iz: number): boolean {
+    const x = this.toWorld(ix);
+    const z = this.toWorld(iz);
+    return this.config.hills.some((h) => Math.hypot(x - h.x, z - h.z) < h.radius);
   }
 
   /** Mitte einer Zelle in Metern. */

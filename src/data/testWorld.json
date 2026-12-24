@@ -57,9 +57,9 @@
       "color": "#d9c9a0"
     },
     {
-      "id": "ledge_05",
-      "center": [-16, 0.25, -2],
-      "halfExtents": [1.5, 0.25, 1.5],
+      "id": "ledge_065",
+      "center": [-16, 0.325, -2],
+      "halfExtents": [1.5, 0.325, 1.5],
       "color": "#d9c9a0"
     },
     {

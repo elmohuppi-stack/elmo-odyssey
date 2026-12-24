@@ -3,6 +3,12 @@
 Letzte Aktualisierung: 24.12.2026
 
 ## Aktuelle Phase
+**Hügel zu Fuß begehbar** (24.12.2026, nach dem Urteil, die Stufen erschwerten das Gehen):
+- Auf Hügeln liegt kein Feld mehr als 3 Platten (0,48 m) über einem Nachbarn (`kalos.json` → `terrain.maxRise`, `Terrain.limitRise`). Küste und Randberge bleiben Sperren.
+- Figur und Wachen steigen 0,48 m ohne Sprung (`player.json` `stepHeight` 0,48, `stepMinWidth` 0,3; `stealth.json` `maxStepPlates` 3). Niedrige Sockel von einem Baustein sind damit auch begehbar.
+- Folge: steile Gipfel sind niedriger (Aussichtshügel 25 → 19 m, Nordost-Hügel 34 → 27 m). Schrein-Platz auf 17,5 m gesetzt.
+- Offen: vom Menschen spielen; einzelne gerade Anläufe auf Hügel enden noch an einem Hindernis (3 von 37 in der Messung, Ursache nicht geprüft).
+
 **Waffen ziehen, griechischer Bart, Startbildschirm** (24.12.2026, auf Wunsch des Auftraggebers):
 - `T` (Steuerkreuz oben) zieht oder verstaut Schwert und Schild; verstaut hängt das Schwert an der Hüfte, der Schild auf dem Rücken. Angriff oder Block ziehen sofort. Start verstaut; beim Klettern und Schwimmen sind die Hände frei.
 - Bart kürzer, klein gelockt, schmaler Schnurrbart (`greek_beard` in `tools/blender/figure_head.py`); Wachen unverändert.

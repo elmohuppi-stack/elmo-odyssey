@@ -48,8 +48,8 @@ Alle Werte stehen in `src/data/player.json` und werden mit Zod validiert. Keine 
 | `jumpHeight` | 1,3 m | Sprunghöhe; Anfangsgeschwindigkeit = √(2·g·h) |
 | `coyoteTime` | 0,12 s | Sprung noch kurz nach Verlassen einer Kante erlaubt |
 | `jumpBufferTime` | 0,12 s | Sprungtaste kurz vor der Landung wird gespeichert |
-| `stepHeight` | 0,35 m | Automatisch überstiegene Stufen (Autostep) |
-| `stepMinWidth` | 0,2 m | Mindestbreite der Stufenkante |
+| `stepHeight` | 0,48 m | Automatisch überstiegene Stufen (Autostep) |
+| `stepMinWidth` | 0,3 m | Mindestbreite der Stufenkante |
 | `maxSlopeClimbDeg` | 40° | Steigung, die begehbar ist |
 | `minSlopeSlideDeg` | 50° | Ab dieser Steigung rutscht die Figur |
 | `snapToGround` | 0,3 m | Zieht die Figur auf Rampen am Boden |
@@ -158,14 +158,14 @@ Die Testwelt ist ein Datensatz in `src/data/testWorld.json`:
 - Mauer 2 m hoch (nicht überwindbar, Kamera-Test).
 - Gang 1,2 m breit, 10 m lang, 2,5 m hoch.
 - Vier Säulen (Radius 0,5 m).
-- Eine Stufe 0,5 m hoch (über Sprung erreichbar, nicht über Autostep).
+- Eine Stufe 0,65 m hoch (über Sprung erreichbar, nicht über Autostep).
 
 ## 9. Abnahme
 
 | Kriterium | Prüfung |
 |---|---|
 | Steuerung präzise | Figur erreicht Ziele in der Testwelt, Bewegung ohne Stocken (Tastatur, Gamepad) |
-| Rampen und Treppen | Rampe und Treppe werden ohne Sprung begangen, Stufe 0,5 m nur per Sprung |
+| Rampen und Treppen | Rampe und Treppe werden ohne Sprung begangen, Stufe 0,65 m nur per Sprung |
 | Kamera schneidet keine Wände | Kamera wird vor der Mauer und in engen Gängen abgefangen |
 | Sprungtiming | Coyote-Time und Sprungpuffer sind per Unit-Test geprüft |
 | Technik | 60 FPS im Testbrowser (Ziel-Hardware-Messung folgt in Phase 4) |

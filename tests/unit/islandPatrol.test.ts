@@ -82,8 +82,8 @@ describe('Wachen auf der Insel', () => {
 
   it('verfolgt um die Mauer des Wachpostens herum', async () => {
     // Außen an der Seitenmauer, Ziel innen im Hof.
-    const from = { x: -28, z: -55 };
-    const to = { x: -14, z: -50 };
+    const from = { x: -28, z: -50 };
+    const to = { x: -18, z: -49 };
     expect(grid.straight(from, to)).toBe(false);
     expect(findPath(grid, from, to).at(-1)).toEqual(to);
     const { physics, body, movement, route } = await guard(from, [from]);
