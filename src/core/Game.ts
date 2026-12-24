@@ -87,6 +87,7 @@ export class Game {
     this.parts.keyHelp.dispose();
     this.parts.overlay.dispose();
     this.parts.debugDraw.dispose();
+    this.parts.aiDebug.dispose();
     this.parts.figure.dispose();
     this.parts.world.dispose();
     this.parts.renderer.dispose();
@@ -118,6 +119,7 @@ export class Game {
     this.parts.battle.frame(rawSeconds);
     this.parts.world.frame(simSeconds, this.parts.player.centers.current);
     this.parts.debugDraw.update(this.parts.physics);
+    this.parts.aiDebug.update(() => this.parts.battle.combat.paths());
     this.parts.renderer.render();
     overlay.frameEnd({
       drawCalls: this.parts.renderer.drawCalls,
@@ -340,6 +342,9 @@ export class Game {
         break;
       case 'setPhysicsDebug':
         this.parts.debugDraw.visible = command.visible;
+        break;
+      case 'setAiDebug':
+        this.parts.aiDebug.visible = command.visible;
         break;
     }
   }

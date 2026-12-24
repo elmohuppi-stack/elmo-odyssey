@@ -12,7 +12,7 @@ Stand 19.12.2026 · Gilt verbindlich für alle Beiträge (Mensch und KI). Änder
 | Sprache | **TypeScript** (`strict: true`) | Gesamte Logik |
 | Build | **Vite** | Dev-Server, Build, Asset-Handling |
 | Physik | **Rapier** (`@dimforge/rapier3d-compat`, WASM) | Kollision, Character Controller, Raycasts, Trümmer |
-| Navigation | **recast-navigation-js** | Navmesh + Pfadsuche für Gegner |
+| Navigation | **eigenes Raster mit A\*** (`src/ai/`, keine Abhängigkeit) | Pfadsuche für Gegner |
 | Daten | JSON + **Zod** | Waffen, Gegner, Fähigkeiten, Quests, Beute – validiert beim Laden |
 | Audio | **Howler.js** (oder WebAudio direkt) | Sound, Musik, 3D-Positionierung |
 | UI | HTML/CSS + kleine TS-Komponenten (kein Framework im MVP) | HUD, Menüs |
@@ -79,7 +79,7 @@ elmo-odyssey/
 │   │                  Dodge.ts  Defense.ts  DamageResolver.ts  Vitals.ts  Adrenaline.ts
 │   │                  HitGeometry.ts  Director.ts  WaveTracker.ts  TimeEffects.ts
 │   ├── enemy/         Enemy.ts  EnemyBrain.ts          (Phase 2; Wahrnehmung, Navigation folgen)
-│   ├── ai/            Perception.ts  Navigation.ts  Patrol.ts  AlertSystem.ts  (später)
+│   ├── ai/            NavGrid.ts  PathFinder.ts  Navigator.ts  Patrol.ts  (Perception, Awareness, AlertSystem folgen)
 │   ├── stealth/       Stealth.ts  Assassination.ts  NoiseEvents.ts  Hiding.ts
 │   ├── world/         GameWorld.ts  ArenaWorld.ts  IslandWorld.ts  TestWorld.ts  Terrain.ts  TerrainBoxes.ts
 │   │                  levels.ts  StructureBuilder.ts  IslandLayout.ts  ChunkGrid.ts  EnemyPosts.ts  IslandPhysics.ts
@@ -167,7 +167,7 @@ Parade wird **beim Treffer** geprüft: Das Paradefenster (`Defense.parryOpen`, D
 - **EnemyBrain** = hierarchische Zustandsmaschine: oben Wachsamkeit (Patrol/Suspicious/Search/Alert/Combat), darunter im Kampf Taktik (Approach/Circle/Attack/Retreat/Flank).
 - **Perception** prüft Sicht max. 10×/s pro Gegner, Geräusche ereignisgesteuert.
 - **CombatDirector** vergibt Tokens je Frame-Takt (5 Hz), mit Rückfallverzögerung und Zufallsfehlern.
-- **Navigation:** Navmesh je Chunk-Gruppe beim Laden; Pfade gecacht; Crowd-Steering für Gruppen (recast DetourCrowd).
+- **Navigation** ([specs/STEALTH.md](specs/STEALTH.md) §10): `ai/NavGrid.ts` rastert die Insel beim Laden aus Gelände und Kollisionsquadern (mehrere Knoten je Geländezelle, eine Höhe je Knoten). `ai/PathFinder.ts` sucht per A\* und liefert bei unerreichbarem Ziel den Weg zum nächsten Punkt. `ai/Navigator.ts` hält den Weg je Gegner, `ai/Patrol.ts` die Route. Zerbrechliches sperrt Knoten, bis es zerbrochen ist. Arena und Duell haben kein Raster; dort gilt die seitliche Umgehung. Werte in `data/stealth.json`. Die Bewegung eines Gegners liegt in `enemy/EnemyMovement.ts`.
 - **LOD der KI:**
 
 | Distanz | Update |
@@ -235,7 +235,7 @@ Spezifikation: [specs/WORLD_KIT.md](specs/WORLD_KIT.md).
 1. Baupläne in `structures.json` aus Teilen (Mauer, Platte, Dach, Säule …), Insel in `<insel>.json` (Gelände, Wege, Plätze, Bauwerke, Streuung, Gegner-Posten).
 2. Zod prüft beim Laden, `validateIslandReferences` die Querverweise.
 3. Unit-Tests prüfen die Spielbarkeit: Jeder Ort ist vom Startpunkt erreichbar, Bauwerke stehen auf ebenem Grund.
-4. Navmesh folgt mit Phase 3 aus denselben Kollisionsquadern.
+4. Das Wege-Raster (§6) entsteht aus denselben Kollisionsquadern.
 
 Blender mit glTF-Import war der frühere Plan. Er bleibt möglich für Einzelstücke, ist aber nicht der Weg für das Layout: Daten sind im Repository vergleichbar, testbar und ohne Zusatzwerkzeug änderbar.
 

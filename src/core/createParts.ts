@@ -17,6 +17,7 @@ import type {
 import type { LookConfig } from '../data/lookSchemas';
 import { ActionMap } from '../input/ActionMap';
 import { InputManager } from '../input/InputManager';
+import { AiDebug } from '../debug/AiDebug';
 import { DebugOverlay } from '../debug/DebugOverlay';
 import { PauseMenu } from '../ui/PauseMenu';
 import { KeyHelp } from '../ui/KeyHelp';
@@ -80,6 +81,7 @@ export interface GameParts {
   readonly explore: ExploreData | null;
   readonly overlayParent: HTMLElement;
   readonly debugDraw: PhysicsDebugDraw;
+  readonly aiDebug: AiDebug;
   readonly overlay: DebugOverlay;
   readonly battle: Battle;
   readonly menu: PauseMenu;
@@ -142,6 +144,7 @@ export async function createParts(
     attacks: new Map(data.attacks.attacks.map((a) => [a.id, a])),
     enemyTypes: new Map(data.enemies.enemies.map((e) => [e.id, e])),
     steering: data.enemies.steering,
+    navigation: level.navigation,
     maxAttackers: data.arena.maxAttackers,
     source: level.source,
     strikeWorld: (strike) => world.strike(strike),
@@ -191,6 +194,7 @@ export async function createParts(
     explore: level.explore,
     overlayParent: options.overlayParent,
     debugDraw,
+    aiDebug: new AiDebug(renderer.scene),
     overlay,
     battle,
     menu,

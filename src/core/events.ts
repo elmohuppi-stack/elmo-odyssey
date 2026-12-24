@@ -5,6 +5,7 @@ export type DebugCommand =
   | { type: 'setTimeScale'; scale: number }
   | { type: 'resetPlayer' }
   | { type: 'setPhysicsDebug'; visible: boolean }
+  | { type: 'setAiDebug'; visible: boolean }
   | { type: 'previewClip'; clip: string | null; speed: number };
 
 export interface SimState {

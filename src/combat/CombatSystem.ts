@@ -6,6 +6,7 @@ import type { Vec3 } from '../core/math';
 import type { AttackDef, CombatConfig, EnemiesConfig, EnemyType } from '../data/combatSchemas';
 import type { AnimationsConfig, PlayerConfig } from '../data/schemas';
 import { Enemy } from '../enemy/Enemy';
+import type { EnemyDependencies } from '../enemy/enemyTypes';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { Player } from '../player/Player';
 import { CameraShake } from '../camera/CameraShake';
@@ -40,6 +41,7 @@ export interface CombatDependencies {
   readonly attacks: ReadonlyMap<string, AttackDef>;
   readonly enemyTypes: ReadonlyMap<string, EnemyType>;
   readonly steering: EnemiesConfig['steering'];
+  readonly navigation: EnemyDependencies['navigation'];
   /** Höchstzahl gleichzeitiger Angreifer. */
   readonly maxAttackers: number;
   /** Wellen oder feste Posten. */
@@ -84,7 +86,11 @@ export class CombatSystem {
     return this.enemies.filter((e) => !e.isDead).length;
   }
 
-  /** Lebende Gegner für das HUD. */
+  /** Wege der lebenden Gegner, für die Debug-Anzeige. */
+  paths(): Array<{ readonly y: number; readonly points: Enemy['path'] }> {
+    return this.enemies.filter((e) => !e.isDead).map((e) => ({ y: e.center.y, points: e.path }));
+  }
+
   /** Abstand zum nächsten lebenden Gegner, ohne Gegner unendlich. */
   nearestDistance(from: Vec3): number {
     let best = Infinity;
@@ -95,6 +101,7 @@ export class CombatSystem {
     return best;
   }
 
+  /** Lebende Gegner für das HUD. */
   enemyViews(): EnemyView[] {
     return this.enemies
       .filter((e) => !e.isDead)
@@ -200,7 +207,7 @@ export class CombatSystem {
     this.enemies = this.enemies.filter((e) => e !== enemy);
   }
 
-  private spawnEnemy({ key, typeId, center: spawn, yaw }: EnemySpawn): void {
+  private spawnEnemy({ key, typeId, center: spawn, yaw, patrol }: EnemySpawn): void {
     const type = this.deps.enemyTypes.get(typeId);
     if (!type) throw new Error(`Gegnertyp "${typeId}" fehlt`);
     // Rest eines früheren Gegners an diesem Posten.
@@ -226,10 +233,12 @@ export class CombatSystem {
         animations: this.deps.animations,
         director: this.director,
         steering: this.deps.steering,
+        navigation: this.deps.navigation,
         random: seededRandom(this.spawned * 7919),
       },
       this.spawned % 2 === 0 ? 1 : -1,
       this.deps.createEnemyFigure(typeId),
+      { points: patrol ?? [spawn], yaw: facing },
     );
     this.deps.scene.add(enemy.rig.root);
     this.enemies.push(enemy);

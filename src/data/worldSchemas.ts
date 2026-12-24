@@ -277,7 +277,16 @@ export const IslandSchema = z.object({
     /** Gegner erscheinen unter diesem Abstand zum Spieler und verschwinden über dem zweiten. */
     spawnDistance: Positive,
     despawnDistance: Positive,
-    enemies: z.array(PlacementSchema.extend({ type: Id })),
+    enemies: z.array(
+      PlacementSchema.extend({
+        type: Id,
+        /** Runde als Punkte [x, z]. Ohne Angabe steht die Wache am Posten. */
+        patrol: z
+          .array(z.tuple([z.number(), z.number()]))
+          .min(2)
+          .optional(),
+      }),
+    ),
   }),
   streaming: z.object({
     /** Radien in Chunks um den Chunk des Spielers. */

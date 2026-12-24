@@ -3,6 +3,8 @@
 Letzte Aktualisierung: 24.12.2026
 
 ## Aktuelle Phase
+**Phase 3 – KI & Stealth** (seit 24.12.2026, [specs/STEALTH.md](specs/STEALTH.md) freigegeben): Schritt **K1 (Wegfindung und Patrouillen)** ist umgesetzt und auf `main` (deployt automatisch). Als Nächstes K2 (Sicht, Gehör, Anzeige).
+
 **Gesicht der Spielfigur überarbeitet** (24.12.2026, nach dem Urteil „noch nicht so nett wie in der Vorlage“): rundere offene Augen mit feinem Lidstrich, gerade entspannte Brauen, rundere Nase, geschlossenes Lächeln, höher ansetzender Bart, kürzere untere Gesichtshälfte (`tools/blender/figure_head.py`). Auf `main` (deployt automatisch).
 
 **Neue Spielfigur** (24.12.2026): in Blender modellierter Krieger mit Bart ersetzt die Klötzchenfigur des Spielers; auf `main` (deployt automatisch). Spezifikation: [specs/HERO_FIGURE.md](specs/HERO_FIGURE.md)
@@ -221,6 +223,13 @@ Zum Testen startet `?modus=kalos&ort=…` an einem Ort: `beach`, `village`, `doc
 - [x] 273 Tests, Lint und Build grün; Posen (Lauf, Sprung, Angriff, Ausweichen, Liegen) und Arena im Browser angesehen, keine Konsolenfehler
 - [ ] Offen: Wirkung beim Spielen (Mensch); Gegner sind noch Klötzchenfiguren; Schwert und Schild passen stilistisch noch nicht; Helm und Umhang fehlen
 
+### Phase 3, Schritt K1: Wegfindung und Patrouillen
+- [x] Eigenes Raster mit 0,8 m Knotenabstand und A* (`src/ai/`, keine neue Abhängigkeit); Tore, Kisten und Amphoren sperren, bis sie zerbrochen sind
+- [x] Gegner auf der Insel gehen um Mauern statt geradeaus; zwei Wachen am Wachposten drehen Runden (`kalos.json` → `patrol`), alle anderen schauen sich am Posten um
+- [x] F1 → „KI-Wege“ zeigt die Wege. `enemy/Enemy.ts` aufgeteilt (`EnemyMovement`, `EnemyRoute`, `enemyTypes`)
+- [x] 285 Tests grün, darunter beide Runden und eine Verfolgung um die Mauer in der echten Physik; Lint grün. Im Browser: Wachen gehen und verfolgen, keine Konsolenfehler
+- [ ] Offen: Erkennung ist noch die alte (14 m, auch durch Wände) bis K2; Spielgefühl (Mensch). Am Wachposten mit F1-Anzeige 301 Draw Calls (Budget < 300), Vergleich ohne K1 nicht gemessen
+
 ## Offene Entscheidungen
 - [x] E1 Klötzchen-Look bestätigen: ja, griechische Krieger im Spielzeug-Look mit Gesichtern und Ausrüstung (19.12.2026, [specs/ART_PASS.md](specs/ART_PASS.md))
 - [ ] E2 Endgültiger Titel (bis Release)
@@ -231,7 +240,7 @@ Zum Testen startet `?modus=kalos&ort=…` an einem Ort: `beach`, `village`, `doc
 ## Nächste Aufgaben
 - [ ] Kalos-Strand spielen (`?modus=kalos`): Größe, Wege, Dichte, Klettern, Schwimmen, Grotte, Tore, Bildrate
 - [x] W1 bis W4 committet und nach `main` gepusht (24.12.2026)
-- [ ] Phase 3 (KI & Stealth) spezifizieren, erst auf Auftrag
+- [ ] Phase 3 ([specs/STEALTH.md](specs/STEALTH.md)): K1 umgesetzt, K2 bis K6 offen; nach K3 spielen und entscheiden
 - [ ] Phase 2 abnehmen: Playtest mit 5 Testern (Parieren, Ausweichen, Gruppe, Gefühl), 60 FPS mit 8 Gegnern messen
 - [ ] Phase 2 committen und pushen (auf Wunsch)
 - [ ] Optik-Runde: FPS vorher/nachher auf Zielhardware notieren, optional O5 HUD-Look; siehe [specs/ART_PASS.md](specs/ART_PASS.md)

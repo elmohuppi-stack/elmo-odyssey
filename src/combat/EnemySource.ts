@@ -9,6 +9,8 @@ export interface EnemySpawn {
   readonly center: Vec3;
   /** Blickrichtung. Ohne Angabe: zum Spieler. */
   readonly yaw?: number;
+  /** Route. Ohne Angabe: Standposten am Startpunkt. */
+  readonly patrol?: ReadonlyArray<{ readonly x: number; readonly z: number }>;
 }
 
 export interface EnemyOrders {

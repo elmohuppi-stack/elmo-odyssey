@@ -7,7 +7,7 @@ import { CameraShake } from '../camera/CameraShake';
 import { Hud } from '../ui/Hud';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { Player } from '../player/Player';
-import { CombatSystem } from './CombatSystem';
+import { CombatSystem, type CombatDependencies } from './CombatSystem';
 import { HitSpring, hitFrame, hitPeak, type HitOffset } from '../animation/HitReaction';
 import { HitEffects } from '../rendering/HitEffects';
 import type { Enemy } from '../enemy/Enemy';
@@ -56,6 +56,7 @@ export interface BattleDependencies {
   readonly attacks: ReadonlyMap<string, AttackDef>;
   readonly enemyTypes: ReadonlyMap<string, EnemyType>;
   readonly steering: EnemiesConfig['steering'];
+  readonly navigation: CombatDependencies['navigation'];
   readonly maxAttackers: number;
   readonly source: EnemySource;
   readonly animations: AnimationsConfig;
@@ -121,6 +122,7 @@ export class Battle {
       attacks: deps.attacks,
       enemyTypes: deps.enemyTypes,
       steering: deps.steering,
+      navigation: deps.navigation,
       maxAttackers: deps.maxAttackers,
       source: deps.source,
       animations: deps.animations,

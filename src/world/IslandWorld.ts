@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import type { NavGrid } from '../ai/NavGrid';
 import type { Vec3 } from '../core/math';
 import type { GrottoConfig } from '../data/grottoData';
 import type { LookConfig } from '../data/lookSchemas';
@@ -48,6 +49,7 @@ export class IslandWorld implements GameWorld {
     breakables: BreakablesConfig,
     shatter: AnimationsConfig['shatter'],
     private readonly scenery: SceneryConfig,
+    nav: NavGrid,
   ) {
     const { physics, scene } = context;
     this.physics = new IslandPhysics(physics, layout);
@@ -58,7 +60,7 @@ export class IslandWorld implements GameWorld {
     this.grottoView = new GrottoView(scene, plan, grotto);
     const state = new Breakables(layout.breakables, breakables.types, breakables.strikeMargin);
     const view = new BreakableView(scene, state, breakables, look.props, shatter);
-    this.breakables = new BreakableField(physics, state, view);
+    this.breakables = new BreakableField(physics, state, view, nav);
   }
 
   fixedUpdate(player: Vec3): void {

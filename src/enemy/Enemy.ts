@@ -1,39 +1,24 @@
+import type { PatrolRoute } from '../ai/Patrol';
 import { directionClip, type LocalMove } from '../animation/StanceClips';
 import { AttackTimeline } from '../combat/AttackTimeline';
-import type { Director } from '../combat/Director';
 import { lungeSpeed, lungeTravel } from '../combat/Lunge';
 import { Vitals } from '../combat/Vitals';
 import { approachAngle, clamp01, lerp, type Vec3 } from '../core/math';
-import type { Random } from '../core/Random';
-import type { AttackDef, CombatConfig, EnemyType } from '../data/combatSchemas';
-import type { AnimationsConfig, PlayerConfig } from '../data/schemas';
+import type { AttackDef, EnemyType } from '../data/combatSchemas';
 import type { FigureRig } from '../figure/FigureRig';
 import { CharacterBody } from '../physics/CharacterBody';
-import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import { AttackPlan } from './AttackPlan';
+import type { EnemyDependencies, EnemyHitResult } from './enemyTypes';
 import { EnemyBrain } from './EnemyBrain';
 import { EnemyFigure, type EnemyLook } from './EnemyFigure';
+import { EnemyMovement } from './EnemyMovement';
+import { EnemyRoute } from './EnemyRoute';
 import { Footwork } from './Footwork';
 
 const TURN_SPEED = 7;
-const KNOCKBACK_DECAY = 8;
 /** Anteil des Ausholens, nach dem ein angetäuschter Angriff abbricht, und Pause bis zum echten. */
 const FEINT_AT = 0.55;
 const FEINT_PAUSE = 0.25;
-
-/** Folge eines Treffers am Gegner. */
-export type EnemyHitResult = 'none' | 'blocked' | 'stunned' | 'dead';
-
-export interface EnemyDependencies {
-  readonly physics: PhysicsWorld;
-  readonly player: PlayerConfig;
-  readonly combat: CombatConfig;
-  readonly attacks: ReadonlyMap<string, AttackDef>;
-  readonly animations: AnimationsConfig;
-  readonly director: Director;
-  readonly steering: { readonly avoidSeconds: number; readonly avoidAngleDeg: number };
-  readonly random: Random;
-}
 
 /**
  * Ein Gegner: Körper, Werte, Angriffe, Block und Beinarbeit (Spezifikation COMBAT_MOVES §5).
@@ -55,10 +40,9 @@ export class Enemy {
   private guardLeft = 0;
   /** Liegt nach einem Haltungsbruch am Boden. */
   private knocked = false;
-  private knockback = { x: 0, z: 0 };
-  private verticalVelocity = 0;
+  private readonly movement: EnemyMovement;
+  private readonly route: EnemyRoute | null;
   private move: LocalMove = { forward: 0, side: 0 };
-  private avoidLeft = 0;
   private dead = false;
   private previousCenter: Vec3;
   private currentCenter: Vec3;
@@ -70,8 +54,9 @@ export class Enemy {
     private facing: number,
     private readonly deps: EnemyDependencies,
     /** Seite der Umgehung (1 oder −1), bleibt pro Gegner gleich. */
-    private readonly avoidSign: 1 | -1,
+    avoidSign: 1 | -1,
     rig: FigureRig,
+    route: PatrolRoute,
   ) {
     const { capsule, controller } = deps.player;
     this.body = new CharacterBody(deps.physics, {
@@ -80,6 +65,8 @@ export class Enemy {
       spawn,
       controller,
     });
+    this.movement = new EnemyMovement(this.body, deps.steering, avoidSign);
+    this.route = deps.navigation ? new EnemyRoute(deps.navigation, route) : null;
     this.vitals = new Vitals({
       maxHealth: type.maxHealth,
       maxStance: type.maxStance,
@@ -152,14 +139,20 @@ export class Enemy {
       this.updateTimers(dt);
       this.updateAttack(dt, target);
       const velocity = this.decide(dt, target);
-      this.applyMovement(dt, velocity, gravity);
+      const dodges = !this.timeline;
+      this.currentCenter = this.movement.apply(dt, velocity, gravity, dodges);
     }
     this.figure.update(dt, this.look());
   }
 
-  /** Schiebt den Gegner zurück. `speed` in m/s, klingt schnell ab. */
+  /** Schiebt den Gegner zurück. `speed` in m/s. */
   pushBack(dirX: number, dirZ: number, speed: number): void {
-    this.knockback = { x: dirX * speed, z: dirZ * speed };
+    this.movement.pushBack(dirX, dirZ, speed);
+  }
+
+  /** Aktueller Weg samt Standort, für die Debug-Anzeige. */
+  get path(): ReadonlyArray<{ readonly x: number; readonly z: number }> {
+    return this.route ? [this.center, ...this.route.waypoints] : [];
   }
 
   /** Trifft den Gegner. `factor` verstärkt Schaden (Konter). */
@@ -292,57 +285,55 @@ export class Enemy {
     }
 
     const turns = !helpless && (this.timeline === null || this.timeline.phase === 'windup');
-    if (turns && decision.mode !== 'idle') {
-      const yaw = Math.atan2(-(target.x - this.center.x), -(target.z - this.center.z));
-      this.facing = approachAngle(this.facing, yaw, TURN_SPEED * dt);
-    }
+    if (turns && decision.mode !== 'idle') this.turnTo(dt, this.yawTo(target));
 
     this.move = { forward: 0, side: 0 };
     if (this.timeline) {
       const speed = lungeSpeed(this.timeline.def, this.timeline.elapsedSeconds, this.travel);
       return { x: -Math.sin(this.facing) * speed, z: -Math.cos(this.facing) * speed };
     }
-    if (busy || decision.mode === 'idle' || distance < 1e-6) return { x: 0, z: 0 };
+    if (busy || distance < 1e-6) return { x: 0, z: 0 };
+    if (decision.mode === 'idle') return this.stroll(dt);
 
     const dx = (target.x - this.center.x) / distance;
     const dz = (target.z - this.center.z) / distance;
-    if (decision.mode === 'approach') {
+    const heading = this.route?.chase(dt, this.center, target) ?? null;
+    // Steht etwas dazwischen, geht der Gegner den Weg, statt zu kreisen.
+    if (decision.mode === 'approach' || (heading && !heading.direct)) {
       this.move = { forward: this.type.moveSpeed, side: 0 };
-      return this.avoid(dt, dx * this.type.moveSpeed, dz * this.type.moveSpeed);
+      const way = heading ?? { x: dx, z: dz };
+      const speed = this.type.moveSpeed;
+      return this.movement.avoid(dt, way.x * speed, way.z * speed);
     }
     const step = this.footwork.update(dt, distance);
     // Rechts von der Blickrichtung zum Spieler ist (−dz, dx).
     this.move = { forward: step.toward, side: step.around };
-    return this.avoid(dt, dx * step.toward - dz * step.around, dz * step.toward + dx * step.around);
+    return this.movement.avoid(
+      dt,
+      dx * step.toward - dz * step.around,
+      dz * step.toward + dx * step.around,
+    );
   }
 
-  /** Umgehung: kurz seitlich ausweichen, solange ein Hindernis den Weg blockiert. */
-  private avoid(dt: number, vx: number, vz: number): { x: number; z: number } {
-    if (this.avoidLeft <= 0) return { x: vx, z: vz };
-    this.avoidLeft = Math.max(0, this.avoidLeft - dt);
-    const angle = (this.avoidSign * this.deps.steering.avoidAngleDeg * Math.PI) / 180;
-    const cos = Math.cos(angle);
-    const sin = Math.sin(angle);
-    return { x: vx * cos - vz * sin, z: vx * sin + vz * cos };
-  }
-
-  private applyMovement(dt: number, v: { x: number; z: number }, gravity: number): void {
-    const decay = Math.exp(-KNOCKBACK_DECAY * dt);
-    this.knockback = { x: this.knockback.x * decay, z: this.knockback.z * decay };
-    this.verticalVelocity =
-      this.body.grounded && this.verticalVelocity <= 0 ? 0 : this.verticalVelocity - gravity * dt;
-    const applied = this.body.move({
-      x: (v.x + this.knockback.x) * dt,
-      y: this.verticalVelocity * dt,
-      z: (v.z + this.knockback.z) * dt,
-    });
-    const wanted = Math.hypot(v.x, v.z) * dt;
-    const blocked = wanted > 1e-6 && Math.hypot(applied.x, applied.z) < wanted * 0.5;
-    if (blocked && this.avoidLeft <= 0 && !this.timeline) {
-      this.avoidLeft = this.deps.steering.avoidSeconds;
+  /** Ohne Gegner in Sicht: Route gehen oder am Posten stehen. */
+  private stroll(dt: number): { x: number; z: number } {
+    const order = this.route?.stroll(dt, this.center, this.facing);
+    if (!order) return { x: 0, z: 0 };
+    if ('lookYaw' in order) {
+      this.turnTo(dt, order.lookYaw);
+      return { x: 0, z: 0 };
     }
-    if (this.body.grounded && this.verticalVelocity < 0) this.verticalVelocity = 0;
-    this.currentCenter = this.body.center;
+    this.turnTo(dt, Math.atan2(-order.x, -order.z));
+    this.move = { forward: order.speed, side: 0 };
+    return this.movement.avoid(dt, order.x * order.speed, order.z * order.speed);
+  }
+
+  private yawTo(target: Vec3): number {
+    return Math.atan2(-(target.x - this.center.x), -(target.z - this.center.z));
+  }
+
+  private turnTo(dt: number, yaw: number): void {
+    this.facing = approachAngle(this.facing, yaw, TURN_SPEED * dt);
   }
 
   private look(): EnemyLook {
@@ -355,7 +346,7 @@ export class Enemy {
       return this.staggerLeft > this.getUpSeconds ? 'knockdown' : 'getUp';
     }
     if (this.guarding) return 'guard';
-    if (!this.brain.isEngaged) return 'idle';
+    if (!this.brain.isEngaged) return this.move.forward > 0 ? 'walk' : 'idle';
     return directionClip(this.move, this.deps.combat.player.stance.clips);
   }
 

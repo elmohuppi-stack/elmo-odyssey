@@ -1,0 +1,18 @@
+{
+  "nav": {
+    "nodesPerCell": 2,
+    "agentRadius": 0.35,
+    "headroom": 1.8,
+    "maxStepPlates": 2,
+    "maxDropPlates": 4,
+    "maxExpansions": 6000,
+    "replanSeconds": 0.5,
+    "waypointRadius": 0.4
+  },
+  "patrol": {
+    "speed": 1.4,
+    "waitSeconds": 2.5,
+    "lookDegrees": 45,
+    "lookSeconds": 4
+  }
+}

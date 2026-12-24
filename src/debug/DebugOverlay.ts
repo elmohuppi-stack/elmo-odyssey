@@ -22,6 +22,7 @@ export class DebugOverlay {
     paused: false,
     timeScale: 1,
     physicsDebug: false,
+    aiDebug: false,
     drawCalls: 0,
     triangles: 0,
     playerState: 'idle',
@@ -161,6 +162,12 @@ export class DebugOverlay {
       .name('Physik-Wireframes')
       .onChange((visible: boolean) => {
         this.send({ type: 'setPhysicsDebug', visible });
+      });
+    rendering
+      .add(this.state, 'aiDebug')
+      .name('KI-Wege')
+      .onChange((visible: boolean) => {
+        this.send({ type: 'setAiDebug', visible });
       });
     rendering.add(this.state, 'drawCalls').name('Draw Calls').disable();
     rendering.add(this.state, 'triangles').name('Dreiecke').disable();

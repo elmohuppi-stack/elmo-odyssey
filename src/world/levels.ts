@@ -1,3 +1,6 @@
+import { NavGrid } from '../ai/NavGrid';
+import { loadStealth } from '../data/stealthData';
+import type { Navigation } from '../enemy/EnemyRoute';
 import type { ExploreData } from '../core/Exploration';
 import type { EnemySource } from '../combat/EnemySource';
 import { WaveSource } from '../combat/WaveSource';
@@ -34,6 +37,8 @@ export interface Level {
   readonly player: PlayerConfig;
   readonly look: LookConfig;
   readonly source: EnemySource;
+  /** Wege und Patrouillen. `null` in Arena und Duell. */
+  readonly navigation: Navigation | null;
   /** Entdecken, Karte, Klettern. `null` in Arena und Duell. */
   readonly explore: ExploreData | null;
   readonly build: (context: IslandContext) => GameWorld;
@@ -67,6 +72,7 @@ function arenaLevel(mode: 'arena' | 'duel', { player, look, arena }: LevelData):
     player,
     look,
     source: new WaveSource(arena, duel ? arena.duel.waves : arena.waves, { x, y, z }),
+    navigation: null,
     explore: null,
     build: ({ physics, scene }) => new ArenaWorld(physics, scene, world, look),
   };
@@ -112,11 +118,15 @@ function kalosLevel(
     typeId: post.type,
     center: above(post.x, post.z),
     yaw: post.yawDeg * DEG_TO_RAD,
+    ...(post.patrol && { patrol: post.patrol.map(([x, z]) => ({ x, z })) }),
   }));
+  const stealth = loadStealth();
+  const grid = new NavGrid(layout.terrain, layout.solidBoxes(), stealth.nav);
   return {
     player: { ...player, spawn: [spawn.x, spawn.y, spawn.z] },
     look: { ...look, fog: island.fog, lights: scenery.lights },
     source: new EnemyPosts(posts, island.posts),
+    navigation: { grid, patrol: stealth.patrol },
     explore: {
       config: loadExploration(),
       places: island.places.map((p) => ({
@@ -137,6 +147,7 @@ function kalosLevel(
         breakables,
         animations.shatter,
         scenery,
+        grid,
       ),
   };
 }

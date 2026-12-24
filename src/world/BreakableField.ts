@@ -1,4 +1,5 @@
 import type { Collider } from '@dimforge/rapier3d-compat';
+import type { NavGrid } from '../ai/NavGrid';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { BreakableView } from '../rendering/BreakableView';
 import type { Breakables, Strike, StrikeHit } from './Breakables';
@@ -11,6 +12,8 @@ export class BreakableField {
     private readonly physics: PhysicsWorld,
     private readonly state: Breakables,
     private readonly view: BreakableView | null,
+    /** Stehendes sperrt auch die Wege der Gegner. */
+    private readonly nav: NavGrid | null = null,
   ) {
     this.build();
   }
@@ -22,6 +25,7 @@ export class BreakableField {
       const collider = this.colliders.get(item.id);
       if (collider) this.physics.removeSolid(collider);
       this.colliders.delete(item.id);
+      this.nav?.removeBlocker(item.id);
       const { a, b } = strike.weapon;
       const away = { x: item.x - a.x, z: item.z - a.z };
       const length = Math.hypot(away.x, away.z) || Math.hypot(b.x - a.x, b.z - a.z) || 1;
@@ -54,6 +58,7 @@ export class BreakableField {
       const { x, y, z, yaw, half } = item;
       const box = { x, y: y + half.y, z, hx: half.x, hy: half.y, hz: half.z, yaw };
       this.colliders.set(item.id, this.physics.createSolid(box));
+      this.nav?.addBlocker(item.id, box);
     }
   }
 }

@@ -101,6 +101,11 @@ export class IslandLayout {
     return content;
   }
 
+  /** Alle festen Quader der Insel (ohne Zerbrechliches). */
+  solidBoxes(): SolidBox[] {
+    return [...this.contents.values()].flatMap((content) => content.boxes);
+  }
+
   /** Punkt auf dem Boden. */
   ground(x: number, z: number): { x: number; y: number; z: number } {
     return { x, y: this.terrain.heightAt(x, z), z };
