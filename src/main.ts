@@ -51,8 +51,13 @@ function loadAllData(): GameData {
   };
 }
 
-/** `?modus=…` in der Adresse. Ohne Angabe startet die Arena. */
-const MODES: Readonly<Record<string, GameMode>> = { duell: 'duel', kalos: 'kalos' };
+/** `?modus=…` in der Adresse. Ohne Angabe startet der Kalos-Strand. */
+const MODES: Readonly<Record<string, GameMode>> = {
+  kalos: 'kalos',
+  duell: 'duel',
+  arena: 'arena',
+};
+const DEFAULT_MODE: GameMode = 'kalos';
 
 async function main(): Promise<void> {
   const canvas = document.getElementById('game');
@@ -61,7 +66,7 @@ async function main(): Promise<void> {
   }
 
   const query = new URLSearchParams(location.search);
-  const mode = MODES[query.get('modus') ?? ''] ?? 'arena';
+  const mode = MODES[query.get('modus') ?? ''] ?? DEFAULT_MODE;
   const game = await Game.create({
     canvas,
     overlayParent: document.body,
