@@ -4,6 +4,7 @@ import { Exploration, type ExploreData } from './Exploration';
 import { createParts, type GameData, type GameOptions, type GameParts } from './createParts';
 import { applyOffset } from '../animation/HitReaction';
 import { WeaponTrail } from '../rendering/WeaponTrail';
+import { CrouchToggle } from '../player/CrouchToggle';
 import { buildMoveIntent } from '../player/MoveIntent';
 import { Battle } from '../combat/Battle';
 import { clamp01, lerp, type Vec3 } from './math';
@@ -27,6 +28,7 @@ export class Game {
   private readonly loop: GameLoop;
   private readonly detachFns: Array<() => void> = [];
   private jumpQueued = false;
+  private readonly crouch = new CrouchToggle();
   private readonly exploration: Exploration | null;
   /** Pausenzustand vor Karte oder Kamerafahrt. */
   private pausedBeforeHold = false;
@@ -149,7 +151,7 @@ export class Game {
       { forward: camera.forwardFlat, right: camera.rightFlat },
       {
         sprint: input.isDown('sprint'),
-        crouch: input.isDown('crouch'),
+        crouch: this.crouch.active,
         jumpPressed: this.jumpQueued,
       },
     );
@@ -287,6 +289,7 @@ export class Game {
     if (input.pressed('debugStep')) this.singleStep();
     if (input.pressed('debugReset')) this.resetPlayer();
     if (input.pressed('jump') && !this.exploration?.tryClimb()) this.jumpQueued = true;
+    this.crouch.update(input.pressed('crouch'), input.pressed('jump') || input.isDown('sprint'));
     if (input.pressed('attack')) battle.queue('light');
     if (input.pressed('heavyAttack')) battle.queue('heavy');
     if (input.pressed('dodge')) battle.queue('dodge');
@@ -372,6 +375,7 @@ export class Game {
   /** Neustart: Spieler am Spawn, Gegner und Wellen zurück. */
   private resetPlayer(): void {
     this.jumpQueued = false;
+    this.crouch.reset();
     this.exploration?.closeMap();
     this.exploration?.stopFlight();
     this.parts.battle.reset();

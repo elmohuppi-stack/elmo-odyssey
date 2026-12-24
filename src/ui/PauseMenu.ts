@@ -17,7 +17,7 @@ const CONTROL_GROUPS: ReadonlyArray<ControlGroup> = [
       ['Kamera drehen', 'Maus nach Klick aufs Spiel (Gamepad: rechter Stick)'],
       ['Springen', 'Leertaste (A)'],
       ['Sprinten', 'Shift (L3)'],
-      ['Schleichen', 'C oder Strg (B)'],
+      ['Schleichen ein/aus', 'C oder Strg (B)'],
     ],
   },
   {

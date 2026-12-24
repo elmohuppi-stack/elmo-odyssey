@@ -75,7 +75,7 @@ Alle Zahlen sind Startwerte in `src/data/stealth.json`.
 
 ## 6. Schleichen und Verstecke
 
-- **Ducken** (C / Strg / B) ist Schleichen: 1,8 m/s, lautlos, halbe Sichtweite. Die Figur braucht eine geduckte Haltung beim Gehen. Die Kollisionskapsel bleibt gleich, niedrige Durchgänge gibt es nicht.
+- **Ducken** (C / Strg / B, einmal tippen ein, noch einmal aus; Springen und Sprinten richten auf) ist Schleichen: 1,8 m/s, lautlos, halbe Sichtweite. Die Figur braucht eine geduckte Haltung beim Gehen. Die Kollisionskapsel bleibt gleich, niedrige Durchgänge gibt es nicht.
 - **Verstecke** sind markierte Flächen in `kalos.json` (hohes Gras, Heuhaufen) mit eigenem, gut erkennbarem Aussehen. Verborgen ist, wer geduckt darin ist und beim Hineingehen nicht gesehen wurde.
 - **Stein werfen:** Taste T (Gamepad LT). Wurf in Blickrichtung der Kamera bis 15 m, Zielring am Boden beim Halten, Abklingzeit 2 s, unbegrenzt viele Steine.
 

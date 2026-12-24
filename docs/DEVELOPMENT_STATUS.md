@@ -242,6 +242,8 @@ Zum Testen startet `?modus=kalos&ort=…` an einem Ort: `beach`, `village`, `doc
 ### Rückmeldung zum Spieltest (24.12.2026)
 - [x] Sofort angegriffen: `?ort=fort` setzte mitten zwischen die Wachen. Ankunft (auch Schnellreise) liegt jetzt vor dem Haupttor (`places[].start`)
 - [x] Gras am Haupttor lag am Patrouillenweg, verschoben; Test hält Verstecke abseits der Wege. Auf `main`
+- [x] C/Strg schaltet Schleichen ein und aus; Springen und Sprinten richten auf
+- [x] Handgesetzte Clips (Schleichen, Ducken, Sprint, Sprung, Fall, Landen, Klettern, Schwimmen) hatten vertauschte Gelenk-Vorzeichen (Rücklage, Knie nach vorn); korrigiert, Test dazu. Auf `main`
 - [ ] Laufen und Schleichen sehen seltsam aus (Laufen: KayKit-Bewegung für andere Proportionen, vermutet; Schleichen: 4 eigene Posen)
 - [ ] Wachen passen stilistisch nicht zur Spielfigur. Vorschlag: aus der Spielfigur in Blender ableiten, Bewegungen aus der Universal Animation Library (CC0); Entscheidung offen
 
