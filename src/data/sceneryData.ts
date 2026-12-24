@@ -121,8 +121,6 @@ export const ScenerySchema = z.object({
       ),
     }),
   }),
-  /** Ab diesem Abstand zur Küste ist die Brandung nicht mehr zu hören. */
-  surfRange: Positive,
 });
 export type SceneryConfig = z.infer<typeof ScenerySchema>;
 

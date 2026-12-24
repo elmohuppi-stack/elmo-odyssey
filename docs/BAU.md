@@ -79,8 +79,8 @@ elmo-odyssey/
 │   │                  Dodge.ts  Defense.ts  DamageResolver.ts  Vitals.ts  Adrenaline.ts
 │   │                  HitGeometry.ts  Director.ts  WaveTracker.ts  TimeEffects.ts
 │   ├── enemy/         Enemy.ts  EnemyBrain.ts          (Phase 2; Wahrnehmung, Navigation folgen)
-│   ├── ai/            NavGrid.ts  PathFinder.ts  Navigator.ts  Patrol.ts  (Perception, Awareness, AlertSystem folgen)
-│   ├── stealth/       Stealth.ts  Assassination.ts  NoiseEvents.ts  Hiding.ts
+│   ├── ai/            NavGrid.ts  PathFinder.ts  Navigator.ts  Patrol.ts  Perception.ts  Awareness.ts  Sentry.ts
+│   ├── stealth/       StealthSystem.ts  NoiseEvents.ts  Hiding.ts  (Assassination, StoneThrow folgen)
 │   ├── world/         GameWorld.ts  ArenaWorld.ts  IslandWorld.ts  TestWorld.ts  Terrain.ts  TerrainBoxes.ts
 │   │                  levels.ts  StructureBuilder.ts  IslandLayout.ts  ChunkGrid.ts  EnemyPosts.ts  IslandPhysics.ts
 │   │                  Climbs.ts  Discovery.ts  Breakables.ts  BreakableField.ts  Grotto.ts  MapImage.ts
@@ -164,7 +164,7 @@ Parade wird **beim Treffer** geprüft: Das Paradefenster (`Defense.parryOpen`, D
 
 ## 6. KI-Technik
 
-- **EnemyBrain** = hierarchische Zustandsmaschine: oben Wachsamkeit (Patrol/Suspicious/Search/Alert/Combat), darunter im Kampf Taktik (Approach/Circle/Attack/Retreat/Flank).
+- **Zwei Ebenen:** oben die Wachsamkeit (`ai/Awareness.ts`: patrol/suspicious/search/return/alert/combat), darunter im Kampf die Taktik (`enemy/EnemyBrain.ts`). `ai/Sentry.ts` verbindet je Wache Sicht (`Perception`) und Gehör (`stealth/NoiseEvents`) mit der Wachsamkeit. `stealth/StealthSystem.ts` liefert je Schritt die Lage für alle und gibt Rufe weiter. Außerhalb des Kampfs bewegt `enemy/EnemyWatch.ts` die Wache. In Arena und Duell gibt es keine Sentry, Gegner kämpfen sofort. Anzeigen (`figure/AwarenessMarker`, `ui/StealthHud`, `rendering/HideoutView`, `debug/AiDebug`) lesen nur.
 - **Perception** prüft Sicht max. 10×/s pro Gegner, Geräusche ereignisgesteuert.
 - **CombatDirector** vergibt Tokens je Frame-Takt (5 Hz), mit Rückfallverzögerung und Zufallsfehlern.
 - **Navigation** ([specs/STEALTH.md](specs/STEALTH.md) §10): `ai/NavGrid.ts` rastert die Insel beim Laden aus Gelände und Kollisionsquadern (mehrere Knoten je Geländezelle, eine Höhe je Knoten). `ai/PathFinder.ts` sucht per A\* und liefert bei unerreichbarem Ziel den Weg zum nächsten Punkt. `ai/Navigator.ts` hält den Weg je Gegner, `ai/Patrol.ts` die Route. Zerbrechliches sperrt Knoten, bis es zerbrochen ist. Arena und Duell haben kein Raster; dort gilt die seitliche Umgehung. Werte in `data/stealth.json`. Die Bewegung eines Gegners liegt in `enemy/EnemyMovement.ts`.
@@ -261,7 +261,7 @@ Blender mit glTF-Import war der frühere Plan. Er bleibt möglich für Einzelst�
 - `IslandView` besitzt Wiese (`Meadow`) und Tiere (`Wildlife`); beides verschwindet in der Grotte mit der Insel.
 - `GroundColor` mischt die Bodenfarbe aus Rauschen; Gelände und Gras benutzen dieselbe.
 - `SkyDome` zeichnet Verlauf, Wolken, Sonne und ferne Ketten; `Lighting` steuert Licht und Dunst.
-- Die Welt meldet über `IslandContext.setOutdoors` nur die Stärke von Wind und Brandung; `AudioManager` macht daraus Rauschen.
+- Die Welt meldet über `IslandContext.setOutdoors` nur die Stärke des Winds; `AudioManager` macht daraus Rauschen.
 
 ---
 
@@ -346,7 +346,7 @@ Diese Regeln stehen zusätzlich in `CLAUDE.md`:
 - **Keine Audiodateien.** Alle Geräusche entstehen zur Laufzeit mit der Web Audio API aus Daten (`src/data/audio.json`, Schema in `data/audioData.ts`). Keine neue Abhängigkeit, keine fremden Samples, keine Lizenzfragen.
 - **Aufbau:** `audio/AudioManager.ts` besitzt den `AudioContext`, die Gruppen-Schalter und die Musik. `audio/Voices.ts` spielt eine Klangdefinition (Rauschen mit Filter oder Ton mit Tonhöhenverlauf). `audio/MusicLoop.ts` plant die Melodie mit einem Vorlauf-Scheduler. `audio/AudioSettings.ts` liest und schreibt die Schalter.
 - **Auslösen:** Die Kampflogik ruft `sound(cue)` auf; sie kennt keine Töne. Namen der Klänge: `SoundCue` (aus `audio.json`). Die Logik meldet nur, was passiert ist (Schwung, Ausweichen, Treffer, Block, Parade, Holz, Fallen). Der Ton selbst kommt aus der Datei.
-- **Gruppen:** Jeder Klang gehört zu einer Gruppe (`swing`, `dodge`, `impact`, `guard`, `fall`), dazu `ambient` (Wind und Meer, `audio/AmbienceLoop.ts`) und `music`. Der Spieler schaltet jede Gruppe einzeln im Pausenmenü (Reiter „Ton“).
+- **Gruppen:** Jeder Klang gehört zu einer Gruppe (`swing`, `dodge`, `impact`, `guard`, `fall`), dazu `ambient` (Wind, `audio/AmbienceLoop.ts`) und `music`. Der Spieler schaltet jede Gruppe einzeln im Pausenmenü (Reiter „Ton“).
 - **Speichern:** Die Schalter liegen im LocalStorage (Schlüssel `pelagos.sound`), wie in §9 vorgesehen. Fehlt der Eintrag oder ist er unlesbar, sind alle Gruppen an.
 - **Browser-Regel:** Der `AudioContext` entsteht erst nach der ersten Eingabe (Klick oder Taste). Vorher ist der Ton stumm, ohne Fehler.
 - **Fehlt Web Audio** (z. B. in Tests), bleibt alles stumm und die Logik läuft unverändert weiter.

@@ -15,6 +15,10 @@ export interface EnemyBrainInput {
   readonly range?: number;
   /** Innerhalb dieses Abstands wartet der Gegner seine Pause ab, statt heranzulaufen. */
   readonly ring?: number;
+  /** Wachen der Insel: Die Wachsamkeit entscheidet, nicht der Abstand. */
+  readonly engaged?: boolean;
+  /** Der Spieler ist nicht zu sehen: nur hingehen, nicht angreifen. */
+  readonly blind?: boolean;
 }
 
 export interface EnemyBrainOutput {
@@ -40,7 +44,10 @@ export class EnemyBrain {
   update(dt: number, input: EnemyBrainInput): EnemyBrainOutput {
     this.cooldown = Math.max(0, this.cooldown - dt);
 
-    if (!this.engaged) {
+    if (input.engaged !== undefined) {
+      this.engaged = input.engaged;
+      if (!this.engaged) return { mode: 'idle', wantsAttack: false };
+    } else if (!this.engaged) {
       if (input.distance <= this.rules.detectRange) this.engaged = true;
       else return { mode: 'idle', wantsAttack: false };
     } else if (input.distance > this.rules.detectRange * 1.5) {
@@ -49,6 +56,7 @@ export class EnemyBrain {
     }
 
     if (input.busy) return { mode: 'hold', wantsAttack: false };
+    if (input.blind) return { mode: 'approach', wantsAttack: false };
     if (this.cooldown > 0 && input.distance <= (input.ring ?? 0)) {
       return { mode: 'hold', wantsAttack: false };
     }

@@ -1,6 +1,6 @@
 import { SOUND_GROUPS, type SoundGroup } from '../data/audioData';
 
-/** Ein Schalter je Klanggruppe, einer für Wind und Meer und einer für die Musik. */
+/** Ein Schalter je Klanggruppe, einer für den Wind und einer für die Musik. */
 export type SoundKey = SoundGroup | 'ambient' | 'music';
 export type SoundSettings = Readonly<Record<SoundKey, boolean>>;
 

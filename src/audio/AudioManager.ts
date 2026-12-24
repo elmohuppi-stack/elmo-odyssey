@@ -13,7 +13,7 @@ export class AudioManager {
   private music: MusicLoop | null = null;
   private ambientBus: GainNode | null = null;
   private ambience: AmbienceLoop | null = null;
-  private outdoors: OutdoorLevels = { wind: 0, surf: 0 };
+  private outdoors: OutdoorLevels = { wind: 0 };
   private settings: SoundSettings;
   private readonly unlockListener = (): void => {
     this.unlock();

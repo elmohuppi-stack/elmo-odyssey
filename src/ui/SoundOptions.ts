@@ -7,7 +7,7 @@ const LABELS: Record<SoundKey, string> = {
   impact: 'Treffer auf Körper und Holz',
   guard: 'Schild und Parade',
   fall: 'Fallen und Zerbrechen',
-  ambient: 'Wind und Meer',
+  ambient: 'Wind',
   music: 'Musik',
 };
 

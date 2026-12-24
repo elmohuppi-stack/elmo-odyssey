@@ -5,12 +5,15 @@ import { applyOffset, hitFrame, hitPeak, HitSpring } from '../animation/HitReact
 import type { AttackTimeline } from '../combat/AttackTimeline';
 import { clamp01, type Vec3 } from '../core/math';
 import type { AnimationsConfig } from '../data/schemas';
+import { AwarenessMarker, type AwarenessLook } from '../figure/AwarenessMarker';
 import type { FigureRig } from '../figure/FigureRig';
 import { FigureShatter } from '../rendering/FigureShatter';
 
 const GLOW_WHITE = 0xffffff;
 const GLOW_RED = 0xff3030;
 const FLASH_GLOW = 0.45;
+/** Höhe der Verdachtsanzeige über der Körpermitte. */
+const MARKER_HEIGHT = 1.35;
 
 /** Zustand der Simulation, aus dem die Darstellung folgt. */
 export interface EnemyLook {
@@ -18,6 +21,8 @@ export interface EnemyLook {
   /** Clip, wenn kein Angriff läuft. */
   readonly clip: string;
   readonly counterOpen: boolean;
+  /** Wachen der Insel, sonst `null`. */
+  readonly awareness: AwarenessLook | null;
 }
 
 /** Darstellung eines Gegners: Clips, Treffer-Feder, Telegrafie, Symbol, Kontur und Tod. */
@@ -30,6 +35,7 @@ export class EnemyFigure {
   private push = { x: 0, z: 0 };
   private floorY = 0;
   private shatter: FigureShatter | null = null;
+  private readonly watching = new AwarenessMarker(MARKER_HEIGHT);
 
   constructor(
     readonly rig: FigureRig,
@@ -37,6 +43,7 @@ export class EnemyFigure {
   ) {
     this.animator = new Animator(animations);
     this.spring = new HitSpring(animations.hitReaction);
+    rig.root.add(this.watching.sprite);
   }
 
   /** Treffer: kurzer Blitz und Federstoß, dazu optional ein Reaktions-Clip. */
@@ -58,6 +65,7 @@ export class EnemyFigure {
     this.deadFor = 0;
     this.floorY = floorY;
     this.rig.marker.show(null);
+    this.watching.show(null);
     this.rig.setOutline(false);
     if (!fallen) this.animator.play('death');
   }
@@ -89,11 +97,13 @@ export class EnemyFigure {
     const windup = look.attack?.phase === 'windup';
     this.rig.marker.show(look.counterOpen ? 'counter' : windup ? 'alert' : null);
     this.rig.setOutline(look.attack !== null);
+    this.watching.show(look.awareness);
   }
 
   dispose(): void {
     this.shatter?.dispose();
     this.shatter = null;
+    this.watching.dispose();
     this.rig.dispose();
   }
 

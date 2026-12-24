@@ -14,5 +14,66 @@
     "waitSeconds": 2.5,
     "lookDegrees": 45,
     "lookSeconds": 4
+  },
+  "sight": {
+    "coneDeg": 110,
+    "range": 20,
+    "nearDistance": 3,
+    "nearSeconds": 0.4,
+    "farSeconds": 2.5,
+    "edgeFactor": 1.5,
+    "crouchRange": 0.5,
+    "checksPerSecond": 10,
+    "decaySeconds": 3,
+    "waryFactor": 1.5,
+    "eyeHeight": 0.6,
+    "targetHeights": [
+      0.6,
+      0
+    ],
+    "crouchTargetHeights": [
+      0.1,
+      -0.3
+    ]
+  },
+  "hearing": {
+    "walk": 3,
+    "run": 7,
+    "sprint": 12,
+    "land": 8,
+    "breaking": 15,
+    "combat": 25,
+    "stepSeconds": 0.4
+  },
+  "awareness": {
+    "suspicion": 0.4,
+    "reactSeconds": 1,
+    "calmSeconds": 3,
+    "alertSeconds": 0.8,
+    "callRadius": 15,
+    "loseSeconds": 5,
+    "searchSeconds": 20,
+    "searchPoints": 3,
+    "searchRadius": 4,
+    "lookSeconds": 2,
+    "travelSeconds": 10,
+    "searchSpeed": 2,
+    "arriveRadius": 1
+  },
+  "hideoutLook": {
+    "grass": {
+      "color": "#9aa84a",
+      "height": 1.05,
+      "width": 0.06,
+      "bladesPerM2": 55,
+      "lean": 0.35
+    },
+    "hay": {
+      "color": "#d8b552",
+      "height": 0.95,
+      "width": 0.07,
+      "bladesPerM2": 80,
+      "lean": 0.9
+    }
   }
 }

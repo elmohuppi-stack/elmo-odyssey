@@ -6,6 +6,8 @@ import type { Vec3 } from '../core/math';
 import type { AttackDef, CombatConfig, EnemiesConfig, EnemyType } from '../data/combatSchemas';
 import type { AnimationsConfig, PlayerConfig } from '../data/schemas';
 import { Enemy } from '../enemy/Enemy';
+import type { AwarenessState } from '../ai/Awareness';
+import type { Senses } from '../ai/Sentry';
 import type { EnemyDependencies } from '../enemy/enemyTypes';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { Player } from '../player/Player';
@@ -21,6 +23,7 @@ import { capsulesOverlap, type Capsule } from './HitGeometry';
 import type { PlayerCombat } from './PlayerCombat';
 import { TimeEffects } from './TimeEffects';
 import type { EnemySource, EnemySpawn } from './EnemySource';
+import type { StealthSystem } from '../stealth/StealthSystem';
 
 export interface CombatDependencies {
   /** Meldet einen Klang. */
@@ -42,6 +45,8 @@ export interface CombatDependencies {
   readonly enemyTypes: ReadonlyMap<string, EnemyType>;
   readonly steering: EnemiesConfig['steering'];
   readonly navigation: EnemyDependencies['navigation'];
+  /** Schleichen. `null` in Arena und Duell. */
+  readonly stealth: StealthSystem | null;
   /** Höchstzahl gleichzeitiger Angreifer. */
   readonly maxAttackers: number;
   /** Wellen oder feste Posten. */
@@ -53,6 +58,14 @@ export interface CombatDependencies {
   readonly createEnemyFigure: (typeId: string) => FigureRig;
 }
 
+/** Eine Wache für Verdachtspfeile und Debug-Anzeige. */
+export interface GuardView {
+  readonly center: Vec3;
+  readonly yaw: number;
+  readonly state: AwarenessState;
+  readonly meter: number;
+}
+
 /** Anzeige eines lebenden Gegners für das HUD. */
 export interface EnemyView {
   readonly id: string;
@@ -61,6 +74,10 @@ export interface EnemyView {
   readonly maxHealth: number;
   readonly stance: number;
   readonly maxStance: number;
+  /** Kämpft; nur dann oder verletzt zeigt das HUD die Leisten. */
+  readonly engaged: boolean;
+  /** Wachsamkeit einer Wache, die noch nicht kämpft. */
+  readonly meter: number;
 }
 
 /**
@@ -84,6 +101,16 @@ export class CombatSystem {
 
   get aliveCount(): number {
     return this.enemies.filter((e) => !e.isDead).length;
+  }
+
+  /** Lage der Wachen, für die Anzeigen. */
+  guards(): GuardView[] {
+    return this.enemies.flatMap((e) => {
+      const awareness = e.isDead ? null : e.sentry?.awareness;
+      if (!awareness) return [];
+      const { state, meter } = awareness;
+      return [{ center: e.center, yaw: e.facingYaw, state, meter }];
+    });
   }
 
   /** Wege der lebenden Gegner, für die Debug-Anzeige. */
@@ -112,6 +139,8 @@ export class CombatSystem {
         maxHealth: e.vitals.maxHealth,
         stance: e.vitals.stance,
         maxStance: e.vitals.maxStance,
+        engaged: e.engaged,
+        meter: e.sentry?.awareness.meter ?? 0,
       }));
   }
 
@@ -157,9 +186,11 @@ export class CombatSystem {
    */
   update(simDt: number, slowScale: number): void {
     const target = this.deps.player.centers.current;
+    const senses = this.sense(simDt);
     for (const enemy of this.enemies) {
-      enemy.update(simDt * slowScale, target, this.deps.playerConfig.gravity);
+      enemy.update(simDt * slowScale, target, this.deps.playerConfig.gravity, senses);
     }
+    this.deps.stealth?.relayCalls(this.enemies);
     this.enemyAttacks();
     this.playerAttacks();
 
@@ -167,6 +198,12 @@ export class CombatSystem {
     const orders = this.deps.source.update(simDt, target, alive);
     for (const key of orders.despawn) this.removeEnemy(key);
     for (const spawn of orders.spawn) this.spawnEnemy(spawn);
+  }
+
+  private sense(dt: number): Senses | null {
+    const { stealth, player } = this.deps;
+    const at = { center: player.centers.current, state: player.state };
+    return stealth?.step(dt, at, this.enemies, (from, to) => this.clearLine(from, to)) ?? null;
   }
 
   /** Der Spieler beginnt einen Angriff: Gegner in Reichweite können blocken. */
@@ -188,6 +225,7 @@ export class CombatSystem {
     this.enemies = [];
     this.director.reset();
     this.deps.source.reset();
+    this.deps.stealth?.reset();
     this.spawned = 0;
     this.kills = 0;
   }
@@ -259,6 +297,7 @@ export class CombatSystem {
 
       attack.markHit('player');
       const outcome = resolveHit(attack.def, playerCombat.defenderState());
+      this.deps.stealth?.noises.emit(player.centers.current, 'combat');
       playerCombat.applyHit(outcome);
       if (outcome.kind === 'hit' || outcome.kind === 'blocked' || outcome.kind === 'parried') {
         this.deps.onPlayerDefended(
@@ -299,6 +338,7 @@ export class CombatSystem {
         push,
       );
       this.deps.effects.burst(enemy.center, push);
+      this.deps.stealth?.noises.emit(enemy.center, 'combat');
       this.deps.sound(result === 'dead' ? 'fall' : result === 'blocked' ? 'clang' : 'hit');
       if (result !== 'blocked') playerCombat.onDealtHit();
       if (result === 'dead') {

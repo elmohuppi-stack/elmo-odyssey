@@ -1,4 +1,5 @@
 import type { CameraPose } from '../camera/OrbitCamera';
+import { aiSnapshot, guardSummary } from '../combat/hudSnapshot';
 import { Exploration, type ExploreData } from './Exploration';
 import { createParts, type GameData, type GameOptions, type GameParts } from './createParts';
 import { applyOffset } from '../animation/HitReaction';
@@ -119,7 +120,10 @@ export class Game {
     this.parts.battle.frame(rawSeconds);
     this.parts.world.frame(simSeconds, this.parts.player.centers.current);
     this.parts.debugDraw.update(this.parts.physics);
-    this.parts.aiDebug.update(() => this.parts.battle.combat.paths());
+    this.parts.aiDebug.update(() => {
+      const { combat, stealth } = this.parts.battle;
+      return aiSnapshot(combat, stealth);
+    });
     this.parts.renderer.render();
     overlay.frameEnd({
       drawCalls: this.parts.renderer.drawCalls,
@@ -127,6 +131,7 @@ export class Game {
       playerState: this.parts.player.state,
       grounded: this.parts.player.grounded,
       footPosition: this.footPosition(),
+      guards: guardSummary(this.parts.battle.combat),
     });
   }
 
@@ -205,6 +210,11 @@ export class Game {
     const motion = battle.playerMotion();
     if (this.preview.clip) animator.setClip(this.preview.clip);
     else if (motion) animator.follow(motion.clip, motion.token, motion.time);
+    else if (
+      player.state === 'crouch' &&
+      Math.hypot(current.x - previous.x, current.z - previous.z) > 0.005
+    )
+      animator.setClip('sneak');
     else animator.setState(player.state);
     animator.update(this.preview.clip ? simSeconds * this.preview.speed : simSeconds);
     figure.applyPose(applyOffset(animator.pose(), battle.playerOffset()), rawSeconds);

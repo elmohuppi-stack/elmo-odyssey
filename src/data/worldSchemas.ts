@@ -273,6 +273,10 @@ export const IslandSchema = z.object({
   scatter: z.array(IslandScatterSchema),
   /** Zerstörbare Holztore: Mitte am Boden, Breite und Höhe in Metern. */
   gates: z.array(PlacementSchema.extend({ width: Positive, height: Positive })).default([]),
+  /** Verstecke: hohes Gras und Heuhaufen (STEALTH.md §6). */
+  hideouts: z
+    .array(PlacementSchema.extend({ radius: Positive, kind: z.enum(['grass', 'hay']) }))
+    .default([]),
   posts: z.object({
     /** Gegner erscheinen unter diesem Abstand zum Spieler und verschwinden über dem zweiten. */
     spawnDistance: Positive,

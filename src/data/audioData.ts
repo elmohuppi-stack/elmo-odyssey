@@ -58,7 +58,7 @@ export const AudioSchema = z.object({
     .refine((music) => music.lead.length === music.bass.length, {
       error: 'lead und bass brauchen gleich viele Schritte',
     }),
-  ambience: z.object({ wind: AmbientLayer, surf: AmbientLayer }),
+  ambience: z.object({ wind: AmbientLayer }),
   cues: z.object({
     swing: CueSchema,
     dodge: CueSchema,

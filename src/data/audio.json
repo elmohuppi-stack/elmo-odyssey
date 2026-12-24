@@ -7,8 +7,7 @@
     "bass": [110, 0, 110, 0, 98, 0, 110, 0]
   },
   "ambience": {
-    "wind": { "filterHz": 420, "gain": 0.09, "swellSeconds": 7, "swellDepth": 0.5 },
-    "surf": { "filterHz": 750, "gain": 0.22, "swellSeconds": 5.5, "swellDepth": 0.8 }
+    "wind": { "filterHz": 420, "gain": 0.09, "swellSeconds": 7, "swellDepth": 0.5 }
   },
   "cues": {
     "swing": {

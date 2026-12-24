@@ -14,11 +14,11 @@ Nicht im Umfang: Dorfbewohner, Ziegen, Hühner und weiteres Dorfinventar (eigene
 |---|---|
 | 1 Wiese und Boden | Dichtes Gras in Bodenfarbe, Blumennester, Kiesel, Wind in Gras, Büschen und Baumkronen, Farbflecken statt Schachbrett, weichere Fugen |
 | 2 Himmel und Licht | Ziehende Wolken, Sonne mit Schein, ferne Inseln am Horizont, tiefere wärmere Sonne und weniger Umgebungslicht auf Kalos |
-| 3 Leben | Möwen an der Küste, Vogelschwarm, Schmetterlinge, Rauch aus Häusern und Hütten, Wind- und Meeresrauschen (Menü „Ton“: „Wind und Meer“) |
+| 3 Leben | Möwen an der Küste, Vogelschwarm, Schmetterlinge, Rauch aus Häusern und Hütten, Windrauschen (Menü „Ton“: „Wind“; die Brandung wurde am 24.12.2026 auf Wunsch entfernt) |
 
 ## 3. Daten
 
-- `data/scenery.json` (Schema `data/sceneryData.ts`): Bodenflecken, Wiese, Schwanken, Licht der Insel, Tiere, Rauch, Brandungsreichweite.
+- `data/scenery.json` (Schema `data/sceneryData.ts`): Bodenflecken, Wiese, Schwanken, Licht der Insel, Tiere, Rauch.
 - `data/look.json` → `sky`: Wolken, Sonne, ferne Ketten (gilt auch für Arena und Duell).
 - `data/audio.json` → `ambience`.
 - `kalos.json` verliert `tufts`; die Wiese ersetzt die Büschel.

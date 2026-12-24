@@ -12,7 +12,8 @@ import { HitSpring, hitFrame, hitPeak, type HitOffset } from '../animation/HitRe
 import { HitEffects } from '../rendering/HitEffects';
 import type { Enemy } from '../enemy/Enemy';
 import type { EnemySource } from './EnemySource';
-import { hudSnapshot, type ScreenPoint } from './hudSnapshot';
+import { hudSnapshot, stealthSnapshot, type ScreenPoint } from './hudSnapshot';
+import { StealthHud } from '../ui/StealthHud';
 import { InputBuffer, type CombatAction } from './InputBuffer';
 import { lungeSpeed, lungeTravel } from './Lunge';
 import { horizontalDirection, weaponCapsule } from './WeaponCapsule';
@@ -57,6 +58,7 @@ export interface BattleDependencies {
   readonly enemyTypes: ReadonlyMap<string, EnemyType>;
   readonly steering: EnemiesConfig['steering'];
   readonly navigation: CombatDependencies['navigation'];
+  readonly stealth: CombatDependencies['stealth'];
   readonly maxAttackers: number;
   readonly source: EnemySource;
   readonly animations: AnimationsConfig;
@@ -87,6 +89,7 @@ export class Battle {
   readonly time = new TimeEffects();
   readonly shake = new CameraShake();
   private readonly hud: Hud;
+  private readonly stealthHud: StealthHud;
   private readonly dodgeDir = { x: 0, z: 0 };
   /** Feder für den Spieler: Stöße durch Treffer, Block und Parade. */
   private readonly playerSpring: HitSpring;
@@ -123,6 +126,7 @@ export class Battle {
       enemyTypes: deps.enemyTypes,
       steering: deps.steering,
       navigation: deps.navigation,
+      stealth: deps.stealth,
       maxAttackers: deps.maxAttackers,
       source: deps.source,
       animations: deps.animations,
@@ -131,6 +135,7 @@ export class Battle {
       createEnemyFigure: deps.createEnemyFigure,
     });
     this.hud = new Hud(deps.hudParent);
+    this.stealthHud = new StealthHud(deps.hudParent);
   }
 
   /** Merkt eine Kampftaste vor. Sie wirkt im nächsten Simulationsschritt, der nicht eingefroren ist. */
@@ -193,6 +198,8 @@ export class Battle {
       this.effects.burst(point, horizontalDirection(from, point));
     }
     if (hits.length === 0) return;
+    const broken = hits.find((hit) => hit.broke);
+    if (broken) this.deps.stealth?.noises.emit(broken.point, 'breaking');
     this.deps.sound(hits.some((hit) => hit.broke) ? 'breakWood' : 'woodHit');
     this.time.addHitStop(attack.def.hitStop);
     this.shake.trigger(combat.feedback.cameraShakeAmplitude, combat.feedback.cameraShakeSeconds);
@@ -202,7 +209,9 @@ export class Battle {
   private steer(move: MoveWish, wish: { x: number; z: number }): Omit<BattleStep, 'frozen'> {
     const { player } = this.deps.combat;
     const { playerCombat } = this;
-    const focus = move.sprint ? null : this.combat.target(player.stance.range, { x: 0, z: 0 });
+    const near = move.sprint ? null : this.combat.target(player.stance.range, { x: 0, z: 0 });
+    // Ahnungslose Wachen zwingen weder in die Kampfstellung noch die Kamera zu sich.
+    const focus = near?.engaged ? near : null;
     this.stance = focus ? wish : null;
     const faceYaw = focus ? yawTo(this.deps.player.centers.current, focus.center) : undefined;
 
@@ -239,6 +248,11 @@ export class Battle {
     return this.time.slowed;
   }
 
+  /** Geräusche, Versteck und Sichtwerte der Insel; `null` in Arena und Duell. */
+  get stealth(): CombatDependencies['stealth'] {
+    return this.deps.stealth;
+  }
+
   /** Echtzeit-Effekte und HUD. `rawSeconds` ist die Frame-Dauer ohne Zeitlupe. */
   frame(rawSeconds: number): void {
     this.shake.update(rawSeconds);
@@ -254,6 +268,8 @@ export class Battle {
     );
     const note = this.note.seconds > 0 ? this.note.text : null;
     this.hud.update({ ...snapshot, message: snapshot.message ?? note });
+    const hidden = this.deps.stealth?.hidden ?? false;
+    this.stealthHud.update(stealthSnapshot(this.combat, hidden, this.deps.project));
   }
 
   /** Kurze Meldung in der Mitte, damit der Spieler sieht, ob Parade oder Block gewirkt haben. */
@@ -330,6 +346,7 @@ export class Battle {
     this.combat.reset();
     this.effects.dispose();
     this.hud.dispose();
+    this.stealthHud.dispose();
   }
 
   private startDodge(move: MoveWish): void {

@@ -1,6 +1,6 @@
 # Spezifikation: KI & Stealth (Phase 3)
 
-Stand 24.12.2026 · Status: **freigegeben am 24.12.2026** (F1 bis F4 wie vorgeschlagen), K1 in Arbeit · Quellen: [PLAN.md](../PLAN.md) Phase 3, [GAME_DESIGN.md](../GAME_DESIGN.md) §5 und §6, [BAU.md](../BAU.md) §6, [WORLD_KIT.md](WORLD_KIT.md) §7.
+Stand 24.12.2026 · Status: **freigegeben am 24.12.2026** (F1 bis F4 wie vorgeschlagen), K1 bis K3 umgesetzt, K4 bis K6 offen (nach K3 spielen und entscheiden) · Quellen: [PLAN.md](../PLAN.md) Phase 3, [GAME_DESIGN.md](../GAME_DESIGN.md) §5 und §6, [BAU.md](../BAU.md) §6, [WORLD_KIT.md](WORLD_KIT.md) §7.
 
 ## 1. Ziel und Abnahme
 
@@ -39,7 +39,9 @@ patrol → suspicious → search → return → patrol
 | `alert` | 0,8 s Ruf (abbrechbar durch Attentat oder Treffer), meldet an Gruppe | → `combat` |
 | `combat` | Bisheriges Kampfverhalten (`EnemyBrain`, Director) | 5 s ohne Sicht → `search` |
 
-Nach einem Alarm bleibt der Posten **wachsam**: Die Erkennung füllt sich 1,5-mal schneller, bis der Spieler den Posten verlässt (`despawnDistance`).
+Nach einem Alarm bleibt eine Wache **wachsam**: Die Erkennung füllt sich 1,5-mal schneller, bis der Spieler den Posten verlässt (`despawnDistance`).
+
+Eine ahnungslose Wache ruft nach dem ersten Treffer; ein weiterer Treffer unterbricht den Ruf, dann kämpft sie ohne ihn.
 
 ## 4. Wahrnehmung
 

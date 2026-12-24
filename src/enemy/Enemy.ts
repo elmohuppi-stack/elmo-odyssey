@@ -1,4 +1,5 @@
 import type { PatrolRoute } from '../ai/Patrol';
+import { Sentry, type Senses } from '../ai/Sentry';
 import { directionClip, type LocalMove } from '../animation/StanceClips';
 import { AttackTimeline } from '../combat/AttackTimeline';
 import { lungeSpeed, lungeTravel } from '../combat/Lunge';
@@ -13,9 +14,14 @@ import { EnemyBrain } from './EnemyBrain';
 import { EnemyFigure, type EnemyLook } from './EnemyFigure';
 import { EnemyMovement } from './EnemyMovement';
 import { EnemyRoute } from './EnemyRoute';
+import { watch, yawTo } from './EnemyWatch';
 import { Footwork } from './Footwork';
 
 const TURN_SPEED = 7;
+/** So nah an der letzten bekannten Stelle bleibt ein blinder Gegner stehen (m). */
+const ARRIVED = 1;
+/** So weit hinter dem Schlag vermutet eine getroffene Wache den Angreifer (m). */
+const STRUCK_FROM = 2;
 /** Anteil des Ausholens, nach dem ein angetäuschter Angriff abbricht, und Pause bis zum echten. */
 const FEINT_AT = 0.55;
 const FEINT_PAUSE = 0.25;
@@ -42,6 +48,8 @@ export class Enemy {
   private knocked = false;
   private readonly movement: EnemyMovement;
   private readonly route: EnemyRoute | null;
+  /** Augen und Wachsamkeit; `null` in Arena und Duell, wo Gegner immer Bescheid wissen. */
+  readonly sentry: Sentry | null;
   private move: LocalMove = { forward: 0, side: 0 };
   private dead = false;
   private previousCenter: Vec3;
@@ -67,6 +75,8 @@ export class Enemy {
     });
     this.movement = new EnemyMovement(this.body, deps.steering, avoidSign);
     this.route = deps.navigation ? new EnemyRoute(deps.navigation, route) : null;
+    const rules = deps.navigation?.stealth;
+    this.sentry = rules ? new Sentry(rules, route.points[0] ?? spawn, deps.random) : null;
     this.vitals = new Vitals({
       maxHealth: type.maxHealth,
       maxStance: type.maxStance,
@@ -95,6 +105,11 @@ export class Enemy {
 
   get isDead(): boolean {
     return this.dead;
+  }
+
+  /** Weiß vom Spieler und kämpft. */
+  get engaged(): boolean {
+    return this.sentry ? this.sentry.awareness.state === 'combat' : true;
   }
 
   /** Laufender Angriff (für Treffer und Telegrafie). */
@@ -128,15 +143,17 @@ export class Enemy {
 
   /** Der Spieler schlägt zu: vielleicht rechtzeitig den Schild heben. */
   noticeAttack(): void {
-    if (this.dead || this.timeline || this.staggerLeft > 0) return;
+    if (this.dead || !this.engaged || this.timeline || this.staggerLeft > 0) return;
     if (this.deps.random() < this.type.guard.chance) this.guardLeft = this.type.guard.seconds;
   }
 
   /** Ein fester Schritt. `dt` ist um Zeitlupe bereinigt, `target` die Mitte des Spielers. */
-  update(dt: number, target: Vec3, gravity: number): void {
+  update(dt: number, player: Vec3, gravity: number, senses: Senses | null = null): void {
     this.previousCenter = this.currentCenter;
     if (!this.dead) {
       this.updateTimers(dt);
+      if (senses) this.sentry?.update(dt, { center: this.center, yaw: this.facing }, senses);
+      const target = this.sentry?.focus ?? player;
       this.updateAttack(dt, target);
       const velocity = this.decide(dt, target);
       const dodges = !this.timeline;
@@ -162,6 +179,10 @@ export class Enemy {
     push: { readonly x: number; readonly z: number },
   ): EnemyHitResult {
     if (this.dead) return 'none';
+    this.sentry?.awareness.struck({
+      x: this.center.x - push.x * STRUCK_FROM,
+      z: this.center.z - push.z * STRUCK_FROM,
+    });
     const flash = this.deps.combat.feedback.enemyFlashSeconds;
     const fromFront = -push.x * Math.sin(this.facing) - push.z * Math.cos(this.facing) < 0;
     const guarded = this.guarding && fromFront;
@@ -274,6 +295,7 @@ export class Enemy {
       busy,
       range: this.plan.next.maxRange,
       ring: ring + this.type.footwork.tolerance,
+      ...(this.sentry && { engaged: this.engaged, blind: !this.sentry.sees }),
     });
     if (
       decision.wantsAttack &&
@@ -285,7 +307,7 @@ export class Enemy {
     }
 
     const turns = !helpless && (this.timeline === null || this.timeline.phase === 'windup');
-    if (turns && decision.mode !== 'idle') this.turnTo(dt, this.yawTo(target));
+    if (turns && decision.mode !== 'idle') this.turnTo(dt, yawTo(this.center, target));
 
     this.move = { forward: 0, side: 0 };
     if (this.timeline) {
@@ -297,6 +319,7 @@ export class Enemy {
 
     const dx = (target.x - this.center.x) / distance;
     const dz = (target.z - this.center.z) / distance;
+    if (this.sentry && !this.sentry.sees && distance <= ARRIVED) return { x: 0, z: 0 };
     const heading = this.route?.chase(dt, this.center, target) ?? null;
     // Steht etwas dazwischen, geht der Gegner den Weg, statt zu kreisen.
     if (decision.mode === 'approach' || (heading && !heading.direct)) {
@@ -315,21 +338,14 @@ export class Enemy {
     );
   }
 
-  /** Ohne Gegner in Sicht: Route gehen oder am Posten stehen. */
+  /** Außerhalb des Kampfs: Runde, Verdacht, Suche. */
   private stroll(dt: number): { x: number; z: number } {
-    const order = this.route?.stroll(dt, this.center, this.facing);
-    if (!order) return { x: 0, z: 0 };
-    if ('lookYaw' in order) {
-      this.turnTo(dt, order.lookYaw);
-      return { x: 0, z: 0 };
-    }
-    this.turnTo(dt, Math.atan2(-order.x, -order.z));
+    if (!this.route) return { x: 0, z: 0 };
+    const order = watch(dt, this.sentry, this.route, this.center, this.facing);
+    if (order.yaw !== null) this.turnTo(dt, order.yaw);
+    if (order.speed === 0) return { x: 0, z: 0 };
     this.move = { forward: order.speed, side: 0 };
-    return this.movement.avoid(dt, order.x * order.speed, order.z * order.speed);
-  }
-
-  private yawTo(target: Vec3): number {
-    return Math.atan2(-(target.x - this.center.x), -(target.z - this.center.z));
+    return this.movement.avoid(dt, order.x, order.z);
   }
 
   private turnTo(dt: number, yaw: number): void {
@@ -337,7 +353,12 @@ export class Enemy {
   }
 
   private look(): EnemyLook {
-    return { attack: this.timeline, clip: this.bodyClip(), counterOpen: this.counterOpen };
+    return {
+      attack: this.timeline,
+      clip: this.bodyClip(),
+      counterOpen: this.counterOpen,
+      awareness: this.sentry?.awareness ?? null,
+    };
   }
 
   private bodyClip(): string {

@@ -9,6 +9,8 @@ export interface FrameInfo {
   playerState: string;
   grounded: boolean;
   footPosition: { readonly x: number; readonly y: number; readonly z: number };
+  /** Zustände der Wachen. */
+  guards: string;
 }
 
 /**
@@ -23,6 +25,7 @@ export class DebugOverlay {
     timeScale: 1,
     physicsDebug: false,
     aiDebug: false,
+    guards: '',
     drawCalls: 0,
     triangles: 0,
     playerState: 'idle',
@@ -84,6 +87,7 @@ export class DebugOverlay {
     this.state.drawCalls = info.drawCalls;
     this.state.triangles = info.triangles;
     this.state.playerState = info.playerState;
+    this.state.guards = info.guards;
     this.state.grounded = info.grounded;
     this.state.x = info.footPosition.x;
     this.state.y = info.footPosition.y;
@@ -165,10 +169,11 @@ export class DebugOverlay {
       });
     rendering
       .add(this.state, 'aiDebug')
-      .name('KI-Wege')
+      .name('KI-Anzeige')
       .onChange((visible: boolean) => {
         this.send({ type: 'setAiDebug', visible });
       });
+    rendering.add(this.state, 'guards').name('Wachen').disable();
     rendering.add(this.state, 'drawCalls').name('Draw Calls').disable();
     rendering.add(this.state, 'triangles').name('Dreiecke').disable();
 

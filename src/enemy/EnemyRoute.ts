@@ -7,6 +7,8 @@ import type { StealthConfig } from '../data/stealthData';
 export interface Navigation {
   readonly grid: NavGrid;
   readonly patrol: StealthConfig['patrol'];
+  /** Wahrnehmung der Wachen. Fehlt sie, erkennen Gegner nach Abstand. */
+  readonly stealth?: StealthConfig;
 }
 
 /** Gehen mit Tempo in eine Richtung, oder stehen und in eine Richtung schauen. */

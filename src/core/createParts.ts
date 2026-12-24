@@ -145,6 +145,7 @@ export async function createParts(
     enemyTypes: new Map(data.enemies.enemies.map((e) => [e.id, e])),
     steering: data.enemies.steering,
     navigation: level.navigation,
+    stealth: level.stealth,
     maxAttackers: data.arena.maxAttackers,
     source: level.source,
     strikeWorld: (strike) => world.strike(strike),
