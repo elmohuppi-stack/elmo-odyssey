@@ -200,6 +200,12 @@ Parade wird **beim Treffer** geprüft: Das Paradefenster (`Defense.parryOpen`, D
 - **Tasten-Hilfe:** `ui/KeyHelp.ts`, Aktion `help` (H). Reine Anzeige, pausiert nicht.
 - **Kampfstellung:** `animation/StanceClips.ts` wählt Seitwärts-, Rückwärts- und Vorwärtslauf relativ zum Gegner.
 
+### 7.3 Modellierte Spielfigur (Spezifikation: [specs/HERO_FIGURE.md](specs/HERO_FIGURE.md))
+
+- Ausnahme von §7.2 („keine GLB zur Laufzeit“): `src/assets/hero.glb` enthält **nur starre Netze** je Gelenk, kein Skelett, keine Animationen. Die Bewegungen bleiben unsere Posen.
+- `figure/FigureModel.ts` lädt die Datei einmal beim Start (`GLTFLoader` aus Three.js) und liefert Netze je Gelenk. `FigureRig` hängt sie an seine Gelenke; ohne Modell baut es wie bisher die Klötzchenfigur.
+- Auswahl über `outfit.model` in `look.json`.
+
 ### 7.1 Kampfanimation (geplant, Spezifikation: [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md))
 
 Stand: **nicht umgesetzt.** Der Ist-Stand weicht von §7 oben ab: Es gibt nur lineare Überblendung, kein Easing, keine additive Schicht, kein Squash & Stretch, das Becken verschiebt sich nur in Y. Die Runde schließt diese Lücke und ändert folgende Schnittstellen. Reihenfolge: erst dieses Dokument, dann Code.

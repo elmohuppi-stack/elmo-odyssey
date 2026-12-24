@@ -22,7 +22,28 @@ const MetalSchema = z.object({
   roughness: z.number().min(0).max(1),
 });
 
+const SurfaceSchema = z.object({
+  metalness: z.number().min(0).max(1),
+  roughness: z.number().min(0).max(1),
+});
+
+/** Modellierte Figur (`src/assets/*.glb`): Gelenkmaße in Metern und Glanz je Oberfläche. */
+export const FigureModelLookSchema = z.object({
+  /** Schultergelenk: seitlich von der Mitte und über dem Becken. */
+  shoulderX: Positive,
+  shoulderY: Positive,
+  /** Kopfgelenk über dem Becken. */
+  headY: Positive,
+  hipWidth: Positive,
+  /** So weit liegt die Faust unter dem Handgelenk; dort sitzt die Waffe. */
+  gripDrop: NonNegative,
+  surfaces: z.object({ matt: SurfaceSchema, metall: SurfaceSchema }),
+});
+export type FigureModelLook = z.infer<typeof FigureModelLookSchema>;
+
 export const OutfitSchema = z.object({
+  /** Modellierte Figur statt Klötzchenteilen. */
+  model: z.enum(['hero']).optional(),
   expression: ExpressionSchema,
   /** Sichtbare Größe; die Kollisionskapsel bleibt gleich. */
   scale: z.number().min(0.5).max(2),
@@ -191,6 +212,7 @@ export const LookConfigSchema = z.object({
     }),
   }),
   figures: z.object({
+    models: z.object({ hero: FigureModelLookSchema }),
     skin: HexColor,
     eye: HexColor,
     /** Körpermaße. Nach einer Änderung `npm run bake:motions` ausführen. */

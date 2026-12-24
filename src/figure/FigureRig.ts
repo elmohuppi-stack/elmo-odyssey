@@ -7,6 +7,7 @@ import { EquipmentVisuals, type FigureMaterials, type HeadFrame } from './Equipm
 import { PartBuilder } from './PartBuilder';
 import { CapeSway } from '../animation/CapeSway';
 import { StatusMarker } from './StatusMarker';
+import type { FigureModel } from './FigureModel';
 
 /** Höhen relativ zum Körper-Mittelpunkt (Capsule). Füße liegen bei −0,9 m. */
 const FEET_Y = -0.9;
@@ -66,6 +67,7 @@ export class FigureRig {
   private capeGroup: THREE.Object3D | null = null;
   private capeSway: CapeSway | null = null;
   private outlineMaterial: THREE.MeshBasicMaterial | null = null;
+  private readonly modelMaterials: THREE.MeshStandardMaterial[] = [];
   private readonly outlineShells: THREE.Mesh[] = [];
   /** Symbol über dem Kopf ("!" Angriff, "?" Konter). */
   readonly marker: StatusMarker;
@@ -76,7 +78,11 @@ export class FigureRig {
   /** Materialien, die bei Telegrafie und Treffern leuchten. */
   private readonly glowMaterials: THREE.MeshStandardMaterial[];
 
-  constructor(outfit: Outfit, style: FigureStyle) {
+  constructor(
+    outfit: Outfit,
+    style: FigureStyle,
+    private readonly model: FigureModel | null = null,
+  ) {
     this.parts = new PartBuilder(style.plasticRoughness);
     this.size = style.proportions;
     this.hipsRestY = FEET_Y + this.size.legLength + this.size.soleDrop;
@@ -99,26 +105,37 @@ export class FigureRig {
       dark: this.parts.plastic(style.eye),
     };
 
-    this.buildBody(m);
-    this.buildFace(outfit, m);
+    if (!model) {
+      this.buildBody(m);
+      this.buildFace(outfit, m);
+    }
 
     const frame: HeadFrame = {
       radius: HEAD_RADIUS,
       faceZ: FACE_Z,
     };
     const equipment = new EquipmentVisuals(this.parts, m, frame);
-    equipment.helmet(this.skull, outfit);
-    if (outfit.beard !== null) equipment.beard(this.skull, outfit.beard, MOUTH_Y);
-    if (outfit.armor) equipment.armor(this.torso);
     if (outfit.cape !== null) this.capeGroup = equipment.cape(this.torso, outfit.cape);
-    if (outfit.greaves) {
+    // Die modellierte Figur bringt Kopf, Rüstung und Beinschienen selbst mit.
+    if (!model) {
+      equipment.helmet(this.skull, outfit);
+      if (outfit.beard !== null) equipment.beard(this.skull, outfit.beard, MOUTH_Y);
+      if (outfit.armor) equipment.armor(this.torso);
+    }
+    if (outfit.greaves && !model) {
       const shin = this.size.legLength / 2;
       equipment.greave(this.kneeL, -shin * 0.45, shin * 0.84);
       equipment.greave(this.kneeR, -shin * 0.45, shin * 0.84);
     }
-    equipment.weapon(this.wristR, outfit.weapon);
-    if (outfit.shield !== null) equipment.shield(this.wristL, outfit.shield);
+    const gripY = -(model?.look.gripDrop ?? 0);
+    equipment.weapon(this.gripAt(this.wristR, gripY), outfit.weapon);
+    if (outfit.shield !== null) {
+      equipment.shield(this.gripAt(this.wristL, gripY), outfit.shield);
+    }
     this.glowMaterials = this.parts.bake(this.body);
+    // Erst nach `bake`: die Modellnetze bringen ihre Farben je Punkt mit.
+    this.attachModel();
+    this.glowMaterials.push(...this.modelMaterials);
     this.outlineMaterial = new THREE.MeshBasicMaterial({
       color: style.secondary.outlineColor,
       side: THREE.BackSide,
@@ -167,9 +184,10 @@ export class FigureRig {
   /** Klinge in Weltkoordinaten: Parierstange und Spitze (die Waffe zeigt vom Handgelenk nach unten). */
   weaponBlade(): { base: THREE.Vector3; tip: THREE.Vector3 } {
     this.wristR.updateWorldMatrix(true, false);
+    const drop = this.model?.look.gripDrop ?? 0;
     return {
-      base: this.wristR.localToWorld(new THREE.Vector3(0, WEAPON_BASE_Y, 0)),
-      tip: this.wristR.localToWorld(new THREE.Vector3(0, WEAPON_TIP_Y, 0)),
+      base: this.wristR.localToWorld(new THREE.Vector3(0, WEAPON_BASE_Y - drop, 0)),
+      tip: this.wristR.localToWorld(new THREE.Vector3(0, WEAPON_TIP_Y - drop, 0)),
     };
   }
 
@@ -186,7 +204,56 @@ export class FigureRig {
   dispose(): void {
     this.marker.dispose();
     this.outlineMaterial?.dispose();
+    for (const material of this.modelMaterials) material.dispose();
     this.parts.dispose();
+  }
+
+  /** Haltepunkt unter dem Handgelenk, an dem Waffe oder Schild sitzen. */
+  private gripAt(wrist: THREE.Group, y: number): THREE.Group {
+    const grip = new THREE.Group();
+    grip.position.y = y;
+    wrist.add(grip);
+    return grip;
+  }
+
+  /** Hängt die Netze der modellierten Figur an die Gelenke. Geometrien sind geteilt. */
+  private attachModel(): void {
+    if (!this.model) return;
+    const joints: Record<string, THREE.Object3D> = {
+      hips: this.hips,
+      torso: this.torso,
+      head: this.head,
+      armL: this.armL,
+      armR: this.armR,
+      elbowL: this.elbowL,
+      elbowR: this.elbowR,
+      wristL: this.wristL,
+      wristR: this.wristR,
+      legL: this.legL,
+      legR: this.legR,
+      kneeL: this.kneeL,
+      kneeR: this.kneeR,
+      ankleL: this.ankleL,
+      ankleR: this.ankleR,
+    };
+    const surfaces = new Map<string, THREE.MeshStandardMaterial>();
+    for (const part of this.model.parts) {
+      const joint = joints[part.joint];
+      if (!joint) throw new Error(`Unbekanntes Gelenk im Figurenmodell: ${part.joint}`);
+      let material = surfaces.get(part.surface);
+      if (!material) {
+        material = new THREE.MeshStandardMaterial({
+          vertexColors: true,
+          ...this.model.look.surfaces[part.surface],
+        });
+        surfaces.set(part.surface, material);
+        this.modelMaterials.push(material);
+      }
+      const mesh = new THREE.Mesh(part.geometry, material);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      joint.add(mesh);
+    }
   }
 
   /** Hülle je Teil: gleiche Geometrie, etwas größer, nur die Rückseite sichtbar. Ergibt eine Kontur. */
@@ -235,11 +302,15 @@ export class FigureRig {
     }
     this.head.add(this.skull);
     this.skull.scale.setScalar(headScale);
-    this.head.position.y = TORSO_TOP_Y - HEAD_SINK;
-    this.armL.position.set(-SHOULDER_X, SHOULDER_Y, 0);
-    this.armR.position.set(SHOULDER_X, SHOULDER_Y, 0);
-    this.legL.position.set(-hipWidth, 0, 0);
-    this.legR.position.set(hipWidth, 0, 0);
+    const look = this.model?.look;
+    const shoulderX = look?.shoulderX ?? SHOULDER_X;
+    const shoulderY = look?.shoulderY ?? SHOULDER_Y;
+    const hipX = look?.hipWidth ?? hipWidth;
+    this.head.position.y = look?.headY ?? TORSO_TOP_Y - HEAD_SINK;
+    this.armL.position.set(-shoulderX, shoulderY, 0);
+    this.armR.position.set(shoulderX, shoulderY, 0);
+    this.legL.position.set(-hipX, 0, 0);
+    this.legR.position.set(hipX, 0, 0);
   }
 
   private buildBody(m: FigureMaterials): void {

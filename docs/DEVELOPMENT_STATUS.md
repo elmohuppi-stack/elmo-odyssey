@@ -3,6 +3,8 @@
 Letzte Aktualisierung: 24.12.2026
 
 ## Aktuelle Phase
+**Neue Spielfigur** (24.12.2026): in Blender modellierter Krieger mit Bart ersetzt die Klötzchenfigur des Spielers; auf `main` (deployt automatisch). Spezifikation: [specs/HERO_FIGURE.md](specs/HERO_FIGURE.md)
+
 **Belebung der Insel** (24.12.2026, nach dem Urteil „platt und unbelebt“): Wiese, Himmel, Tiere, Rauch und Naturgeräusche sind umgesetzt und auf `main` (deployt automatisch). Spezifikation: [specs/LIVING_WORLD.md](specs/LIVING_WORLD.md)
 
 Davor: **Phase 4 – Welt-Bausatz & Erkundung, Schritte W1 bis W4** (seit 24.12.2026, vor Phase 3 gezogen auf Wunsch des Auftraggebers). Der Kalos-Strand ist begehbar: `?modus=kalos` oder Pausenmenü. Am 24.12.2026 auf `main` übernommen (deployt automatisch); noch nicht von einem Menschen gespielt. Phase 3 ist noch nicht begonnen. Spezifikation: [specs/WORLD_KIT.md](specs/WORLD_KIT.md)
@@ -211,6 +213,11 @@ Zum Testen startet `?modus=kalos&ort=…` an einem Ort: `beach`, `village`, `doc
 - [x] Im Browser: Strand, Dorf, Steg, Olivenhof, Tempel, Grotte, Arena; höchstens 236 Draw Calls und 1,22 Mio Dreiecke, keine Konsolenfehler
 - [ ] Offen: 60 FPS auf Zielhardware (der Testbrowser drosselt), Klang am Gerät gehört, Wirkung beim Spielen (Mensch)
 - [ ] Später (IDEAS): Dorfbewohner, Tiere am Boden, Dorfinventar
+
+### Spielfigur ([specs/HERO_FIGURE.md](specs/HERO_FIGURE.md))
+- [x] Modell aus `tools/blender/` → `src/assets/hero.glb` (26 600 Dreiecke, 600 KB, selbst erstellt; `GLTFLoader` aus Three.js, keine neue Abhängigkeit)
+- [x] 273 Tests, Lint und Build grün; Posen (Lauf, Sprung, Angriff, Ausweichen, Liegen) und Arena im Browser angesehen, keine Konsolenfehler
+- [ ] Offen: Wirkung beim Spielen (Mensch); Gegner sind noch Klötzchenfiguren; Schwert und Schild passen stilistisch noch nicht; Helm und Umhang fehlen
 
 ## Offene Entscheidungen
 - [x] E1 Klötzchen-Look bestätigen: ja, griechische Krieger im Spielzeug-Look mit Gesichtern und Ausrüstung (19.12.2026, [specs/ART_PASS.md](specs/ART_PASS.md))

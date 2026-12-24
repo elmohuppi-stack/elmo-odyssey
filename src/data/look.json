@@ -42,6 +42,19 @@
     }
   },
   "figures": {
+    "models": {
+      "hero": {
+        "shoulderX": 0.255,
+        "shoulderY": 0.47,
+        "headY": 0.53,
+        "hipWidth": 0.115,
+        "gripDrop": 0.055,
+        "surfaces": {
+          "matt": { "metalness": 0, "roughness": 0.65 },
+          "metall": { "metalness": 0.5, "roughness": 0.42 }
+        }
+      }
+    },
     "skin": "#f7d2ad",
     "eye": "#1d1d22",
     "proportions": {
@@ -63,6 +76,7 @@
       "outlineColor": "#9b1d14"
     },
     "player": {
+      "model": "hero",
       "expression": "cheerful",
       "scale": 1,
       "tunic": "#c2362b",
@@ -78,7 +92,7 @@
       "crest": "#b8262a",
       "armor": true,
       "greaves": true,
-      "cape": "#a8302a",
+      "cape": null,
       "beard": null,
       "weapon": "sword",
       "shield": {

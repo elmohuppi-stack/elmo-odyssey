@@ -31,6 +31,8 @@ import { CameraRig } from '../camera/CameraRig';
 import { type ExploreData } from './Exploration';
 import { Animator } from '../animation/Animator';
 import { FigureRig } from '../figure/FigureRig';
+import { loadFigureModel } from '../figure/FigureModel';
+import heroModelUrl from '../assets/hero.glb?url';
 import { Player } from '../player/Player';
 import { Battle, type ScreenPoint } from '../combat/Battle';
 import { type Vec3 } from './math';
@@ -116,7 +118,11 @@ export async function createParts(
   physics.step();
 
   const steps = new StepSmoother(data.camera.smoothing.steps);
-  const figure = new FigureRig(data.look.figures.player, data.look.figures);
+  const outfit = data.look.figures.player;
+  const model = outfit.model
+    ? await loadFigureModel(heroModelUrl, data.look.figures.models[outfit.model])
+    : null;
+  const figure = new FigureRig(outfit, data.look.figures, model);
   renderer.scene.add(figure.root);
 
   const project = (point: Vec3): ScreenPoint => {
