@@ -36,6 +36,15 @@ const CueSchema = z.object({
 });
 export type CueSpec = z.infer<typeof CueSchema>;
 
+/** Dauerrauschen: tiefpassgefiltert, die Lautstärke schwillt langsam an und ab. */
+const AmbientLayer = z.object({
+  filterHz: Positive,
+  gain: Positive,
+  swellSeconds: Positive,
+  swellDepth: z.number().min(0).max(1),
+});
+export type AmbientSpec = z.infer<typeof AmbientLayer>;
+
 export const AudioSchema = z.object({
   masterGain: Positive,
   music: z
@@ -49,6 +58,7 @@ export const AudioSchema = z.object({
     .refine((music) => music.lead.length === music.bass.length, {
       error: 'lead und bass brauchen gleich viele Schritte',
     }),
+  ambience: z.object({ wind: AmbientLayer, surf: AmbientLayer }),
   cues: z.object({
     swing: CueSchema,
     dodge: CueSchema,

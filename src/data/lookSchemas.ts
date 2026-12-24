@@ -144,6 +144,29 @@ export const LookConfigSchema = z.object({
     horizon: HexColor,
     /** Höhe des Farbübergangs: 0 = sofort Zenitfarbe, 1 = erst ganz oben. */
     blend: z.number().min(0.01).max(1),
+    clouds: z.object({
+      color: HexColor,
+      /** Schwelle im Rauschen: größer = weniger Wolken. */
+      cover: z.number().min(0).max(1),
+      softness: z.number().min(0.01).max(1),
+      speed: NonNegative,
+      opacity: z.number().min(0).max(1),
+    }),
+    /** `size` ist der Kosinus des halben Sonnenwinkels, `glow` die Stärke des Scheins. */
+    sun: z.object({ color: HexColor, size: z.number().min(0.9).max(1), glow: NonNegative }),
+    /** Ferne Inseln als Silhouetten. */
+    ridges: z.object({
+      color: HexColor,
+      layers: z.array(
+        z.object({
+          radius: Positive,
+          height: Positive,
+          /** Anteil der Ketten- an der Horizontfarbe. */
+          tint: z.number().min(0).max(1),
+          seed: z.number().int(),
+        }),
+      ),
+    }),
   }),
   fog: z
     .object({

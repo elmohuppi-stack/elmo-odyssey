@@ -3,7 +3,9 @@
 Letzte Aktualisierung: 24.12.2026
 
 ## Aktuelle Phase
-**Phase 4 – Welt-Bausatz & Erkundung, Schritte W1 bis W4** (seit 24.12.2026, vor Phase 3 gezogen auf Wunsch des Auftraggebers). Der Kalos-Strand ist begehbar: `?modus=kalos` oder Pausenmenü. Am 24.12.2026 auf `main` übernommen (deployt automatisch); noch nicht von einem Menschen gespielt. Phase 3 ist noch nicht begonnen. Spezifikation: [specs/WORLD_KIT.md](specs/WORLD_KIT.md)
+**Belebung der Insel** (24.12.2026, nach dem Urteil „platt und unbelebt“): Wiese, Himmel, Tiere, Rauch und Naturgeräusche sind umgesetzt und auf `main` (deployt automatisch). Spezifikation: [specs/LIVING_WORLD.md](specs/LIVING_WORLD.md)
+
+Davor: **Phase 4 – Welt-Bausatz & Erkundung, Schritte W1 bis W4** (seit 24.12.2026, vor Phase 3 gezogen auf Wunsch des Auftraggebers). Der Kalos-Strand ist begehbar: `?modus=kalos` oder Pausenmenü. Am 24.12.2026 auf `main` übernommen (deployt automatisch); noch nicht von einem Menschen gespielt. Phase 3 ist noch nicht begonnen. Spezifikation: [specs/WORLD_KIT.md](specs/WORLD_KIT.md)
 
 Davor: **Phase 2 – Kampf-Arena, Schritt 2a** (umgesetzt und committet; Playtest, Gruppenkampf und FPS-Messung auf Zielhardware offen – siehe unten). Spezifikation: [specs/COMBAT_ARENA.md](specs/COMBAT_ARENA.md)
 
@@ -200,6 +202,15 @@ Zum Testen startet `?modus=kalos&ort=…` an einem Ort: `beach`, `village`, `doc
 - [x] Im Browser geprüft: Turm hochklettern, Kamerafahrt, Karte mit Schnellreise, Schwimmen zur Felseninsel, Grotte betreten und durchlaufen, Kisten zerschlagen samt Trümmern; Arena und Duell starten ohne Konsolenfehler
 - [ ] Nur durch Tests geprüft, nicht im Browser durchgespielt: Tor zerschlagen (die Wachen waren schneller), Klettern am Steg und an der Rückwand
 - [ ] Offen: 60 FPS auf Zielhardware, Gamepad, Spielgefühl (Mensch)
+
+### Belebung der Insel ([specs/LIVING_WORLD.md](specs/LIVING_WORLD.md))
+- [x] Wiese: dichtes Gras in Bodenfarbe, Blumennester, Kiesel, Wind in Gras, Büschen und Bäumen; Bodenflecken statt Schachbrett, flache Fugen, weich beleuchtete kleine Stufen (`data/scenery.json`)
+- [x] Himmel und Licht: Wolken, Sonnenschein, ferne Inseln (auch in Arena und Duell); auf Kalos tiefere, wärmere Sonne
+- [x] Möwen, Vogelschwarm, Schmetterlinge, Schornsteine mit Rauch an Häusern und Hütten, Wind und Brandung (Menü „Ton“: „Wind und Meer“)
+- [x] 273 Tests, Lint und Build grün. Die Begehungstests schlugen einmal fehl, während das Spiel parallel im Testbrowser lief; danach zweimal vollständig grün
+- [x] Im Browser: Strand, Dorf, Steg, Olivenhof, Tempel, Grotte, Arena; höchstens 236 Draw Calls und 1,22 Mio Dreiecke, keine Konsolenfehler
+- [ ] Offen: 60 FPS auf Zielhardware (der Testbrowser drosselt), Klang am Gerät gehört, Wirkung beim Spielen (Mensch)
+- [ ] Später (IDEAS): Dorfbewohner, Tiere am Boden, Dorfinventar
 
 ## Offene Entscheidungen
 - [x] E1 Klötzchen-Look bestätigen: ja, griechische Krieger im Spielzeug-Look mit Gesichtern und Ausrüstung (19.12.2026, [specs/ART_PASS.md](specs/ART_PASS.md))

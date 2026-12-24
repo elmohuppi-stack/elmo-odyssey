@@ -1,10 +1,10 @@
 import { SOUND_GROUPS, type SoundGroup } from '../data/audioData';
 
-/** Ein Schalter je Klanggruppe und einer für die Musik. */
-export type SoundKey = SoundGroup | 'music';
+/** Ein Schalter je Klanggruppe, einer für Wind und Meer und einer für die Musik. */
+export type SoundKey = SoundGroup | 'ambient' | 'music';
 export type SoundSettings = Readonly<Record<SoundKey, boolean>>;
 
-export const SOUND_KEYS: readonly SoundKey[] = [...SOUND_GROUPS, 'music'];
+export const SOUND_KEYS: readonly SoundKey[] = [...SOUND_GROUPS, 'ambient', 'music'];
 export const STORAGE_KEY = 'pelagos.sound';
 
 /** Standard: alle Klänge an, die Musik aus. */
@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS: SoundSettings = {
   impact: true,
   guard: true,
   fall: true,
+  ambient: true,
   music: false,
 };
 

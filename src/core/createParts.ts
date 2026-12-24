@@ -97,6 +97,7 @@ export async function createParts(
     1 / data.config.simulation.hz,
   );
   const renderer = new Renderer(options.canvas, data.config.rendering, data.look);
+  const audio = new AudioManager(data.audio, loadSoundSettings(browserStorage()), browserStorage());
   const world = level.build({
     physics,
     scene: renderer.scene,
@@ -105,6 +106,9 @@ export async function createParts(
     },
     setAmbience: (ambience) => {
       renderer.setAmbience(ambience);
+    },
+    setOutdoors: (levels) => {
+      audio.setOutdoors(levels);
     },
   });
   const player = new Player(physics, data.player, world);
@@ -120,7 +124,6 @@ export async function createParts(
     const height = options.canvas.clientHeight || window.innerHeight;
     return renderer.toScreen(point, width, height);
   };
-  const audio = new AudioManager(data.audio, loadSoundSettings(browserStorage()), browserStorage());
   const battle = new Battle({
     sound: (cue) => {
       audio.play(cue);

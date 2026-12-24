@@ -5,7 +5,22 @@
   "sky": {
     "zenith": "#4f9ad8",
     "horizon": "#d7ecf2",
-    "blend": 0.35
+    "blend": 0.35,
+    "clouds": {
+      "color": "#ffffff",
+      "cover": 0.52,
+      "softness": 0.3,
+      "speed": 0.008,
+      "opacity": 0.85
+    },
+    "sun": { "color": "#fff1c8", "size": 0.9993, "glow": 0.25 },
+    "ridges": {
+      "color": "#41627e",
+      "layers": [
+        { "radius": 240, "height": 34, "tint": 0.22, "seed": 11 },
+        { "radius": 215, "height": 20, "tint": 0.4, "seed": 29 }
+      ]
+    }
   },
   "fog": {
     "color": "#d2e8ef",

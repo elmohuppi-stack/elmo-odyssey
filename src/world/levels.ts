@@ -5,6 +5,7 @@ import { DEG_TO_RAD, type Vec3 } from '../core/math';
 import { loadBreakables } from '../data/breakableData';
 import { loadExploration } from '../data/exploreData';
 import { loadGrotto, type GrottoConfig } from '../data/grottoData';
+import { loadScenery } from '../data/sceneryData';
 import type { ArenaConfig, EnemiesConfig } from '../data/combatSchemas';
 import { loadTestWorld } from '../data/loadData';
 import type { LookConfig } from '../data/lookSchemas';
@@ -88,6 +89,7 @@ function kalosLevel(
     enemies.enemies.map((e) => e.id),
   );
   const breakables = loadBreakables();
+  const scenery = loadScenery();
   const layout = new IslandLayout(
     island,
     structures,
@@ -113,7 +115,7 @@ function kalosLevel(
   }));
   return {
     player: { ...player, spawn: [spawn.x, spawn.y, spawn.z] },
-    look: { ...look, fog: island.fog },
+    look: { ...look, fog: island.fog, lights: scenery.lights },
     source: new EnemyPosts(posts, island.posts),
     explore: {
       config: loadExploration(),
@@ -126,7 +128,16 @@ function kalosLevel(
       map: drawMap(layout.terrain, island, layout.buildings),
     },
     build: (context) =>
-      new IslandWorld(context, layout, bricks, look, grotto, breakables, animations.shatter),
+      new IslandWorld(
+        context,
+        layout,
+        bricks,
+        look,
+        grotto,
+        breakables,
+        animations.shatter,
+        scenery,
+      ),
   };
 }
 

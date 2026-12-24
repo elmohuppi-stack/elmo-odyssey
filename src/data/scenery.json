@@ -1,0 +1,251 @@
+{
+  "ground": {
+    "seed": 5,
+    "bevel": 0.035,
+    "seam": 0.96,
+    "jitter": 0.035,
+    "baseScale": 13,
+    "patches": [
+      {
+        "surface": "grass",
+        "color": "#b6ae52",
+        "scale": 24,
+        "from": 0.5,
+        "to": 0.74,
+        "strength": 0.85,
+        "seed": 41
+      },
+      {
+        "surface": "grass",
+        "color": "#45792f",
+        "scale": 11,
+        "from": 0.48,
+        "to": 0.72,
+        "strength": 0.8,
+        "seed": 9
+      },
+      {
+        "surface": "grass",
+        "color": "#9c8250",
+        "scale": 6,
+        "from": 0.7,
+        "to": 0.86,
+        "strength": 0.75,
+        "seed": 90
+      },
+      {
+        "surface": "sand",
+        "color": "#c9ad75",
+        "scale": 7,
+        "from": 0.52,
+        "to": 0.78,
+        "strength": 0.55,
+        "seed": 12
+      },
+      {
+        "surface": "sand",
+        "color": "#f3e3b6",
+        "scale": 19,
+        "from": 0.5,
+        "to": 0.8,
+        "strength": 0.7,
+        "seed": 27
+      },
+      {
+        "surface": "path",
+        "color": "#b09263",
+        "scale": 4,
+        "from": 0.5,
+        "to": 0.8,
+        "strength": 0.6,
+        "seed": 33
+      },
+      {
+        "surface": "rock",
+        "color": "#8b8272",
+        "scale": 8,
+        "from": 0.45,
+        "to": 0.75,
+        "strength": 0.7,
+        "seed": 55
+      },
+      {
+        "surface": "rock",
+        "color": "#8f9a5c",
+        "scale": 5,
+        "from": 0.66,
+        "to": 0.84,
+        "strength": 0.6,
+        "seed": 56
+      },
+      {
+        "surface": "seabed",
+        "color": "#8f9a72",
+        "scale": 9,
+        "from": 0.45,
+        "to": 0.75,
+        "strength": 0.6,
+        "seed": 61
+      }
+    ],
+    "stepSoftness": 0.9
+  },
+  "meadow": {
+    "seed": 3,
+    "chunk": 16,
+    "spacing": 0.56,
+    "fade": [26, 40],
+    "perFrame": 2,
+    "clearance": 0.25,
+    "cover": {
+      "grass": {
+        "chance": 0.9,
+        "scale": 1
+      },
+      "sand": {
+        "chance": 0.035,
+        "scale": 0.8,
+        "color": "#b3a866"
+      },
+      "rock": {
+        "chance": 0.1,
+        "scale": 0.65,
+        "color": "#7f8a4e"
+      }
+    },
+    "lush": {
+      "scale": 9,
+      "threshold": 0.4,
+      "sparse": 0.4
+    },
+    "tuft": {
+      "blades": 5,
+      "height": [0.18, 0.38],
+      "width": 0.04,
+      "spread": 0.17,
+      "base": 0.78,
+      "tip": 1.65
+    },
+    "size": [0.7, 1.3],
+    "flowers": {
+      "scale": 8,
+      "threshold": 0.6,
+      "chance": 0.22,
+      "radius": 0.055,
+      "height": 0.24,
+      "size": [0.7, 1.3],
+      "colors": ["#fff7e6", "#ffd23f", "#b58cf0", "#ef6a5b", "#7fb4f5"]
+    },
+    "pebbles": {
+      "chance": {
+        "path": 0.06,
+        "sand": 0.05,
+        "rock": 0.16
+      },
+      "radius": 0.08,
+      "size": [0.5, 1.5],
+      "color": "#c9bfa8"
+    },
+    "wind": {
+      "grass": 0.22,
+      "flower": 0.16
+    }
+  },
+  "sway": {
+    "olive": {
+      "strength": 0.022,
+      "base": 1.1
+    },
+    "cypress": {
+      "strength": 0.018,
+      "base": 0.8
+    },
+    "pine": {
+      "strength": 0.014,
+      "base": 3
+    },
+    "bush": {
+      "strength": 0.07,
+      "base": 0.1
+    },
+    "flower": {
+      "strength": 0.2,
+      "base": 0
+    }
+  },
+  "lights": {
+    "sun": {
+      "color": "#ffdfa8",
+      "intensity": 2.8,
+      "direction": [13, 13, 8],
+      "shadowRange": 30,
+      "shadowMapSize": 2048
+    },
+    "hemisphere": {
+      "sky": "#cfe5ff",
+      "ground": "#a39a68",
+      "intensity": 1.3
+    }
+  },
+  "wildlife": {
+    "gulls": {
+      "color": "#f4f6f8",
+      "flocks": [
+        {
+          "x": 62,
+          "z": 100,
+          "height": 13,
+          "radius": 17,
+          "count": 7
+        },
+        {
+          "x": -12,
+          "z": 110,
+          "height": 10,
+          "radius": 14,
+          "count": 5
+        },
+        {
+          "x": -40,
+          "z": 160,
+          "height": 12,
+          "radius": 16,
+          "count": 5
+        }
+      ]
+    },
+    "birds": {
+      "color": "#2f333d",
+      "count": 14,
+      "height": 30,
+      "radius": 75
+    },
+    "butterflies": {
+      "count": 24,
+      "around": 18,
+      "colors": ["#ffd23f", "#ff8a3d", "#f4f1ff", "#6fb4ff"]
+    },
+    "smoke": {
+      "color": "#cfc8bd",
+      "opacity": 0.42,
+      "puffs": 14,
+      "rise": 3.4,
+      "drift": 1.8,
+      "sources": [
+        {
+          "structure": "house",
+          "x": 2.4,
+          "y": 6.35,
+          "z": -1.6
+        },
+        {
+          "structure": "hut",
+          "x": 1.6,
+          "y": 5.35,
+          "z": -1.2
+        }
+      ]
+    }
+  },
+  "surfRange": 60
+}

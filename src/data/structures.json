@@ -29,6 +29,15 @@
       "footprint": [4.4, 3.2],
       "parts": [
         {
+          "part": "column",
+          "x": 6,
+          "z": -4,
+          "y": 18,
+          "rows": 7,
+          "color": "cliffDark",
+          "capital": false
+        },
+        {
           "part": "wall",
           "x": -10,
           "z": -7,
@@ -218,6 +227,15 @@
     "hut": {
       "footprint": [2.8, 2.4],
       "parts": [
+        {
+          "part": "column",
+          "x": 4,
+          "z": -3,
+          "y": 15,
+          "rows": 6,
+          "color": "cliffDark",
+          "capital": false
+        },
         {
           "part": "wall",
           "x": -6,

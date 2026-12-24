@@ -1,15 +1,20 @@
 import * as THREE from 'three';
 import { hash2 } from '../core/Random';
 import type { PropsLook } from '../data/lookSchemas';
+import type { SceneryConfig } from '../data/sceneryData';
 import type { BricksConfig } from '../data/worldSchemas';
-import { ChunkRing, type ChunkRef } from '../world/ChunkGrid';
+import { ChunkRing } from '../world/ChunkGrid';
 import type { IslandLayout } from '../world/IslandLayout';
 import { buildBrickGeometry } from './BrickShapes';
-import { buildTuftGeometry } from './BrickInstancer';
+import { GroundColor } from './GroundColor';
+import { Meadow } from './Meadow';
 import { InstancePool, type InstanceSpot } from './InstancePool';
 import { buildPropGeometry } from './PropShapes';
 import { buildTerrainGeometry } from './TerrainMesh';
 import { Water } from './Water';
+import { Wildlife } from './Wildlife';
+import { addWind, windTime } from './Wind';
+import { chimneyPoints } from '../world/Chimneys';
 
 type SpotsByType = Map<string, InstanceSpot[]>;
 
@@ -26,8 +31,10 @@ export class IslandView {
   private readonly far = new Map<number, THREE.Mesh>();
   private readonly near = new Map<number, THREE.Mesh>();
   private readonly pools = new Map<string, InstancePool>();
-  private readonly tufts: InstancePool;
-  private readonly tuftSpots = new Map<number, InstanceSpot[]>();
+  private readonly swayMaterials: THREE.Material[] = [];
+  private readonly colors: GroundColor;
+  private readonly meadow: Meadow;
+  private readonly wildlife: Wildlife;
   private readonly contentSpots = new Map<number, SpotsByType>();
   private readonly detailRing: ChunkRing;
   private readonly propRing: ChunkRing;
@@ -37,11 +44,13 @@ export class IslandView {
     private readonly layout: IslandLayout,
     private readonly bricks: BricksConfig,
     props: PropsLook,
+    private readonly scenery: SceneryConfig,
   ) {
     const { terrain, island } = layout;
     const { chunks } = terrain.config;
     scene.add(this.root);
     this.water = new Water(this.root, terrain, island.water);
+    this.colors = new GroundColor(island.surfaces, scenery.ground);
     for (let cz = 0; cz < chunks; cz++) {
       for (let cx = 0; cx < chunks; cx++) {
         this.far.set(cz * chunks + cx, this.terrainMesh(cx, cz, false));
@@ -55,14 +64,16 @@ export class IslandView {
     for (const id of used) {
       const type = props.types[id];
       if (!type) continue;
-      const pool = new InstancePool(this.root, buildPropGeometry(type), this.propMaterial, true);
+      const material = this.materialFor(id);
+      const pool = new InstancePool(this.root, buildPropGeometry(type), material, true);
       this.pools.set(propKey(id), pool);
     }
-    this.tufts = new InstancePool(
+    this.meadow = new Meadow(this.root, terrain, scenery.meadow, layout.buildings, this.colors);
+    this.wildlife = new Wildlife(
       this.root,
-      buildTuftGeometry(island.tufts.color, island.tufts.height),
-      this.propMaterial,
-      false,
+      scenery.wildlife,
+      chimneyPoints(island, terrain, scenery.wildlife.smoke.sources),
+      (x, z) => terrain.heightAt(x, z),
     );
     this.detailRing = new ChunkRing(terrain, island.streaming.detail);
     this.propRing = new ChunkRing(terrain, island.streaming.props);
@@ -71,9 +82,11 @@ export class IslandView {
   /** Pro Bild: höchstens ein Chunk je Ring kommt dazu. Wahr, solange noch etwas fehlt. */
   update(seconds: number, x: number, z: number): boolean {
     this.water.update(seconds);
+    windTime.value += seconds;
+    this.meadow.update(x, z);
+    this.wildlife.update(seconds, x, z);
     const detail = this.updateDetail(x, z);
     const props = this.updateContent(x, z);
-    if (detail.changed) this.tufts.fill([...this.tuftSpots.values()].flat());
     if (props.changed) this.refillPools();
     return detail.more || props.more;
   }
@@ -86,7 +99,8 @@ export class IslandView {
   /** Lädt alles um einen Punkt auf einmal (Start, Neustart). */
   settle(x: number, z: number): void {
     while (this.updateDetail(x, z).more || this.updateContent(x, z).more);
-    this.tufts.fill([...this.tuftSpots.values()].flat());
+    this.meadow.update(x, z, Infinity);
+    this.wildlife.update(0, x, z);
     this.refillPools();
   }
 
@@ -96,7 +110,9 @@ export class IslandView {
     }
     this.root.removeFromParent();
     for (const pool of this.pools.values()) pool.dispose();
-    this.tufts.dispose();
+    this.meadow.dispose();
+    this.wildlife.dispose();
+    for (const material of this.swayMaterials) material.dispose();
     this.water.dispose();
     this.ground.dispose();
     this.brickMaterial.dispose();
@@ -113,12 +129,10 @@ export class IslandView {
         mesh.geometry.dispose();
       }
       this.near.delete(key);
-      this.tuftSpots.delete(key);
       this.setFarVisible(key, true);
     }
     if (load) {
       this.near.set(load.key, this.terrainMesh(load.cx, load.cz, true));
-      this.tuftSpots.set(load.key, this.growTufts(load));
       this.setFarVisible(load.key, false);
     }
     return { changed: load !== null || unload.length > 0, more: load !== null };
@@ -137,9 +151,9 @@ export class IslandView {
   }
 
   private terrainMesh(cx: number, cz: number, detailed: boolean): THREE.Mesh {
-    const { terrain, island } = this.layout;
+    const { terrain } = this.layout;
     const mesh = new THREE.Mesh(
-      buildTerrainGeometry(terrain, island.surfaces, cx, cz, detailed),
+      buildTerrainGeometry(terrain, this.colors, this.scenery.ground, cx, cz, detailed),
       this.ground,
     );
     mesh.receiveShadow = true;
@@ -173,25 +187,14 @@ export class IslandView {
     }
   }
 
-  private growTufts(chunk: ChunkRef): InstanceSpot[] {
-    const { terrain, island } = this.layout;
-    const { chunkCells, cell, seed } = terrain.config;
-    const spots: InstanceSpot[] = [];
-    for (let iz = chunk.cz * chunkCells; iz < (chunk.cz + 1) * chunkCells; iz++) {
-      for (let ix = chunk.cx * chunkCells; ix < (chunk.cx + 1) * chunkCells; ix++) {
-        if (terrain.surface(ix, iz) !== 'grass') continue;
-        const roll = (n: number): number => hash2(seed + n, ix, iz);
-        if (roll(1) >= island.tufts.chance) continue;
-        spots.push({
-          x: terrain.toWorld(ix) + (roll(2) - 0.5) * cell * 0.7,
-          y: terrain.level(ix, iz) * terrain.plate,
-          z: terrain.toWorld(iz) + (roll(3) - 0.5) * cell * 0.7,
-          yaw: roll(4) * Math.PI * 2,
-          scale: 0.7 + roll(5) * 0.7,
-        });
-      }
-    }
-    return spots;
+  /** Pflanzen mit Eintrag in `sway` bekommen ein eigenes Material, das im Wind schwankt. */
+  private materialFor(prop: string): THREE.Material {
+    const sway = this.scenery.sway[prop];
+    if (!sway) return this.propMaterial;
+    const material = this.propMaterial.clone();
+    addWind(material, sway);
+    this.swayMaterials.push(material);
+    return material;
   }
 }
 

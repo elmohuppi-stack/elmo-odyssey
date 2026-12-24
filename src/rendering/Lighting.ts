@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import type { LookConfig } from '../data/lookSchemas';
-
-const SKY_RADIUS = 250;
+import { SkyDome } from './SkyDome';
 
 /**
  * Licht, Himmelskuppel und Dunst (ART_PASS.md O1). Alle Werte stammen aus `look.json`.
@@ -9,9 +8,7 @@ const SKY_RADIUS = 250;
  */
 export class Lighting {
   private readonly scene: THREE.Scene;
-  private readonly sky: THREE.Mesh;
-  private readonly skyGeometry: THREE.SphereGeometry;
-  private readonly skyMaterial: THREE.MeshBasicMaterial;
+  private readonly sky: SkyDome;
   private readonly sun: THREE.DirectionalLight;
   private readonly hemisphere: THREE.HemisphereLight;
   private readonly daylight: { fog: THREE.Fog; background: THREE.Color; sun: number; sky: number };
@@ -61,18 +58,8 @@ export class Lighting {
       sky: lights.hemisphere.intensity,
     };
     this.scene = scene;
-    this.skyGeometry = buildSkyGeometry(look.sky);
-    this.skyMaterial = new THREE.MeshBasicMaterial({
-      vertexColors: true,
-      side: THREE.BackSide,
-      fog: false,
-      depthWrite: false,
-      toneMapped: false,
-    });
-    this.sky = new THREE.Mesh(this.skyGeometry, this.skyMaterial);
-    this.sky.renderOrder = -1;
-    this.sky.frustumCulled = false;
-    scene.add(this.sky);
+    this.sky = new SkyDome(look.sky, this.sunOffset);
+    scene.add(this.sky.group);
   }
 
   /** Innenraum: eigener Hintergrund und Dunst, wenig Tageslicht. `null` = wieder draußen. */
@@ -84,12 +71,12 @@ export class Lighting {
     this.scene.background = indoor ? new THREE.Color(indoor.background) : day.background;
     this.sun.intensity = day.sun * (indoor?.sun ?? 1);
     this.hemisphere.intensity = day.sky * (indoor?.sky ?? 1);
-    this.sky.visible = indoor === null;
+    this.sky.group.visible = indoor === null;
   }
 
   /** Kuppel mit der Kamera mitführen. Pro Frame vor dem Rendern aufrufen. */
   follow(camera: THREE.Camera): void {
-    this.sky.position.copy(camera.position);
+    this.sky.follow(camera, performance.now() / 1000);
   }
 
   /** Schattenbereich um einen Punkt legen, z. B. den Spieler auf der Insel. */
@@ -109,8 +96,7 @@ export class Lighting {
   }
 
   dispose(): void {
-    this.skyGeometry.dispose();
-    this.skyMaterial.dispose();
+    this.sky.dispose();
   }
 }
 
@@ -121,22 +107,4 @@ export interface Ambience {
   /** Anteil von Sonne und Himmelslicht. */
   readonly sun: number;
   readonly sky: number;
-}
-
-/** Kugel mit Vertexfarben: Horizont unten, Zenit oben. Unter dem Horizont bleibt die Horizontfarbe. */
-function buildSkyGeometry(sky: LookConfig['sky']): THREE.SphereGeometry {
-  const geometry = new THREE.SphereGeometry(SKY_RADIUS, 32, 16);
-  const horizon = new THREE.Color(sky.horizon);
-  const zenith = new THREE.Color(sky.zenith);
-  const position = geometry.getAttribute('position');
-  const colors = new Float32Array(position.count * 3);
-  const color = new THREE.Color();
-  for (let i = 0; i < position.count; i++) {
-    const height = Math.max(0, position.getY(i) / SKY_RADIUS);
-    const t = Math.min(1, height / sky.blend);
-    color.copy(horizon).lerp(zenith, t * t * (3 - 2 * t));
-    colors.set([color.r, color.g, color.b], i * 3);
-  }
-  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  return geometry;
 }

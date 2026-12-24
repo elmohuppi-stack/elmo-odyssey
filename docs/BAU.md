@@ -65,6 +65,7 @@ elmo-odyssey/
 │   │                  GroundLayout.ts (rein, ohne Three.js: Kachelzonen, Streuung per Seed; getestet)
 │   │                  BrickInstancer.ts (Bodenkacheln, Fugen, Grasbüschel, Meer als Instanzen)
 │   │                  PropView.ts  PropShapes.ts (Deko-Props ohne Kollision: Formen und Instanzen)
+│   │                  GroundColor.ts  MeadowLayout.ts  Meadow.ts  Wind.ts  Wildlife.ts  SkyDome.ts (§8.6)
 │   │                  IslandView.ts  TerrainMesh.ts  BrickShapes.ts  InstancePool.ts  Water.ts (Insel, siehe §8)
                   FigureShatter.ts  HitEffects.ts (geplant, siehe §7.1: Zerfall, Splitter, Ringwelle, Symbole)
 │   ├── physics/       PhysicsWorld.ts  CharacterBody.ts  CameraCollision.ts  Debris.ts
@@ -249,6 +250,15 @@ Blender mit glTF-Import war der frühere Plan. Er bleibt möglich für Einzelst�
 
 ---
 
+### 8.6 Belebung der Insel (Spezifikation: [specs/LIVING_WORLD.md](specs/LIVING_WORLD.md))
+- Reine Darstellung. Werte in `data/scenery.json` (`data/sceneryData.ts`).
+- `IslandView` besitzt Wiese (`Meadow`) und Tiere (`Wildlife`); beides verschwindet in der Grotte mit der Insel.
+- `GroundColor` mischt die Bodenfarbe aus Rauschen; Gelände und Gras benutzen dieselbe.
+- `SkyDome` zeichnet Verlauf, Wolken, Sonne und ferne Ketten; `Lighting` steuert Licht und Dunst.
+- Die Welt meldet über `IslandContext.setOutdoors` nur die Stärke von Wind und Brandung; `AudioManager` macht daraus Rauschen.
+
+---
+
 ## 9. Speichern
 
 ```ts
@@ -330,7 +340,7 @@ Diese Regeln stehen zusätzlich in `CLAUDE.md`:
 - **Keine Audiodateien.** Alle Geräusche entstehen zur Laufzeit mit der Web Audio API aus Daten (`src/data/audio.json`, Schema in `data/audioData.ts`). Keine neue Abhängigkeit, keine fremden Samples, keine Lizenzfragen.
 - **Aufbau:** `audio/AudioManager.ts` besitzt den `AudioContext`, die Gruppen-Schalter und die Musik. `audio/Voices.ts` spielt eine Klangdefinition (Rauschen mit Filter oder Ton mit Tonhöhenverlauf). `audio/MusicLoop.ts` plant die Melodie mit einem Vorlauf-Scheduler. `audio/AudioSettings.ts` liest und schreibt die Schalter.
 - **Auslösen:** Die Kampflogik ruft `sound(cue)` auf; sie kennt keine Töne. Namen der Klänge: `SoundCue` (aus `audio.json`). Die Logik meldet nur, was passiert ist (Schwung, Ausweichen, Treffer, Block, Parade, Holz, Fallen). Der Ton selbst kommt aus der Datei.
-- **Gruppen:** Jeder Klang gehört zu einer Gruppe (`swing`, `dodge`, `impact`, `guard`, `fall`), dazu `music`. Der Spieler schaltet jede Gruppe einzeln im Pausenmenü (Reiter „Ton“).
+- **Gruppen:** Jeder Klang gehört zu einer Gruppe (`swing`, `dodge`, `impact`, `guard`, `fall`), dazu `ambient` (Wind und Meer, `audio/AmbienceLoop.ts`) und `music`. Der Spieler schaltet jede Gruppe einzeln im Pausenmenü (Reiter „Ton“).
 - **Speichern:** Die Schalter liegen im LocalStorage (Schlüssel `pelagos.sound`), wie in §9 vorgesehen. Fehlt der Eintrag oder ist er unlesbar, sind alle Gruppen an.
 - **Browser-Regel:** Der `AudioContext` entsteht erst nach der ersten Eingabe (Klick oder Taste). Vorher ist der Ton stumm, ohne Fehler.
 - **Fehlt Web Audio** (z. B. in Tests), bleibt alles stumm und die Logik läuft unverändert weiter.

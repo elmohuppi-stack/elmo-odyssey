@@ -16,3 +16,4 @@ Alles, was nicht im aktuellen Meilenstein steht. Wird bei jedem Meilenstein-Absc
 - Kampfzähler (×1, ×2, ×3) als HUD-Element nach Vorbild der LEGO-Spiele; ändert das Spielsystem, daher nicht Teil von [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md)
 - Münzen oder Splitter zum Einsammeln aus besiegten Gegnern (aktuell nur Optik beim Zerfall)
 - Sound zu Treffern, Paraden und Zerfall
+- Bewohntes Dorf: Fischer und Händler, Ziegen, Hühner, Wäscheleinen, Netze, Feuerstellen (nach der Belebung der Insel)

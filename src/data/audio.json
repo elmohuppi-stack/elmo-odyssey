@@ -6,6 +6,10 @@
     "lead": [220, 0, 261.6, 293.7, 329.6, 0, 293.7, 261.6],
     "bass": [110, 0, 110, 0, 98, 0, 110, 0]
   },
+  "ambience": {
+    "wind": { "filterHz": 420, "gain": 0.09, "swellSeconds": 7, "swellDepth": 0.5 },
+    "surf": { "filterHz": 750, "gain": 0.22, "swellSeconds": 5.5, "swellDepth": 0.8 }
+  },
   "cues": {
     "swing": {
       "group": "swing",

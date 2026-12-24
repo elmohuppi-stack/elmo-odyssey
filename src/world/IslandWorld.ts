@@ -2,6 +2,10 @@ import type * as THREE from 'three';
 import type { Vec3 } from '../core/math';
 import type { GrottoConfig } from '../data/grottoData';
 import type { LookConfig } from '../data/lookSchemas';
+import type { SceneryConfig } from '../data/sceneryData';
+import type { OutdoorLevels } from '../audio/AmbienceLoop';
+import { clamp01 } from '../core/math';
+import { polyline } from './Terrain';
 import type { BricksConfig } from '../data/worldSchemas';
 import type { BreakablesConfig } from '../data/breakableData';
 import type { AnimationsConfig } from '../data/schemas';
@@ -23,6 +27,8 @@ export interface IslandContext {
   /** Legt den Schattenbereich der Sonne um einen Punkt. */
   readonly focusShadow: (point: Vec3) => void;
   readonly setAmbience: (ambience: Ambience | null) => void;
+  /** Wie stark Wind und Brandung gerade zu hören sind. */
+  readonly setOutdoors: (levels: OutdoorLevels) => void;
 }
 
 /** Begehbare Insel samt Grotte: Kollision und Darstellung folgen dem Spieler in Chunks. */
@@ -41,10 +47,11 @@ export class IslandWorld implements GameWorld {
     private readonly grotto: GrottoConfig,
     breakables: BreakablesConfig,
     shatter: AnimationsConfig['shatter'],
+    private readonly scenery: SceneryConfig,
   ) {
     const { physics, scene } = context;
     this.physics = new IslandPhysics(physics, layout);
-    this.view = new IslandView(scene, layout, bricks, look.props);
+    this.view = new IslandView(scene, layout, bricks, look.props, scenery);
     const plan = planGrotto(grotto);
     // Die Grotte steht fest; sie liegt tief unter allem anderen.
     for (const box of plan.solids) physics.createSolid(box);
@@ -63,6 +70,7 @@ export class IslandWorld implements GameWorld {
     this.breakables.update(seconds);
     this.context.focusShadow(player);
     this.enter(isInGrotto(this.grotto, player.y));
+    this.context.setOutdoors(this.outdoors(player));
   }
 
   depth(x: number, z: number): number {
@@ -88,6 +96,12 @@ export class IslandWorld implements GameWorld {
     this.breakables.dispose();
     this.grottoView.dispose();
     this.physics.dispose();
+  }
+
+  private outdoors(player: Vec3): OutdoorLevels {
+    if (this.indoor) return { wind: 0, surf: 0 };
+    const inland = polyline(this.layout.island.terrain.coast, player.x) - player.z;
+    return { wind: 1, surf: 1 - clamp01(inland / this.scenery.surfRange) };
   }
 
   private enter(indoor: boolean): void {

@@ -227,12 +227,12 @@
       "side": "#a8976d"
     },
     "sand": {
-      "top": ["#ead3a0", "#e4cb95", "#efdaab", "#e0c68f"],
-      "side": "#cdb27c"
+      "top": ["#e8d09a", "#e1c790", "#ecd6a2", "#ddc288"],
+      "side": "#c6ab73"
     },
     "grass": {
-      "top": ["#8fb75c", "#86ae54", "#98c066", "#80a64f"],
-      "side": "#7d9a4c"
+      "top": ["#7cab45", "#73a240", "#83b04a", "#6f9c3c"],
+      "side": "#6e8c3e"
     },
     "rock": {
       "top": ["#b5aa97", "#aa9f8b", "#c0b5a2"],
@@ -246,11 +246,6 @@
       "top": ["#d6c6a6", "#cdbc9b", "#dccdaf"],
       "side": "#b09c79"
     }
-  },
-  "tufts": {
-    "color": "#6f9f42",
-    "height": 0.3,
-    "chance": 0.3
   },
   "places": [
     {

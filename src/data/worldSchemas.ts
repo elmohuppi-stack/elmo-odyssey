@@ -248,12 +248,6 @@ export const IslandSchema = z.object({
   spawn: z.object({ x: z.number(), z: z.number() }),
   terrain: TerrainSchema,
   surfaces: z.record(SurfaceSchema, z.object({ top: Colors, side: HexColor })),
-  tufts: z.object({
-    color: HexColor,
-    height: Positive,
-    /** Wahrscheinlichkeit je Graszelle. */
-    chance: z.number().min(0).max(1),
-  }),
   places: z
     .array(
       AreaSchema.extend({
