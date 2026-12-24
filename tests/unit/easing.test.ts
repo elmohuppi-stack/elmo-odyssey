@@ -21,6 +21,8 @@ const neutral: Pose = {
   wristR: [0, 0, 0],
   kneeL: [0, 0, 0],
   kneeR: [0, 0, 0],
+  ankleL: [0, 0, 0],
+  ankleR: [0, 0, 0],
 };
 
 describe('applyEase', () => {

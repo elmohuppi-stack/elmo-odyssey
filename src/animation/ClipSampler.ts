@@ -1,10 +1,10 @@
 import { lerp } from '../core/math';
-import type { AnimationClip, Pose } from '../data/schemas';
+import { mixDegrees } from '../core/quat';
+import type { AnimationClip, AnyClip, BakedClip, Pose } from '../data/schemas';
 import { applyEase } from './Easing';
 
 const JOINTS = [
   'hipsRot',
-  'root',
   'torso',
   'head',
   'armL',
@@ -17,6 +17,8 @@ const JOINTS = [
   'wristR',
   'kneeL',
   'kneeR',
+  'ankleL',
+  'ankleR',
 ] as const;
 
 /** Neue, unabhängige Kopie einer Pose (Winkel werden nicht geteilt). */
@@ -37,6 +39,8 @@ export function clonePose(pose: Pose): Pose {
     wristR: [...pose.wristR],
     kneeL: [...pose.kneeL],
     kneeR: [...pose.kneeR],
+    ankleL: [...pose.ankleL],
+    ankleR: [...pose.ankleR],
   };
 }
 
@@ -47,9 +51,22 @@ export function clonePose(pose: Pose): Pose {
 export function lerpPose(a: Pose, b: Pose, t: number): Pose {
   const out = clonePose(a);
   out.hipsY = lerp(a.hipsY, b.hipsY, t);
+  out.root = lerpVec(a.root, b.root, t);
   for (const joint of JOINTS) {
     out[joint] = lerpVec(a[joint], b[joint], t);
   }
+  return out;
+}
+
+/**
+ * Wie `lerpPose`, dreht die Gelenke aber auf dem kürzesten Weg. Nötig für übertragene Bewegungen und
+ * für Überblendungen zwischen Clips, weil gleiche Haltungen dort verschiedene Winkel haben können.
+ */
+export function blendPose(a: Pose, b: Pose, t: number): Pose {
+  const out = clonePose(a);
+  out.hipsY = lerp(a.hipsY, b.hipsY, t);
+  out.root = lerpVec(a.root, b.root, t);
+  for (const joint of JOINTS) out[joint] = mixDegrees(a[joint], b[joint], t);
   return out;
 }
 
@@ -66,7 +83,24 @@ function lerpVec(
  * Zyklische Clips wiederholen sich und blenden vom letzten zum ersten Keyframe.
  * Nicht zyklische Clips halten ihren letzten Keyframe.
  */
-export function sampleClip(clip: AnimationClip, time: number): Pose {
+export function sampleClip(clip: AnyClip, time: number): Pose {
+  return 'frames' in clip ? sampleFrames(clip, time) : sampleKeys(clip, time);
+}
+
+function sampleFrames(clip: BakedClip, time: number): Pose {
+  const { frames, fps, loop } = clip;
+  const count = frames.length;
+  const position = loop
+    ? positiveModulo(time * fps, count)
+    : Math.min(Math.max(time * fps, 0), count - 1);
+  const index = Math.floor(position);
+  const a = frames[index];
+  const b = frames[loop ? (index + 1) % count : Math.min(index + 1, count - 1)];
+  if (!a || !b) throw new Error('Clip ohne Bilder');
+  return blendPose(a, b, position - index);
+}
+
+function sampleKeys(clip: AnimationClip, time: number): Pose {
   const keys = clip.keys;
   const last = keys[keys.length - 1];
   const first = keys[0];

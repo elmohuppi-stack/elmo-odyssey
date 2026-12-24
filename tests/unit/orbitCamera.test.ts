@@ -13,6 +13,18 @@ function makeCamera(startYawDeg = 0, startPitchDeg = 0): OrbitCamera {
 }
 
 describe('OrbitCamera', () => {
+  it('stellt einen Gegner schräg neben die Figur und bleibt im erlaubten Winkel stehen', () => {
+    const { minDeg, maxDeg } = config.combatFollow;
+    const angleAfter = (focusDeg: number): number => {
+      const cam = makeCamera(0, 0);
+      for (let i = 0; i < 600; i++) cam.follow((focusDeg * Math.PI) / 180, 1 / 60);
+      return focusDeg - (cam.yawRad * 180) / Math.PI;
+    };
+    expect(angleAfter(0)).toBeCloseTo(-minDeg, 1);
+    expect(angleAfter(120)).toBeCloseTo(maxDeg, 1);
+    expect(angleAfter((minDeg + maxDeg) / 2)).toBeCloseTo((minDeg + maxDeg) / 2, 5);
+  });
+
   it('steht bei Gierwinkel 0 hinter der Figur (Kamera bei +Z, Blick nach −Z)', () => {
     const cam = makeCamera(0, 0);
     const pose = cam.pose(PIVOT, { ...explore, shoulder: 0 });

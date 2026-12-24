@@ -1,0 +1,134 @@
+{
+  "fps": 30,
+  "files": {
+    "melee": "Animations/gltf/Rig_Medium/Rig_Medium_CombatMelee.glb",
+    "general": "Animations/gltf/Rig_Medium/Rig_Medium_General.glb",
+    "move": "Animations/gltf/Rig_Medium/Rig_Medium_MovementBasic.glb",
+    "moveAdv": "Animations/gltf/Rig_Medium/Rig_Medium_MovementAdvanced.glb",
+    "ual": "Unreal-Godot/UAL2_Standard.glb"
+  },
+  "clips": {
+    "idle": { "pack": "kaykit", "loop": true, "parts": [{ "file": "general", "clip": "Idle_A" }] },
+    "walk": { "pack": "kaykit", "loop": true, "parts": [{ "file": "move", "clip": "Walking_A" }] },
+    "run": { "pack": "kaykit", "loop": true, "parts": [{ "file": "move", "clip": "Running_A" }] },
+    "stance": {
+      "pack": "ual",
+      "loop": true,
+      "parts": [{ "file": "ual", "clip": "Idle_Shield_Loop" }]
+    },
+    "guard": {
+      "pack": "kaykit",
+      "loop": true,
+      "parts": [{ "file": "melee", "clip": "Melee_Blocking" }]
+    },
+    "strafeL": {
+      "pack": "kaykit",
+      "loop": true,
+      "parts": [{ "file": "moveAdv", "clip": "Running_Strafe_Left" }]
+    },
+    "strafeR": {
+      "pack": "kaykit",
+      "loop": true,
+      "parts": [{ "file": "moveAdv", "clip": "Running_Strafe_Right" }]
+    },
+    "backpedal": {
+      "pack": "kaykit",
+      "loop": true,
+      "parts": [{ "file": "moveAdv", "clip": "Walking_Backwards" }]
+    },
+    "dodgeF": {
+      "pack": "kaykit",
+      "travel": 0,
+      "parts": [{ "file": "moveAdv", "clip": "Dodge_Forward" }]
+    },
+    "dodgeB": {
+      "pack": "kaykit",
+      "travel": 0,
+      "parts": [{ "file": "moveAdv", "clip": "Dodge_Backward" }]
+    },
+    "dodgeL": {
+      "pack": "kaykit",
+      "travel": 0,
+      "parts": [{ "file": "moveAdv", "clip": "Dodge_Left" }]
+    },
+    "dodgeR": {
+      "pack": "kaykit",
+      "travel": 0,
+      "parts": [{ "file": "moveAdv", "clip": "Dodge_Right" }]
+    },
+    "swordA": {
+      "pack": "ual",
+      "parts": [
+        { "file": "ual", "clip": "Sword_Regular_A" },
+        { "file": "ual", "clip": "Sword_Regular_A_Rec" }
+      ]
+    },
+    "swordB": {
+      "pack": "ual",
+      "parts": [
+        { "file": "ual", "clip": "Sword_Regular_B" },
+        { "file": "ual", "clip": "Sword_Regular_B_Rec" }
+      ]
+    },
+    "swordC": { "pack": "ual", "parts": [{ "file": "ual", "clip": "Sword_Regular_C" }] },
+    "swordDash": { "pack": "ual", "parts": [{ "file": "ual", "clip": "Sword_Dash" }] },
+    "heavyOpen": {
+      "pack": "ual",
+      "parts": [{ "file": "ual", "clip": "Sword_Heavy_Combo", "to": 1.1 }]
+    },
+    "heavyEnd": {
+      "pack": "ual",
+      "parts": [{ "file": "ual", "clip": "Sword_Heavy_Combo", "from": 1.9 }]
+    },
+    "chop": { "pack": "kaykit", "parts": [{ "file": "melee", "clip": "Melee_1H_Attack_Chop" }] },
+    "chopTwo": { "pack": "kaykit", "parts": [{ "file": "melee", "clip": "Melee_2H_Attack_Chop" }] },
+    "jumpChop": {
+      "pack": "kaykit",
+      "travel": 0,
+      "parts": [{ "file": "melee", "clip": "Melee_1H_Attack_Jump_Chop" }]
+    },
+    "slice": {
+      "pack": "kaykit",
+      "travel": 0.5,
+      "parts": [{ "file": "melee", "clip": "Melee_1H_Attack_Slice_Diagonal" }]
+    },
+    "stab": {
+      "pack": "kaykit",
+      "travel": 0.5,
+      "parts": [{ "file": "melee", "clip": "Melee_1H_Attack_Stab" }]
+    },
+    "spin": {
+      "pack": "kaykit",
+      "travel": 0.5,
+      "parts": [{ "file": "melee", "clip": "Melee_2H_Attack_Spin" }]
+    },
+    "kick": {
+      "pack": "kaykit",
+      "parts": [{ "file": "melee", "clip": "Melee_Unarmed_Attack_Kick" }]
+    },
+    "shieldBash": {
+      "pack": "kaykit",
+      "parts": [{ "file": "melee", "clip": "Melee_Block_Attack" }]
+    },
+    "guardHit": { "pack": "kaykit", "parts": [{ "file": "melee", "clip": "Melee_Block_Hit" }] },
+    "guardBroken": { "pack": "ual", "parts": [{ "file": "ual", "clip": "Idle_Shield_Break" }] },
+    "hitLight": { "pack": "kaykit", "parts": [{ "file": "general", "clip": "Hit_A" }] },
+    "hitHeavy": { "pack": "kaykit", "parts": [{ "file": "general", "clip": "Hit_B" }] },
+    "dazed": {
+      "pack": "ual",
+      "loop": true,
+      "parts": [{ "file": "ual", "clip": "Zombie_Idle_Loop" }]
+    },
+    "knockdown": {
+      "pack": "ual",
+      "ground": "hips",
+      "parts": [{ "file": "ual", "clip": "Hit_Knockback" }]
+    },
+    "getUp": { "pack": "ual", "ground": "hips", "parts": [{ "file": "ual", "clip": "LayToIdle" }] },
+    "death": {
+      "pack": "kaykit",
+      "ground": "hips",
+      "parts": [{ "file": "general", "clip": "Death_A" }]
+    }
+  }
+}

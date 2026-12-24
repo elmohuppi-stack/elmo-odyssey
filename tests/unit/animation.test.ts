@@ -27,6 +27,8 @@ const loopClip: AnimationClip = {
       wristR: [0, 0, 0],
       kneeL: [0, 0, 0],
       kneeR: [0, 0, 0],
+      ankleL: [0, 0, 0],
+      ankleR: [0, 0, 0],
     },
     {
       t: 0.5,
@@ -46,6 +48,8 @@ const loopClip: AnimationClip = {
       wristR: [0, 0, 0],
       kneeL: [0, 0, 0],
       kneeR: [0, 0, 0],
+      ankleL: [0, 0, 0],
+      ankleR: [0, 0, 0],
     },
   ],
 };

@@ -17,6 +17,7 @@ import { ActionMap } from '../input/ActionMap';
 import { InputManager } from '../input/InputManager';
 import { DebugOverlay } from '../debug/DebugOverlay';
 import { PauseMenu } from '../ui/PauseMenu';
+import { KeyHelp } from '../ui/KeyHelp';
 import { PhysicsDebugDraw } from '../debug/PhysicsDebugDraw';
 import { CameraCollision } from '../physics/CameraCollision';
 import { PhysicsWorld } from '../physics/PhysicsWorld';
@@ -60,7 +61,11 @@ export interface GameOptions {
   readonly canvas: HTMLCanvasElement;
   readonly overlayParent: HTMLElement;
   readonly data: GameData;
+  /** Arena mit Wellen oder Duell gegen einzelne Gegner (COMBAT_MOVES.md). */
+  readonly mode: GameMode;
 }
+
+export type GameMode = 'arena' | 'duel';
 
 interface GameParts {
   readonly data: GameData;
@@ -81,6 +86,7 @@ interface GameParts {
   readonly overlay: DebugOverlay;
   readonly battle: Battle;
   readonly menu: PauseMenu;
+  readonly keyHelp: KeyHelp;
 }
 
 /**
@@ -93,6 +99,8 @@ export class Game {
   private readonly loop: GameLoop;
   private readonly detachFns: Array<() => void> = [];
   private jumpQueued = false;
+  /** Sekunden seit der letzten Kamerabewegung des Spielers. */
+  private sinceLook = 0;
   /** Pausenzustand vor dem Öffnen des Menüs. Beim Schließen wird er wiederhergestellt. */
   private pausedBeforeMenu = false;
 
@@ -153,6 +161,7 @@ export class Game {
       enemyTypes: new Map(data.enemies.enemies.map((e) => [e.id, e])),
       steering: data.enemies.steering,
       arena: data.arena,
+      waves: options.mode === 'duel' ? data.arena.duel.waves : data.arena.waves,
       animations: data.animations,
       hudParent: options.overlayParent,
       project,
@@ -177,6 +186,7 @@ export class Game {
     );
     const menu = new PauseMenu(options.overlayParent, {
       hintSeconds: data.controls.menuHintSeconds,
+      mode: options.mode,
     });
     const actions = new ActionMap(data.controls);
     const input = new InputManager(actions, options.canvas);
@@ -201,6 +211,7 @@ export class Game {
         overlay,
         battle,
         menu,
+        keyHelp: new KeyHelp(options.overlayParent),
       },
       events,
     );
@@ -223,6 +234,7 @@ export class Game {
     for (const fn of this.detachFns.splice(0)) fn();
     this.parts.battle.dispose();
     this.parts.menu.dispose();
+    this.parts.keyHelp.dispose();
     this.parts.overlay.dispose();
     this.parts.debugDraw.dispose();
     this.parts.figure.dispose();
@@ -288,6 +300,7 @@ export class Game {
       dirX: intent.dirX,
       dirZ: intent.dirZ,
       intensity: intent.intensity,
+      sprint: intent.sprint,
     });
     if (step.frozen) return;
 
@@ -298,6 +311,8 @@ export class Game {
         ...intent,
         jumpPressed: intent.jumpPressed && forced === undefined,
         ...(forced ? { forcedVelocity: forced } : {}),
+        ...(step.faceYaw === undefined ? {} : { faceYaw: step.faceYaw }),
+        ...(step.speedScale === undefined ? {} : { speedScale: step.speedScale }),
       },
       1 / data.config.simulation.hz,
     );
@@ -306,7 +321,7 @@ export class Game {
 
   /** Kamera-Drehung (Maus und rechter Stick) und Kameramodus-Übergänge. Läuft mit Echtzeit. */
   private updateCamera(rawSeconds: number): void {
-    const { input, orbit, modes, data } = this.parts;
+    const { input, orbit, modes, data, battle } = this.parts;
     const { lookSpeed } = data.camera;
     const mouse = input.pointerDelta;
     const stickTurn = input.value('lookRight') - input.value('lookLeft');
@@ -315,6 +330,12 @@ export class Game {
       mouse.x * lookSpeed.mouse + stickTurn * lookSpeed.stick * rawSeconds,
       mouse.y * lookSpeed.mouse + stickDown * lookSpeed.stick * rawSeconds,
     );
+    const turned = mouse.x !== 0 || stickTurn !== 0;
+    this.sinceLook = turned ? 0 : this.sinceLook + rawSeconds;
+    if (battle.focusYaw !== null && this.sinceLook >= data.camera.combatFollow.pauseSeconds) {
+      orbit.follow(battle.focusYaw, rawSeconds);
+    }
+    modes.setMode(battle.cameraMode);
     modes.update(rawSeconds);
   }
 
@@ -328,17 +349,15 @@ export class Game {
     figure.root.position.set(center.x, center.y, center.z);
     figure.root.rotation.y = player.facingYaw;
     document.body.classList.toggle('slowmo', battle.slowMotion);
-    const combatClip = battle.playerClip();
+    const motion = battle.playerMotion();
     if (this.preview.clip) animator.setClip(this.preview.clip);
-    else if (combatClip) animator.setClip(combatClip);
+    else if (motion) animator.follow(motion.clip, motion.token, motion.time);
     else animator.setState(player.state);
     animator.update(this.preview.clip ? simSeconds * this.preview.speed : simSeconds);
-    let pose = animator.pose();
-    for (const offset of battle.playerOffsets()) pose = applyOffset(pose, offset);
-    figure.applyPose(pose, rawSeconds);
+    figure.applyPose(applyOffset(animator.pose(), battle.playerOffset()), rawSeconds);
     battle.view(alpha);
     this.trail ??= new WeaponTrail(renderer.scene);
-    this.trail.sample(figure.weaponTip(), battle.playerSwinging);
+    this.trail.sample(figure.weaponBlade(), battle.playerSwinging);
     this.trail.update(rawSeconds);
 
     const params = modes.params;
@@ -374,6 +393,7 @@ export class Game {
   private handleActions(): void {
     const { input, overlay, battle } = this.parts;
     if (input.pressed('menu')) this.toggleMenu();
+    if (input.pressed('help')) this.parts.keyHelp.toggle();
     if (input.pressed('debugOverlay')) overlay.toggle();
     if (input.pressed('debugPause')) this.setPaused(!this.time.paused);
     if (input.pressed('debugStep')) this.singleStep();

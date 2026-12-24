@@ -1,13 +1,13 @@
 # Entwicklungsstand
 
-Letzte Aktualisierung: 20.12.2026
+Letzte Aktualisierung: 24.12.2026
 
 ## Aktuelle Phase
 **Phase 2 – Kampf-Arena, Schritt 2a** (umgesetzt und committet; Playtest, Gruppenkampf und FPS-Messung auf Zielhardware offen – siehe unten). Spezifikation: [specs/COMBAT_ARENA.md](specs/COMBAT_ARENA.md)
 
 Parallel: **Optik-Runde O1–O4** vorgezogen (Licht, Boden, Props, Figuren; committet, O5 HUD-Look offen). Spezifikation: [specs/ART_PASS.md](specs/ART_PASS.md)
 
-Als Nächstes **geplant: Kampfanimation** (Rig, Trefferreaktionen, Tod und Zerfall, Effekte) nach Playtest-Urteil „zu statisch“. Spezifikation: [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md). Noch kein Code, wartet auf Freigabe.
+**In Arbeit: Duell-Probe „Kampf mit übertragenen Bewegungen“** (Branch `duell-probe`, nicht auf `main` und nicht live) nach dem Urteil „zu statisch und eindimensional“. Spezifikation: [specs/COMBAT_MOVES.md](specs/COMBAT_MOVES.md). Wartet auf das Urteil des Auftraggebers; erst danach geht es mit Gruppen und weiteren Gegnern weiter.
 
 Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 
@@ -108,6 +108,8 @@ Phase 0 und Phase 1 sind auf `origin/main` (Commits `71483aa`, `8d3b17e`).
 | Schwerer Angriff | Rechte Maustaste oder G | RB |
 | Ausweichen | E | X |
 | Parade (kurz tippen) / Block (halten) | Q | LB |
+| Tasten-Hilfe ein/aus | H | – |
+| Menü | Esc | Start |
 
 Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder frei.
 
@@ -146,6 +148,19 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [x] Ellbogen, Handgelenk und Knie (E5): Rig-Gelenke in `FigureRig`, Felder im Pose-Schema, Clips setzen Knie und Ellbogen. Im Browser über den Animations-Betrachter (slashR) geprüft, Gesamtwirkung im Kampf noch nicht gespielt
 - [ ] Nicht geprüft im Spiel: Zerfall, Niederschlag, Funken, Schildaufprall, Schweiflinie, Clip-Auswahl im Debug-Overlay (Auftraggeber testet)
 
+### Duell-Probe: neue Kampfbewegungen (24.12.2026, Spezifikation: [specs/COMBAT_MOVES.md](specs/COMBAT_MOVES.md))
+- [x] 34 Bewegungen aus zwei CC0-Paketen auf unsere Figur übertragen (`tools/bakeMotions.js` → `data/motions.json`, Quellen in [ASSETS_LICENSES.md](ASSETS_LICENSES.md)). Keine GLB-Dateien und keine neuen Abhängigkeiten im Spiel
+- [x] Figur sportlicher: längere Beine, kleinerer Kopf, Fußgelenke (`look.json` → `figures.proportions`). Nach einer Änderung daran `npm run bake:motions` neu ausführen, ein Test erinnert daran
+- [x] Spieler: 12 Angriffe, die Situation wählt den passenden (`combat/MoveSelector.ts`, Regeln in `combat.json` → `moves`). Schritt zum Ziel, Tasten-Vormerkung, Ausweichen in vier Richtungen, Kampfstellung mit Blick zum Gegner
+- [x] Gegner: mehrere Angriffe mit Folgeschlag, Umkreisen, Finten, Blocken, Niederschlag und Aufstehen; neuer Gegner „Hauptmann“ (`captain`)
+- [x] Kamera hält den Gegner schräg neben der Figur und fährt beim Finisher heran (`camera.json` → `combatFollow`)
+- [x] Klingen-Schweif als Band statt Linie, weicherer Trefferblitz
+- [x] Modus „Duell“: `?modus=duell` oder Knopf im Pausenmenü. Freie Fläche, drei Gegner nacheinander
+- [x] Tasten-Hilfe oben rechts, Taste **H** oder Klick (`ui/KeyHelp.ts`, `controls.json` → `help`)
+- [x] Fehler behoben: Die Umhang-Feder schaukelte sich bei langen Bildern unbegrenzt auf (`animation/CapeSway.ts`, mit Test)
+- [x] Geprüft: Bildreihen aller Angriffe im Browser, automatische Durchläufe in Duell und Arena, Draw Calls höchstens 282 (Arena) bzw. 193 (Duell). Trümmer und sehr kleine Teile werfen dafür keinen Schatten mehr
+- [ ] Offen: Spielgefühl und Schwierigkeit (Mensch), flüssige Bildrate auf Zielhardware, Gamepad
+
 ## Offene Entscheidungen
 - [x] E1 Klötzchen-Look bestätigen: ja, griechische Krieger im Spielzeug-Look mit Gesichtern und Ausrüstung (19.12.2026, [specs/ART_PASS.md](specs/ART_PASS.md))
 - [ ] E2 Endgültiger Titel (bis Release)
@@ -154,7 +169,7 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 - [ ] E5 bis E7 Kampfanimation (siehe [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md) §7)
 
 ## Nächste Aufgaben
-- [ ] Kampfanimation: Spezifikation freigeben, dann S1 (Rig und Animationssystem) beginnen
+- [ ] Duell-Probe beurteilen (`?modus=duell`), dann entscheiden: ausbauen, nachbessern oder anderer Weg
 - [ ] Phase 2 abnehmen: Playtest mit 5 Testern (Parieren, Ausweichen, Gruppe, Gefühl), 60 FPS mit 8 Gegnern messen
 - [ ] Phase 2 committen und pushen (auf Wunsch)
 - [ ] Optik-Runde: FPS vorher/nachher auf Zielhardware notieren, optional O5 HUD-Look; siehe [specs/ART_PASS.md](specs/ART_PASS.md)
@@ -164,7 +179,7 @@ Hinweis: Der Mauszeiger wird beim Klick aufs Spiel gesperrt. Esc gibt ihn wieder
 
 ## Bekannte Probleme und Vereinfachungen
 - **Gegner** laufen ohne Wegfindung direkt auf den Spieler zu. Bei Hindernissen weichen sie kurz seitlich aus (`steering` in `enemies.json`). Ein Gegner hinter einer Wand kann dort hängen bleiben, bis Phase 3 (Navmesh) kommt.
-- **Gegner** kollidieren nicht miteinander und kreisen nicht um den Spieler (Spezifikation §15).
+- **Gegner** kollidieren nicht miteinander (Spezifikation §15).
 - **Erkennung** nur per Distanz (14 m), nicht durch Wände (Spezifikation §15).
 - **Kein Sound, keine Funken.** Treffer zeigen sich nur durch Blitz, Trefferstopp und Kamera-Wackeln.
 - **Spawn-Ring** liegt um den Startpunkt des Spielers (Radius 11 m). Frühere Version war um die Arenamitte gelegt; dort starteten Gegner außerhalb der Erkennung.

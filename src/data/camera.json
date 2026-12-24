@@ -16,6 +16,12 @@
     "margin": 0.1,
     "minDistance": 0.8
   },
+  "combatFollow": {
+    "minDeg": 20,
+    "maxDeg": 34,
+    "rate": 3,
+    "pauseSeconds": 0.9
+  },
   "transitionSeconds": 0.4,
   "modes": {
     "explore": {
@@ -24,9 +30,9 @@
       "shoulder": 0.6
     },
     "combat": {
-      "distance": 5.5,
-      "height": 1.8,
-      "shoulder": 0.8
+      "distance": 5,
+      "height": 1.7,
+      "shoulder": 0.9
     },
     "climb": {
       "distance": 3.5,

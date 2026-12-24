@@ -36,10 +36,34 @@
   "maxAttackers": 2,
   "nextWaveDelaySeconds": 2,
   "waves": [
-    { "enemies": ["soldier", "soldier"] },
-    { "enemies": ["soldier", "soldier", "soldier"] },
-    { "enemies": ["soldier", "soldier", "soldier", "soldier"] },
-    { "enemies": ["soldier", "soldier", "heavy"] },
-    { "enemies": ["soldier", "soldier", "soldier", "heavy"] }
-  ]
+    {
+      "enemies": ["soldier", "soldier"]
+    },
+    {
+      "enemies": ["soldier", "soldier", "soldier"]
+    },
+    {
+      "enemies": ["soldier", "soldier", "soldier", "soldier"]
+    },
+    {
+      "enemies": ["soldier", "soldier", "heavy"]
+    },
+    {
+      "enemies": ["soldier", "soldier", "soldier", "heavy"]
+    }
+  ],
+  "duel": {
+    "waves": [
+      {
+        "enemies": ["soldier"]
+      },
+      {
+        "enemies": ["captain"]
+      },
+      {
+        "enemies": ["captain"]
+      }
+    ],
+    "keepBoxes": ["ground"]
+  }
 }

@@ -5,7 +5,7 @@
     "stanceRegenPerSecond": 12,
     "stanceRegenDelay": 1.5,
     "stanceBreakSeconds": 2,
-    "hurtSeconds": 0.25,
+    "hurtSeconds": 0.28,
     "lightChain": ["light1", "light2", "light3"],
     "heavyAttack": "heavy",
     "comboTimeout": 0.6,
@@ -17,12 +17,20 @@
       "perKill": 1
     },
     "dodge": {
-      "duration": 0.5,
+      "duration": 0.42,
       "invulnerable": 0.2,
-      "distance": 4,
+      "distance": 3.4,
       "perfectWindow": 0.15,
       "slowMotionSeconds": 0.8,
-      "slowMotionScale": 0.35
+      "slowMotionScale": 0.35,
+      "attackFrom": 0.24,
+      "followUpSeconds": 0.35,
+      "clips": {
+        "forward": "dodgeF",
+        "back": "dodgeB",
+        "left": "dodgeL",
+        "right": "dodgeR"
+      }
     },
     "parry": {
       "window": 0.18,
@@ -35,7 +43,86 @@
       "damageFactor": 0.3,
       "stanceCost": 15
     },
-    "lockOnRange": 10
+    "lockOnRange": 10,
+    "nearRange": 2.6,
+    "inputBufferSeconds": 0.3,
+    "lungeGap": 1.15,
+    "finisher": "finisher",
+    "stance": {
+      "range": 7,
+      "speedScale": 0.62,
+      "guardSpeedScale": 0.3,
+      "clips": {
+        "idle": "stance",
+        "forward": "run",
+        "back": "backpedal",
+        "left": "strafeL",
+        "right": "strafeR"
+      }
+    },
+    "moves": [
+      {
+        "inputs": ["light", "heavy"],
+        "attack": "finisher",
+        "when": {
+          "targetDown": true,
+          "maxRange": 3.5
+        }
+      },
+      {
+        "inputs": ["light", "heavy"],
+        "attack": "counter",
+        "when": {
+          "targetOpen": true,
+          "maxRange": 3
+        }
+      },
+      {
+        "inputs": ["light", "heavy"],
+        "attack": "shieldBash",
+        "when": {
+          "guarding": true
+        }
+      },
+      {
+        "inputs": ["light", "heavy"],
+        "attack": "dashSlash",
+        "when": {
+          "afterDodge": true
+        }
+      },
+      {
+        "inputs": ["heavy"],
+        "attack": "kick",
+        "when": {
+          "targetGuarding": true,
+          "maxRange": 2.6
+        }
+      },
+      {
+        "inputs": ["heavy"],
+        "attack": "spin",
+        "when": {
+          "enemiesNear": 2
+        }
+      },
+      {
+        "inputs": ["light"],
+        "attack": "leap",
+        "when": {
+          "minRange": 3,
+          "maxRange": 6
+        }
+      },
+      {
+        "inputs": ["heavy"],
+        "attack": "thrust",
+        "when": {
+          "minRange": 2.6,
+          "maxRange": 5
+        }
+      }
+    ]
   },
   "feedback": {
     "cameraShakeAmplitude": 0.12,

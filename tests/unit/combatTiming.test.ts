@@ -20,6 +20,8 @@ const light: AttackDef = {
   hitStop: 0.05,
   pose: 'slash',
   reaction: 'hitLight',
+  radial: false,
+  guardBreak: false,
 };
 
 describe('AttackTimeline', () => {

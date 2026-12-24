@@ -6,6 +6,8 @@ import cameraJson from './camera.json';
 import animationsJson from './animations.json';
 import testWorldJson from './testWorld.json';
 import lookJson from './look.json';
+import motionsJson from './motions.json';
+import { bakedClips, MotionsSchema, type Motions } from './motionSchemas';
 import { LookConfigSchema, type LookConfig } from './lookSchemas';
 import {
   AnimationsConfigSchema,
@@ -18,6 +20,7 @@ import {
   type CameraConfig,
   type ControlsConfig,
   type GameConfig,
+  type KeyedAnimations,
   type PlayerConfig,
   type TestWorld,
 } from './schemas';
@@ -42,7 +45,7 @@ export const parsePlayerConfig = (raw: unknown): PlayerConfig =>
   parseData(PlayerConfigSchema, raw, 'player.json');
 export const parseCameraConfig = (raw: unknown): CameraConfig =>
   parseData(CameraConfigSchema, raw, 'camera.json');
-export const parseAnimationsConfig = (raw: unknown): AnimationsConfig =>
+export const parseAnimationsConfig = (raw: unknown): KeyedAnimations =>
   parseData(AnimationsConfigSchema, raw, 'animations.json');
 export const parseTestWorld = (raw: unknown): TestWorld =>
   parseData(TestWorldSchema, raw, 'testWorld.json');
@@ -51,7 +54,14 @@ export const loadGameConfig = (): GameConfig => parseGameConfig(configJson);
 export const loadControlsConfig = (): ControlsConfig => parseControlsConfig(controlsJson);
 export const loadPlayerConfig = (): PlayerConfig => parsePlayerConfig(playerJson);
 export const loadCameraConfig = (): CameraConfig => parseCameraConfig(cameraJson);
-export const loadAnimationsConfig = (): AnimationsConfig => parseAnimationsConfig(animationsJson);
+export const parseMotions = (raw: unknown): Motions =>
+  parseData(MotionsSchema, raw, 'motions.json');
+export const loadMotions = (): Motions => parseMotions(motionsJson);
+/** Handgesetzte Clips plus übertragene Bewegungen. Gleicher Name: die übertragene Bewegung gewinnt. */
+export const loadAnimationsConfig = (): AnimationsConfig => {
+  const keyed = parseAnimationsConfig(animationsJson);
+  return { ...keyed, clips: { ...keyed.clips, ...bakedClips(loadMotions()) } };
+};
 export const loadTestWorld = (): TestWorld => parseTestWorld(testWorldJson);
 export const parseLookConfig = (raw: unknown): LookConfig =>
   parseData(LookConfigSchema, raw, 'look.json');

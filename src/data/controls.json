@@ -200,6 +200,12 @@
         "button": 2
       }
     ],
+    "help": [
+      {
+        "type": "key",
+        "code": "KeyH"
+      }
+    ],
     "menu": [
       {
         "type": "key",

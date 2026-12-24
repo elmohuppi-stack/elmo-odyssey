@@ -21,14 +21,15 @@ describe('Kampfdaten', () => {
   });
 
   it('haben konsistente Querverweise', () => {
-    expect(() => { validateCombatReferences(
+    expect(() => {
+      validateCombatReferences(
         loadAttacksConfig(),
         loadCombatConfig(),
         loadEnemiesConfig(),
         loadArenaConfig(),
         loadAnimationsConfig(),
-      ); },
-    ).not.toThrow();
+      );
+    }).not.toThrow();
   });
 
   it('weisen doppelte Angriffs-IDs ab', () => {
@@ -72,14 +73,15 @@ describe('Kampfdaten', () => {
   it('erkennen unbekannte Gegner in Wellen', () => {
     const arena = structuredClone(loadArenaConfig());
     arena.waves.push({ enemies: ['archer'] });
-    expect(() => { validateCombatReferences(
+    expect(() => {
+      validateCombatReferences(
         loadAttacksConfig(),
         loadCombatConfig(),
         loadEnemiesConfig(),
         parseArenaConfig(arena),
         loadAnimationsConfig(),
-      ); },
-    ).toThrow(/archer/);
+      );
+    }).toThrow(/archer/);
   });
 
   it('erkennen Angriffe, deren Clip fehlt', () => {
@@ -87,13 +89,14 @@ describe('Kampfdaten', () => {
     const first = attacks.attacks[0];
     if (!first) throw new Error('fixture');
     first.pose = 'nicht_vorhanden';
-    expect(() => { validateCombatReferences(
+    expect(() => {
+      validateCombatReferences(
         attacks,
         loadCombatConfig(),
         loadEnemiesConfig(),
         loadArenaConfig(),
         loadAnimationsConfig(),
-      ); },
-    ).toThrow(/nicht_vorhanden/);
+      );
+    }).toThrow(/nicht_vorhanden/);
   });
 });

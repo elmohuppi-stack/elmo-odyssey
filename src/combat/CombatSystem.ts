@@ -17,6 +17,10 @@ import { CameraShake } from '../camera/CameraShake';
 import { resolveHit } from './DamageResolver';
 import type { HitEffects } from '../rendering/HitEffects';
 import { Director } from './Director';
+import { NO_CONTEXT, type MoveContext } from './MoveSelector';
+import { pickTarget } from './Targeting';
+import { horizontalDirection, weaponCapsule } from './WeaponCapsule';
+import { seededRandom } from '../core/Random';
 import { capsulesOverlap, type Capsule } from './HitGeometry';
 import type { PlayerCombat } from './PlayerCombat';
 import { TimeEffects } from './TimeEffects';
@@ -40,6 +44,8 @@ export interface CombatDependencies {
   readonly enemyTypes: ReadonlyMap<string, EnemyType>;
   readonly steering: EnemiesConfig['steering'];
   readonly arena: ArenaConfig;
+  /** Wellen des gewählten Modus. */
+  readonly waves: ArenaConfig['waves'];
   readonly animations: AnimationsConfig;
   readonly time: TimeEffects;
   readonly shake: CameraShake;
@@ -57,10 +63,6 @@ export interface EnemyView {
   readonly maxStance: number;
 }
 
-/** Waffe beginnt so weit vor der Körpermitte (m) und auf Höhe der Hand. */
-const WEAPON_START = 0.2;
-const WEAPON_HEIGHT = 0.1;
-
 /**
  * Kampf zwischen Spieler und Gegnern: Wellen, Gegner-Lebenszyklus, Angriffs-Tokens und Treffer.
  * Treffer brauchen eine Überlappung der Kapseln, eine freie Sichtlinie (kein Wandtreffer) und ein Ziel,
@@ -76,7 +78,7 @@ export class CombatSystem {
   constructor(private readonly deps: CombatDependencies) {
     this.director = new Director(deps.arena.maxAttackers);
     this.waves = new WaveTracker(
-      deps.arena.waves.map((wave) => wave.enemies),
+      deps.waves.map((wave) => wave.enemies),
       deps.arena.nextWaveDelaySeconds,
     );
   }
@@ -118,21 +120,25 @@ export class CombatSystem {
     return best;
   }
 
-  /** Nächster lebender Gegner innerhalb `range` (waagerecht) für Lock-on, sonst null. */
-  lockTarget(range: number): Vec3 | null {
+  /** Anvisierter Gegner im Umkreis, bevorzugt in der gedrückten Richtung. */
+  target(range: number, wish: { readonly x: number; readonly z: number }): Enemy | null {
+    const alive = this.enemies.filter((e) => !e.isDead);
+    return pickTarget(alive, this.deps.player.centers.current, range, wish);
+  }
+
+  /** Lage aus Sicht des Spielers für die Angriffswahl (COMBAT_MOVES §4). */
+  moveContext(target: Enemy | null): MoveContext {
     const p = this.deps.player.centers.current;
-    let best: Vec3 | null = null;
-    let bestDistance = range;
-    for (const enemy of this.enemies) {
-      if (enemy.isDead) continue;
-      const c = enemy.center;
-      const distance = Math.hypot(c.x - p.x, c.z - p.z);
-      if (distance <= bestDistance) {
-        bestDistance = distance;
-        best = c;
-      }
-    }
-    return best;
+    const distance = (e: Enemy): number => Math.hypot(e.center.x - p.x, e.center.z - p.z);
+    const near = this.deps.combat.player.nearRange;
+    return {
+      ...NO_CONTEXT,
+      distance: target ? distance(target) : null,
+      enemiesNear: this.enemies.filter((e) => !e.isDead && distance(e) <= near).length,
+      targetDown: target?.down ?? false,
+      targetOpen: target?.counterOpen ?? false,
+      targetGuarding: target?.guarding ?? false,
+    };
   }
 
   /**
@@ -153,6 +159,14 @@ export class CombatSystem {
     }
   }
 
+  /** Der Spieler beginnt einen Angriff: Gegner in Reichweite können blocken. */
+  announceAttack(range: number): void {
+    const p = this.deps.player.centers.current;
+    for (const enemy of this.enemies) {
+      if (Math.hypot(enemy.center.x - p.x, enemy.center.z - p.z) <= range) enemy.noticeAttack();
+    }
+  }
+
   /** Gegner-Figuren für den Zeitpunkt `alpha` zwischen zwei Simulationsschritten darstellen. */
   view(alpha: number): void {
     for (const enemy of this.enemies) enemy.view(alpha);
@@ -162,7 +176,7 @@ export class CombatSystem {
   reset(): void {
     for (const enemy of this.enemies) {
       if (!enemy.isDead) enemy.removeBody();
-      this.deps.scene.remove(enemy.figure.root);
+      this.deps.scene.remove(enemy.rig.root);
       enemy.dispose();
     }
     this.enemies = [];
@@ -175,9 +189,6 @@ export class CombatSystem {
   private spawnEnemy(typeId: string): void {
     const type = this.deps.enemyTypes.get(typeId);
     if (!type) throw new Error(`Gegnertyp "${typeId}" fehlt`);
-    const attack = this.deps.attacks.get(type.attack);
-    if (!attack) throw new Error(`Angriff "${type.attack}" fehlt`);
-
     const { radius, anglesDeg } = this.deps.arena.spawnRing;
     const angle = ((anglesDeg[this.spawned % anglesDeg.length] ?? 0) * Math.PI) / 180;
     this.spawned += 1;
@@ -194,18 +205,22 @@ export class CombatSystem {
     const enemy = new Enemy(
       `${typeId}-${String(this.spawned)}`,
       type,
-      attack,
       spawn,
       facing,
-      this.deps.physics,
-      this.deps.playerConfig,
-      this.deps.animations,
-      this.director,
-      this.deps.steering,
+      {
+        physics: this.deps.physics,
+        player: this.deps.playerConfig,
+        combat: this.deps.combat,
+        attacks: this.deps.attacks,
+        animations: this.deps.animations,
+        director: this.director,
+        steering: this.deps.steering,
+        random: seededRandom(this.spawned * 7919),
+      },
       this.spawned % 2 === 0 ? 1 : -1,
       this.deps.createEnemyFigure(typeId),
     );
-    this.deps.scene.add(enemy.figure.root);
+    this.deps.scene.add(enemy.rig.root);
     this.enemies.push(enemy);
   }
 
@@ -218,7 +233,7 @@ export class CombatSystem {
       if (enemy.isDead) continue;
       const attack = enemy.attacking;
       if (!attack || !attack.hitActive || attack.wasHit('player')) continue;
-      const weapon = weaponCapsule(enemy.center, enemy.facingYaw, attack.def.reach);
+      const weapon = weaponCapsule(enemy.center, enemy.facingYaw, attack.def);
       if (!capsulesOverlap(weapon, body)) continue;
       if (!this.clearLine(enemy.center, player.centers.current)) continue;
 
@@ -249,23 +264,22 @@ export class CombatSystem {
     const attack = playerCombat.attack;
     if (!attack || !attack.hitActive) return;
     const p = player.centers.current;
-    const weapon = weaponCapsule(p, player.facingYaw, attack.def.reach);
+    const weapon = weaponCapsule(p, player.facingYaw, attack.def);
     for (const enemy of this.enemies) {
       if (enemy.isDead || attack.wasHit(enemy.id)) continue;
       if (!capsulesOverlap(weapon, this.enemyBody(enemy.center))) continue;
       if (!this.clearLine(p, enemy.center)) continue;
 
       attack.markHit(enemy.id);
-      const counter = enemy.counterOpen ? combat.player.parry.counterMultiplier : 1;
+      const open = enemy.counterOpen && attack.def.id === 'counter';
       const push = horizontalDirection(p, enemy.center);
       const result = enemy.takeHit(
-        attack.def.damage * counter,
-        attack.def.stanceDamage * counter,
-        combat.feedback.enemyFlashSeconds,
-        { reaction: attack.def.reaction, push },
+        attack.def,
+        open ? combat.player.parry.counterMultiplier : 1,
+        push,
       );
       this.deps.effects.burst(enemy.center, push);
-      playerCombat.onDealtHit();
+      if (result !== 'blocked') playerCombat.onDealtHit();
       if (result === 'dead') {
         playerCombat.onKill();
         this.kills += 1;
@@ -323,33 +337,4 @@ export class CombatSystem {
       radius,
     };
   }
-}
-
-/** Waffen-Kapsel: beginnt vor der Brust, zeigt in Blickrichtung. Blickrichtung 0 zeigt nach −Z. */
-function weaponCapsule(
-  center: Vec3,
-  yaw: number,
-  reach: { readonly radius: number; readonly length: number },
-): Capsule {
-  const fx = -Math.sin(yaw);
-  const fz = -Math.cos(yaw);
-  const a = {
-    x: center.x + fx * WEAPON_START,
-    y: center.y + WEAPON_HEIGHT,
-    z: center.z + fz * WEAPON_START,
-  };
-  const b = {
-    x: a.x + fx * reach.length,
-    y: a.y,
-    z: a.z + fz * reach.length,
-  };
-  return { a, b, radius: reach.radius };
-}
-
-function horizontalDirection(from: Vec3, to: Vec3): { x: number; z: number } {
-  const dx = to.x - from.x;
-  const dz = to.z - from.z;
-  const len = Math.hypot(dx, dz);
-  if (len < 1e-6) return { x: 0, z: 0 };
-  return { x: dx / len, z: dz / len };
 }

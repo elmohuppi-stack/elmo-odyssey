@@ -20,6 +20,15 @@ const CONTROL_GROUPS: ReadonlyArray<ControlGroup> = [
     rows: [
       ['Leichter Angriff', 'Linke Maustaste oder F (RT). Dreimal hintereinander ergibt die Kombo'],
       ['Schwerer Angriff', 'Rechte Maustaste oder G (RB)'],
+      ['Sprunghieb / Ausfallstoß', 'Leicht / schwer, wenn der Gegner weiter weg ist'],
+      ['Tritt', 'Schwer gegen einen Gegner mit gehobenem Schild. Bricht den Block'],
+      ['Schildstoß', 'Block halten und angreifen'],
+      ['Hieb aus der Bewegung', 'Direkt nach dem Ausweichen angreifen'],
+      ['Drehhieb', 'Schwer, wenn mehrere Gegner nah sind'],
+      [
+        'Konter und Finisher',
+        'Angreifen nach einer Parade („?“) oder wenn der Gegner am Boden liegt',
+      ],
       ['Ausweichen', 'E (X). Kurz vor einem roten Angriff ausweichen, dann kommt Zeitlupe'],
       ['Parade', 'Q kurz tippen, kurz vor dem Treffer (LB). Gibt dem Gegner die Haltung zurück'],
       ['Block', 'Q gedrückt halten (LB). Schwächt den Schaden, kostet Haltung'],
@@ -29,6 +38,7 @@ const CONTROL_GROUPS: ReadonlyArray<ControlGroup> = [
     title: 'System',
     rows: [
       ['Neustart', 'R'],
+      ['Tasten-Hilfe', 'H blendet die Kurzübersicht ein und aus'],
       ['Debug-Overlay', 'F1'],
     ],
   },
@@ -49,6 +59,8 @@ const TABS: ReadonlyArray<readonly [TabId, string]> = [
 export interface PauseMenuOptions {
   /** Anzeigezeit der Startnotiz in Sekunden. */
   readonly hintSeconds: number;
+  /** Laufender Modus. Das Menü bietet den jeweils anderen an. */
+  readonly mode: 'arena' | 'duel';
 }
 
 /**
@@ -78,7 +90,7 @@ export class PauseMenu {
 
     this.hint = document.createElement('div');
     this.hint.className = 'menu-hint';
-    this.hint.textContent = 'Esc öffnet das Menü mit allen Tasten. E weicht aus, Q pariert.';
+    this.hint.textContent = 'H zeigt alle Tasten, Esc öffnet das Menü. E weicht aus, Q pariert.';
     parent.appendChild(this.hint);
   }
 
@@ -118,7 +130,12 @@ export class PauseMenu {
   private buildPanel(): HTMLDivElement {
     const panel = document.createElement('div');
     panel.className = 'menu-panel';
-    panel.append(this.buildHeader(), this.buildTabs(), this.buildMenuPage(), this.buildControlsPage());
+    panel.append(
+      this.buildHeader(),
+      this.buildTabs(),
+      this.buildMenuPage(),
+      this.buildControlsPage(),
+    );
     return panel;
   }
 
@@ -163,6 +180,12 @@ export class PauseMenu {
     buttons.className = 'menu-buttons';
     buttons.appendChild(this.button('Weiter (Esc)', () => this.onResume?.()));
     buttons.appendChild(this.button('Neustart (R)', () => this.onRestart?.()));
+    const duel = this.options.mode === 'duel';
+    buttons.appendChild(
+      this.button(duel ? 'Zur Arena wechseln' : 'Zum Duell wechseln', () => {
+        location.search = duel ? '' : '?modus=duell';
+      }),
+    );
 
     const note = document.createElement('p');
     note.className = 'menu-note';

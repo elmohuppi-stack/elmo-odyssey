@@ -5,6 +5,7 @@ import { Combo } from './Combo';
 import type { DefenderState, HitOutcome } from './DamageResolver';
 import { Defense } from './Defense';
 import { Dodge } from './Dodge';
+import { NO_CONTEXT, selectMove, type MoveContext } from './MoveSelector';
 import { Vitals } from './Vitals';
 
 export type PlayerCombatState = 'free' | 'attack' | 'dodge' | 'guard' | 'stagger' | 'hurt' | 'dead';
@@ -16,6 +17,8 @@ export interface CombatInput {
   readonly dodge: boolean;
   readonly parry: boolean;
   readonly guardHeld: boolean;
+  /** Der Spieler will laufen: beendet einen abbrechbaren Nachlauf. */
+  readonly moving?: boolean;
 }
 
 export interface CombatStepResult {
@@ -41,6 +44,8 @@ export class PlayerCombat {
   private timelineInChain = false;
   private staggerLeft = 0;
   private hurtLeft = 0;
+  /** Zeit, in der ein Angriff noch als Folge des Ausweichens gilt. */
+  private followUpLeft = 0;
 
   constructor(
     private readonly config: CombatConfig['player'],
@@ -61,6 +66,7 @@ export class PlayerCombat {
       duration: config.dodge.duration,
       invulnerable: config.dodge.invulnerable,
       perfectWindow: config.dodge.perfectWindow,
+      attackFrom: config.dodge.attackFrom,
     });
     this.combo = new Combo(config.lightChain.length, config.comboTimeout);
   }
@@ -80,15 +86,11 @@ export class PlayerCombat {
     return this.timeline;
   }
 
-  /** Bewegung ist gesperrt: Angriff in Vorlauf oder Trefferzeit, oder wehrlos. */
+  /** Bewegung ist gesperrt: laufender Angriff oder wehrlos. */
   get movementLocked(): boolean {
     const s = this.state;
     if (s === 'stagger' || s === 'hurt' || s === 'dead') return true;
-    if (this.timeline) {
-      const phase = this.timeline.phase;
-      return phase === 'windup' || phase === 'active';
-    }
-    return false;
+    return this.timeline !== null;
   }
 
   /** Bis Ende des Ausweichens: Richtung wird vom Aufrufer gesetzt. */
@@ -98,14 +100,23 @@ export class PlayerCombat {
 
   /**
    * Ein fester Simulationsschritt. `secondsToImpact` ist die Zeit bis zum nächsten Angriff, der den
-   * Spieler treffen könnte (für das perfekte Ausweichen), sonst null.
+   * Spieler treffen könnte (für das perfekte Ausweichen), sonst null. `situation` bestimmt, welcher
+   * Angriff zur Taste gehört (Spezifikation COMBAT_MOVES §4).
    */
-  step(dt: number, input: CombatInput, secondsToImpact: number | null): CombatStepResult {
+  step(
+    dt: number,
+    input: CombatInput,
+    secondsToImpact: number | null,
+    situation: MoveContext = NO_CONTEXT,
+  ): CombatStepResult {
     if (this.vitals.dead) return NOTHING;
 
     if (input.parry) this.defense.pressParry();
     this.defense.update(dt, input.guardHeld);
     this.dodge.update(dt);
+    this.followUpLeft = this.dodge.active
+      ? this.config.dodge.followUpSeconds
+      : Math.max(0, this.followUpLeft - dt);
     this.vitals.update(dt);
     this.hurtLeft = Math.max(0, this.hurtLeft - dt);
 
@@ -118,7 +129,8 @@ export class PlayerCombat {
 
     if (this.timeline) {
       this.timeline.update(dt);
-      if (this.timeline.finished) this.endAttack();
+      const walkOut = input.moving === true && this.timeline.canCancel('light');
+      if (this.timeline.finished || walkOut) this.endAttack();
     } else {
       this.combo.update(dt);
     }
@@ -133,22 +145,9 @@ export class PlayerCombat {
       }
     }
 
-    if (this.dodge.active) return NOTHING;
-
-    if (input.heavy && this.canStartAttack()) {
-      this.combo.reset();
-      return { ...NOTHING, attackStarted: this.startAttack(this.config.heavyAttack, false) };
-    }
-
-    if (input.light && this.canStartAttack(true)) {
-      const index = this.combo.take();
-      const id = this.config.lightChain[index];
-      if (id !== undefined) {
-        return { ...NOTHING, attackStarted: this.startAttack(id, true) };
-      }
-    }
-
-    return NOTHING;
+    const button = input.heavy ? 'heavy' : input.light ? 'light' : null;
+    if (button === null || !this.canStartAttack()) return NOTHING;
+    return { ...NOTHING, attackStarted: this.beginAttack(button, situation) };
   }
 
   /**
@@ -192,7 +191,7 @@ export class PlayerCombat {
       perfectDodge: this.dodge.perfect,
       parryOpen: this.defense.parryOpen,
       parryable: this.staggerLeft <= 0,
-      blocking: this.defense.blocking,
+      blocking: this.defense.blocking && this.timeline === null,
       blockDamageFactor: this.config.block.damageFactor,
       blockStanceCost: this.config.block.stanceCost,
     };
@@ -208,6 +207,7 @@ export class PlayerCombat {
     this.timelineInChain = false;
     this.staggerLeft = 0;
     this.hurtLeft = 0;
+    this.followUpLeft = 0;
   }
 
   private canDodge(): boolean {
@@ -216,11 +216,27 @@ export class PlayerCombat {
     return this.timeline.canCancel('dodge');
   }
 
-  /** Angriff starten. `light` = Schlag der Kombo: darf aus dem Nachlauf heraus gestartet werden. */
-  private canStartAttack(light = false): boolean {
-    if (this.dodge.active) return false;
-    if (!this.timeline) return true;
-    return light && this.timeline.canCancel('light');
+  /** Angriff erlaubt: frei, im abbrechbaren Nachlauf oder im späten Teil des Ausweichens. */
+  private canStartAttack(): boolean {
+    if (this.dodge.active) return this.dodge.attackAllowed;
+    return this.timeline === null || this.timeline.canCancel('light');
+  }
+
+  /** Wählt den Angriff zur Situation. Ohne passende Regel: Kombo bzw. schwerer Hieb. */
+  private beginAttack(button: 'light' | 'heavy', situation: MoveContext): AttackDef | null {
+    const special = selectMove(this.config.moves, button, {
+      ...situation,
+      guarding: this.defense.blocking && this.timeline === null,
+      afterDodge: this.followUpLeft > 0,
+    });
+    this.dodge.cancel();
+    this.followUpLeft = 0;
+    if (special === null && button === 'light') {
+      const id = this.config.lightChain[this.combo.take()];
+      return id === undefined ? null : this.startAttack(id, true);
+    }
+    this.combo.reset();
+    return this.startAttack(special ?? this.config.heavyAttack, false);
   }
 
   private startAttack(id: string, inChain: boolean): AttackDef | null {

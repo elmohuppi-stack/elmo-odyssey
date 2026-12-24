@@ -1,5 +1,5 @@
 import './ui/styles/base.css';
-import { Game, type GameData } from './core/Game';
+import { Game, type GameData, type GameMode } from './core/Game';
 import {
   loadAnimationsConfig,
   loadCameraConfig,
@@ -26,9 +26,16 @@ function showFatalError(message: string): void {
 }
 
 /** Lädt alle Daten. Die Arena-Wände kommen zur Testwelt hinzu. */
-function loadAllData(): GameData {
-  const world = loadTestWorld();
+function loadAllData(mode: GameMode): GameData {
+  const testWorld = loadTestWorld();
   const arena = loadArenaConfig();
+  const world =
+    mode === 'duel'
+      ? {
+          boxes: testWorld.boxes.filter((box) => arena.duel.keepBoxes.includes(box.id)),
+          cylinders: [],
+        }
+      : testWorld;
   const attacks = loadAttacksConfig();
   const combat = loadCombatConfig();
   const enemies = loadEnemiesConfig();
@@ -60,10 +67,13 @@ async function main(): Promise<void> {
     throw new Error('Canvas #game fehlt in index.html');
   }
 
+  const mode: GameMode =
+    new URLSearchParams(location.search).get('modus') === 'duell' ? 'duel' : 'arena';
   const game = await Game.create({
     canvas,
     overlayParent: document.body,
-    data: loadAllData(),
+    data: loadAllData(mode),
+    mode,
   });
   game.start();
 }

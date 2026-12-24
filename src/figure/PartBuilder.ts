@@ -4,6 +4,9 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 export type Offset = readonly [number, number, number];
 export type Rotation = readonly [number, number, number];
 
+/** Teile mit kleinerem Umkreis (m) werfen keinen Schatten. */
+const MIN_SHADOW_RADIUS = 0.17;
+
 /**
  * Baut die Kunststoffteile einer Figur und merkt sich Geometrien und Materialien für `dispose`.
  * Jedes Teil wirft und empfängt Schatten. `bake` fasst die Teile danach pro Gelenk zusammen,
@@ -127,7 +130,9 @@ export class PartBuilder {
         if (material === undefined) throw new Error(`Oberfläche ${key} fehlt`);
         this.geometries.push(merged);
         const mesh = new THREE.Mesh(merged, material);
-        mesh.castShadow = true;
+        // Kleine Teile verschwinden im Schatten des Körpers und kosten sonst nur Zeichenaufrufe.
+        merged.computeBoundingSphere();
+        mesh.castShadow = (merged.boundingSphere?.radius ?? 0) > MIN_SHADOW_RADIUS;
         mesh.receiveShadow = true;
         group.add(mesh);
       }

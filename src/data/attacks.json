@@ -2,104 +2,551 @@
   "attacks": [
     {
       "id": "light1",
-      "windup": 0.12,
+      "windup": 0.16,
       "active": 0.1,
-      "recovery": 0.22,
+      "recovery": 0.23,
       "cancelInto": {
-        "dodge": 0.6,
-        "light": 0.75
+        "dodge": 0.15,
+        "light": 0.3
       },
       "damage": 10,
-      "stanceDamage": 5,
+      "stanceDamage": 6,
       "reach": {
-        "radius": 0.35,
-        "length": 1.8
+        "radius": 0.4,
+        "length": 1.5
       },
       "parryable": true,
       "knockback": 0.4,
       "hitStop": 0.05,
-      "pose": "slashR"
+      "pose": "swordA",
+      "clip": {
+        "from": 0,
+        "hit": 0.23,
+        "to": 0.75
+      },
+      "lunge": {
+        "from": 0.04,
+        "to": 0.2,
+        "distance": 1.2
+      }
     },
     {
       "id": "light2",
-      "windup": 0.1,
+      "windup": 0.17,
       "active": 0.1,
-      "recovery": 0.22,
+      "recovery": 0.38,
       "cancelInto": {
-        "dodge": 0.6,
-        "light": 0.75
+        "dodge": 0.15,
+        "light": 0.35
       },
       "damage": 12,
-      "stanceDamage": 6,
+      "stanceDamage": 7,
       "reach": {
-        "radius": 0.35,
-        "length": 1.8
+        "radius": 0.4,
+        "length": 1.5
       },
       "parryable": true,
       "knockback": 0.5,
-      "hitStop": 0.05,
-      "pose": "slashL"
+      "hitStop": 0.06,
+      "pose": "swordB",
+      "clip": {
+        "from": 0,
+        "hit": 0.23,
+        "to": 1.0
+      },
+      "lunge": {
+        "from": 0.04,
+        "to": 0.22,
+        "distance": 1.1
+      }
     },
     {
       "id": "light3",
-      "windup": 0.16,
+      "windup": 0.4,
       "active": 0.12,
-      "recovery": 0.3,
+      "recovery": 0.45,
       "cancelInto": {
-        "dodge": 0.6,
+        "dodge": 0.4,
         "light": 1
       },
+      "damage": 18,
+      "stanceDamage": 12,
+      "reach": {
+        "radius": 0.45,
+        "length": 1.6
+      },
+      "parryable": true,
+      "knockback": 1.4,
+      "hitStop": 0.09,
+      "pose": "swordC",
+      "clip": {
+        "from": 0.02,
+        "hit": 0.63,
+        "to": 1.4
+      },
+      "lunge": {
+        "from": 0.12,
+        "to": 0.42,
+        "distance": 1.6
+      },
+      "reaction": "hitHeavy"
+    },
+    {
+      "id": "heavy",
+      "windup": 0.36,
+      "active": 0.12,
+      "recovery": 0.5,
+      "cancelInto": {
+        "dodge": 0.4,
+        "light": 0.8
+      },
+      "damage": 24,
+      "stanceDamage": 30,
+      "reach": {
+        "radius": 0.45,
+        "length": 1.6
+      },
+      "parryable": true,
+      "knockback": 1.8,
+      "hitStop": 0.09,
+      "pose": "heavyEnd",
+      "clip": {
+        "from": 0.08,
+        "hit": 0.42,
+        "to": 1.2
+      },
+      "lunge": {
+        "from": 0.1,
+        "to": 0.38,
+        "distance": 1.4
+      },
+      "reaction": "hitHeavy"
+    },
+    {
+      "id": "leap",
+      "windup": 0.46,
+      "active": 0.12,
+      "recovery": 0.4,
+      "cancelInto": {
+        "dodge": 0.4,
+        "light": 0.7
+      },
+      "damage": 20,
+      "stanceDamage": 18,
+      "reach": {
+        "radius": 0.5,
+        "length": 1.5
+      },
+      "parryable": true,
+      "knockback": 1.4,
+      "hitStop": 0.1,
+      "pose": "jumpChop",
+      "clip": {
+        "from": 0.13,
+        "hit": 0.72,
+        "to": 1.2
+      },
+      "lunge": {
+        "from": 0.08,
+        "to": 0.46,
+        "distance": 4.5
+      },
+      "reaction": "hitHeavy"
+    },
+    {
+      "id": "thrust",
+      "windup": 0.26,
+      "active": 0.12,
+      "recovery": 0.42,
+      "cancelInto": {
+        "dodge": 0.35,
+        "light": 0.7
+      },
       "damage": 16,
-      "stanceDamage": 8,
+      "stanceDamage": 14,
       "reach": {
         "radius": 0.35,
         "length": 1.9
       },
       "parryable": true,
       "knockback": 1.0,
-      "hitStop": 0.06,
-      "pose": "thrust"
+      "hitStop": 0.07,
+      "pose": "stab",
+      "clip": {
+        "from": 0.2,
+        "hit": 0.4,
+        "to": 1.05
+      },
+      "lunge": {
+        "from": 0.08,
+        "to": 0.28,
+        "distance": 3.4
+      }
     },
     {
-      "id": "heavy",
-      "windup": 0.35,
+      "id": "dashSlash",
+      "windup": 0.18,
+      "active": 0.12,
+      "recovery": 0.42,
+      "cancelInto": {
+        "dodge": 0.3,
+        "light": 0.5
+      },
+      "damage": 16,
+      "stanceDamage": 12,
+      "reach": {
+        "radius": 0.5,
+        "length": 1.6
+      },
+      "parryable": true,
+      "knockback": 0.8,
+      "hitStop": 0.07,
+      "pose": "swordDash",
+      "clip": {
+        "from": 0.03,
+        "hit": 0.3,
+        "to": 1.1
+      },
+      "lunge": {
+        "from": 0.03,
+        "to": 0.2,
+        "distance": 2.6
+      }
+    },
+    {
+      "id": "kick",
+      "windup": 0.26,
+      "active": 0.12,
+      "recovery": 0.34,
+      "cancelInto": {
+        "dodge": 0.3,
+        "light": 0.4
+      },
+      "damage": 6,
+      "stanceDamage": 25,
+      "reach": {
+        "radius": 0.35,
+        "length": 1.2
+      },
+      "parryable": true,
+      "knockback": 2.2,
+      "hitStop": 0.08,
+      "pose": "kick",
+      "clip": {
+        "from": 0.12,
+        "hit": 0.42,
+        "to": 0.85
+      },
+      "lunge": {
+        "from": 0.08,
+        "to": 0.28,
+        "distance": 1.2
+      },
+      "reaction": "hitHeavy",
+      "guardBreak": true
+    },
+    {
+      "id": "shieldBash",
+      "windup": 0.18,
+      "active": 0.12,
+      "recovery": 0.34,
+      "cancelInto": {
+        "dodge": 0.3,
+        "light": 0.4
+      },
+      "damage": 6,
+      "stanceDamage": 28,
+      "reach": {
+        "radius": 0.45,
+        "length": 1.1
+      },
+      "parryable": true,
+      "knockback": 1.6,
+      "hitStop": 0.08,
+      "pose": "shieldBash",
+      "clip": {
+        "from": 0.22,
+        "hit": 0.41,
+        "to": 0.95
+      },
+      "lunge": {
+        "from": 0.05,
+        "to": 0.2,
+        "distance": 1.2
+      },
+      "reaction": "hitHeavy",
+      "guardBreak": true
+    },
+    {
+      "id": "spin",
+      "windup": 0.3,
+      "active": 0.3,
+      "recovery": 0.4,
+      "cancelInto": {
+        "dodge": 0.4,
+        "light": 0.8
+      },
+      "damage": 16,
+      "stanceDamage": 16,
+      "reach": {
+        "radius": 1.9,
+        "length": 0
+      },
+      "parryable": true,
+      "knockback": 1.4,
+      "hitStop": 0.06,
+      "pose": "spin",
+      "clip": {
+        "from": 0.42,
+        "hit": 0.68,
+        "to": 1.7
+      },
+      "reaction": "hitHeavy",
+      "radial": true
+    },
+    {
+      "id": "counter",
+      "windup": 0.2,
       "active": 0.12,
       "recovery": 0.5,
       "cancelInto": {
-        "dodge": 0.7,
-        "light": 1
+        "dodge": 0.4,
+        "light": 0.6
       },
-      "damage": 24,
-      "stanceDamage": 35,
+      "damage": 16,
+      "stanceDamage": 20,
       "reach": {
-        "radius": 0.4,
-        "length": 1.9
+        "radius": 0.5,
+        "length": 1.6
       },
       "parryable": true,
-      "knockback": 2.0,
-      "hitStop": 0.08,
-      "pose": "heavy",
+      "knockback": 1.6,
+      "hitStop": 0.12,
+      "pose": "heavyOpen",
+      "clip": {
+        "from": 0.18,
+        "hit": 0.41,
+        "to": 0.95
+      },
+      "lunge": {
+        "from": 0.04,
+        "to": 0.22,
+        "distance": 1.6
+      },
       "reaction": "hitHeavy"
     },
     {
-      "id": "enemy_soldier",
+      "id": "finisher",
       "windup": 0.55,
-      "active": 0.14,
-      "recovery": 0.45,
+      "active": 0.12,
+      "recovery": 0.6,
+      "cancelInto": {
+        "dodge": 1,
+        "light": 1
+      },
+      "damage": 60,
+      "stanceDamage": 0,
+      "reach": {
+        "radius": 0.6,
+        "length": 1.6
+      },
+      "parryable": true,
+      "knockback": 1.2,
+      "hitStop": 0.16,
+      "pose": "swordC",
+      "clip": {
+        "from": 0.02,
+        "hit": 0.64,
+        "to": 1.5
+      },
+      "lunge": {
+        "from": 0.15,
+        "to": 0.55,
+        "distance": 2.2
+      },
+      "reaction": "hitHeavy"
+    },
+    {
+      "id": "soldier_slash",
+      "windup": 0.5,
+      "active": 0.12,
+      "recovery": 0.5,
       "cancelInto": {
         "dodge": 0.5,
         "light": 1
       },
       "damage": 10,
-      "stanceDamage": 5,
+      "stanceDamage": 12,
+      "reach": {
+        "radius": 0.4,
+        "length": 1.5
+      },
+      "parryable": true,
+      "knockback": 0.5,
+      "hitStop": 0.05,
+      "pose": "slice",
+      "clip": {
+        "from": 0,
+        "hit": 0.38,
+        "to": 1.0
+      },
+      "lunge": {
+        "from": 0.3,
+        "to": 0.52,
+        "distance": 1.0
+      }
+    },
+    {
+      "id": "soldier_chop",
+      "windup": 0.62,
+      "active": 0.12,
+      "recovery": 0.55,
+      "cancelInto": {
+        "dodge": 0.5,
+        "light": 1
+      },
+      "damage": 13,
+      "stanceDamage": 16,
+      "reach": {
+        "radius": 0.4,
+        "length": 1.5
+      },
+      "parryable": true,
+      "knockback": 0.7,
+      "hitStop": 0.06,
+      "pose": "chop",
+      "clip": {
+        "from": 0,
+        "hit": 0.58,
+        "to": 1.07
+      },
+      "lunge": {
+        "from": 0.42,
+        "to": 0.64,
+        "distance": 1.0
+      }
+    },
+    {
+      "id": "soldier_stab",
+      "windup": 0.45,
+      "active": 0.12,
+      "recovery": 0.55,
+      "cancelInto": {
+        "dodge": 0.5,
+        "light": 1
+      },
+      "damage": 9,
+      "stanceDamage": 10,
       "reach": {
         "radius": 0.33,
+        "length": 1.9
+      },
+      "parryable": true,
+      "knockback": 0.4,
+      "hitStop": 0.05,
+      "pose": "stab",
+      "clip": {
+        "from": 0.05,
+        "hit": 0.4,
+        "to": 1.15
+      },
+      "lunge": {
+        "from": 0.3,
+        "to": 0.48,
+        "distance": 1.4
+      }
+    },
+    {
+      "id": "soldier_leap",
+      "windup": 0.75,
+      "active": 0.14,
+      "recovery": 0.65,
+      "cancelInto": {
+        "dodge": 0.5,
+        "light": 1
+      },
+      "damage": 18,
+      "stanceDamage": 24,
+      "reach": {
+        "radius": 0.5,
+        "length": 1.4
+      },
+      "parryable": false,
+      "knockback": 1.4,
+      "hitStop": 0.08,
+      "pose": "jumpChop",
+      "clip": {
+        "from": 0,
+        "hit": 0.72,
+        "to": 1.3
+      },
+      "lunge": {
+        "from": 0.35,
+        "to": 0.75,
+        "distance": 3.6
+      },
+      "reaction": "hitHeavy"
+    },
+    {
+      "id": "captain_combo1",
+      "windup": 0.42,
+      "active": 0.12,
+      "recovery": 0.22,
+      "cancelInto": {
+        "dodge": 0.5,
+        "light": 1
+      },
+      "damage": 10,
+      "stanceDamage": 12,
+      "reach": {
+        "radius": 0.4,
         "length": 1.6
       },
       "parryable": true,
       "knockback": 0.4,
-      "hitStop": 0.04,
-      "pose": "slash"
+      "hitStop": 0.05,
+      "pose": "swordA",
+      "clip": {
+        "from": 0,
+        "hit": 0.23,
+        "to": 0.62
+      },
+      "lunge": {
+        "from": 0.24,
+        "to": 0.44,
+        "distance": 1.2
+      },
+      "followUp": "captain_combo2"
+    },
+    {
+      "id": "captain_combo2",
+      "windup": 0.3,
+      "active": 0.12,
+      "recovery": 0.6,
+      "cancelInto": {
+        "dodge": 0.5,
+        "light": 1
+      },
+      "damage": 12,
+      "stanceDamage": 14,
+      "reach": {
+        "radius": 0.45,
+        "length": 1.6
+      },
+      "parryable": true,
+      "knockback": 0.7,
+      "hitStop": 0.06,
+      "pose": "swordB",
+      "clip": {
+        "from": 0,
+        "hit": 0.23,
+        "to": 1.2
+      },
+      "lunge": {
+        "from": 0.1,
+        "to": 0.32,
+        "distance": 1.2
+      }
     },
     {
       "id": "enemy_heavy",
@@ -113,14 +560,56 @@
       "damage": 22,
       "stanceDamage": 25,
       "reach": {
-        "radius": 0.4,
+        "radius": 0.5,
         "length": 1.8
       },
       "parryable": false,
       "knockback": 1.8,
       "hitStop": 0.08,
-      "pose": "heavy",
+      "pose": "chopTwo",
+      "clip": {
+        "from": 0,
+        "hit": 0.8,
+        "to": 1.6
+      },
+      "lunge": {
+        "from": 0.6,
+        "to": 0.92,
+        "distance": 1.0
+      },
       "reaction": "hitHeavy"
+    },
+    {
+      "id": "enemy_heavy_spin",
+      "windup": 0.8,
+      "active": 0.3,
+      "recovery": 0.7,
+      "cancelInto": {
+        "dodge": 1,
+        "light": 1
+      },
+      "damage": 16,
+      "stanceDamage": 20,
+      "reach": {
+        "radius": 1.9,
+        "length": 0
+      },
+      "parryable": false,
+      "knockback": 1.6,
+      "hitStop": 0.07,
+      "pose": "spin",
+      "clip": {
+        "from": 0.1,
+        "hit": 0.68,
+        "to": 1.9
+      },
+      "lunge": {
+        "from": 0.4,
+        "to": 0.85,
+        "distance": 1.0
+      },
+      "reaction": "hitHeavy",
+      "radial": true
     }
   ]
 }

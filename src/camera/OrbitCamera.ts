@@ -1,4 +1,4 @@
-import { DEG_TO_RAD, clamp, smoothTowards, type Vec3 } from '../core/math';
+import { DEG_TO_RAD, clamp, smoothTowards, wrapAngle, type Vec3 } from '../core/math';
 import type { CameraConfig } from '../data/schemas';
 import type { ModeParams } from './CameraModes';
 
@@ -65,6 +65,19 @@ export class OrbitCamera {
     this.yaw -= turnRight;
     const [min, max] = this.config.pitchLimitsDeg;
     this.pitch = clamp(this.pitch + lookDown, min * DEG_TO_RAD, max * DEG_TO_RAD);
+  }
+
+  /**
+   * Dreht sich sanft so, dass ein Gegner in Richtung `yaw` schräg neben der Figur steht:
+   * nicht aus dem Bild und nicht verdeckt. Zwischen den Grenzwinkeln bleibt die Kamera beim Spieler.
+   */
+  follow(yaw: number, dt: number): void {
+    const { minDeg, maxDeg, rate } = this.config.combatFollow;
+    const diff = wrapAngle(yaw - this.yaw);
+    // Die Figur steht links im Bild, deshalb gehört der Gegner im Zweifel nach rechts.
+    const side = diff > 0 ? 1 : -1;
+    const wanted = side * clamp(Math.abs(diff), minDeg * DEG_TO_RAD, maxDeg * DEG_TO_RAD);
+    this.yaw += (diff - wanted) * (1 - Math.exp(-rate * dt));
   }
 
   /** Blickpunkt und Kameraposition für einen Blickpunkt auf dem Pivot (Höhe bereits eingerechnet). */

@@ -1,7 +1,7 @@
 import type { FigureRig } from '../figure/FigureRig';
 import type * as THREE from 'three';
 import type { Vec3 } from '../core/math';
-import type { AnimationsConfig, PlayerConfig } from '../data/schemas';
+import type { AnimationsConfig, CameraModeName, PlayerConfig } from '../data/schemas';
 import type {
   ArenaConfig,
   AttackDef,
@@ -10,21 +10,30 @@ import type {
   EnemyType,
 } from '../data/combatSchemas';
 import { CameraShake } from '../camera/CameraShake';
-import { Hud, type HudEnemy, type HudSnapshot } from '../ui/Hud';
+import { Hud } from '../ui/Hud';
 import type { PhysicsWorld } from '../physics/PhysicsWorld';
 import type { Player } from '../player/Player';
 import { CombatSystem } from './CombatSystem';
 import { HitSpring, hitFrame, hitPeak, type HitOffset } from '../animation/HitReaction';
 import { HitEffects } from '../rendering/HitEffects';
-import { PlayerCombat, type CombatInput } from './PlayerCombat';
+import type { Enemy } from '../enemy/Enemy';
+import { hudSnapshot, type ScreenPoint } from './hudSnapshot';
+import { InputBuffer, type CombatAction } from './InputBuffer';
+import { lungeSpeed, lungeTravel } from './Lunge';
+import { PlayerCombat } from './PlayerCombat';
+import { PlayerMotion, type Motion } from './PlayerMotion';
 import { TimeEffects } from './TimeEffects';
 
 /** Ergebnis einer Simulationsrunde für den Aufrufer (Spielschleife). */
 export interface BattleStep {
   /** Hit-Stop: die Figur und der Kampf stehen. Der Aufrufer überspringt Bewegung und Physik. */
   readonly frozen: boolean;
-  /** Erzwungene Horizontalgeschwindigkeit (Ausweichen, Angriff). `undefined` = normale Bewegung. */
+  /** Erzwungene Horizontalgeschwindigkeit (Ausweichen, Angriff). Fehlt sie: normale Bewegung. */
   readonly forcedVelocity?: { readonly x: number; readonly z: number };
+  /** Blick auf ein Ziel. Fehlt er: Blick in Laufrichtung. */
+  readonly faceYaw?: number | undefined;
+  /** Faktor auf das Lauftempo. */
+  readonly speedScale?: number;
 }
 
 /** Bewegungswunsch des Spielers in Weltkoordinaten (Kamera bereits berücksichtigt). */
@@ -32,13 +41,11 @@ export interface MoveWish {
   readonly dirX: number;
   readonly dirZ: number;
   readonly intensity: number;
+  readonly sprint: boolean;
 }
 
-export interface ScreenPoint {
-  readonly x: number;
-  readonly y: number;
-  readonly visible: boolean;
-}
+export type { CombatAction } from './InputBuffer';
+export type { ScreenPoint } from './hudSnapshot';
 
 export interface BattleDependencies {
   readonly physics: PhysicsWorld;
@@ -50,6 +57,7 @@ export interface BattleDependencies {
   readonly enemyTypes: ReadonlyMap<string, EnemyType>;
   readonly steering: EnemiesConfig['steering'];
   readonly arena: ArenaConfig;
+  readonly waves: ArenaConfig['waves'];
   readonly animations: AnimationsConfig;
   readonly hudParent: HTMLElement;
   /** Weltposition auf den Bildschirm abbilden. */
@@ -58,15 +66,13 @@ export interface BattleDependencies {
 }
 
 const DEATH_SECONDS = 2;
-const LOCK_ON_HEIGHT = 1.9;
+/** Schweif beginnt so lange vor dem Treffer (s). */
+const TRAIL_LEAD = 0.1;
 
 /**
  * Kampf als Ganzes: Spieler-Kampfzustand, Gegner, Wellen, Zeiteffekte, Kamera-Ruck und HUD.
  * Die Spielschleife ruft `fixedStep` pro Simulationsrunde, `view` pro Frame und `frame` für Echtzeit-Effekte.
  */
-/** Kampftasten, die vorgemerkt werden können. */
-export type CombatAction = 'light' | 'heavy' | 'dodge' | 'parry';
-
 export class Battle {
   readonly playerCombat: PlayerCombat;
   readonly combat: CombatSystem;
@@ -78,15 +84,19 @@ export class Battle {
   /** Feder für den Spieler: Stöße durch Treffer, Block und Parade. */
   private readonly playerSpring: HitSpring;
   private deathLeft = 0;
-  private queued: Record<CombatAction, boolean> = {
-    light: false,
-    heavy: false,
-    dodge: false,
-    parry: false,
-  };
+  private readonly buffer: InputBuffer;
+  private readonly motion: PlayerMotion;
+  /** Laufender Schritt nach vorn: Richtung und Strecke, beim Angriffsbeginn festgelegt. */
+  private lunge = { yaw: 0, travel: 0 };
+  /** Blickwinkel vom Spieler zum nahen Gegner oder null. */
+  private focus: number | null = null;
+  /** Laufrichtung in Kampfstellung oder null, wenn kein Gegner nah ist. */
+  private stance: { x: number; z: number } | null = null;
 
   constructor(private readonly deps: BattleDependencies) {
     this.playerCombat = new PlayerCombat(deps.combat.player, deps.attacks);
+    this.buffer = new InputBuffer(deps.combat.player.inputBufferSeconds);
+    this.motion = new PlayerMotion(this.playerCombat, deps.combat.player);
     this.effects = new HitEffects(deps.scene, deps.combat.feedback);
     this.playerSpring = new HitSpring(deps.animations.hitReaction);
     this.combat = new CombatSystem({
@@ -104,6 +114,7 @@ export class Battle {
       enemyTypes: deps.enemyTypes,
       steering: deps.steering,
       arena: deps.arena,
+      waves: deps.waves,
       animations: deps.animations,
       time: this.time,
       shake: this.shake,
@@ -114,43 +125,69 @@ export class Battle {
 
   /** Merkt eine Kampftaste vor. Sie wirkt im nächsten Simulationsschritt, der nicht eingefroren ist. */
   queue(action: CombatAction): void {
-    this.queued[action] = true;
+    this.buffer.press(action);
   }
 
   /** Eine feste Simulationsrunde. Bewegung und Physik folgen erst danach im Aufrufer. */
   fixedStep(dt: number, guardHeld: boolean, move: MoveWish): BattleStep {
     const scale = this.time.advance(dt);
     if (scale === 0) return { frozen: true };
-    const input: CombatInput = { ...this.queued, guardHeld };
-    this.queued = { light: false, heavy: false, dodge: false, parry: false };
-
-    const { combat } = this.deps;
+    const { player } = this.deps.combat;
     const { playerCombat } = this;
-    const result = playerCombat.step(dt, input, this.combat.nearestThreatSeconds());
+    const wish = { x: move.dirX * move.intensity, z: move.dirZ * move.intensity };
+    const target = this.combat.target(player.lockOnRange, wish);
+    const result = playerCombat.step(
+      dt,
+      { ...this.buffer.pressed, guardHeld, moving: move.intensity > 0 },
+      this.combat.nearestThreatSeconds(),
+      this.combat.moveContext(target),
+    );
+    this.buffer.advance(dt, {
+      attack: result.attackStarted !== null,
+      dodge: result.dodgeStarted,
+    });
+    this.motion.update(dt);
 
-    if (result.attackStarted) {
-      this.lockOn();
-    }
+    if (result.attackStarted) this.startAttack(result.attackStarted, target, wish);
     if (result.dodgeStarted) {
       this.startDodge(move);
       if (result.perfectDodge) {
-        this.time.addSlowMotion(
-          combat.player.dodge.slowMotionSeconds,
-          combat.player.dodge.slowMotionScale,
-        );
+        this.time.addSlowMotion(player.dodge.slowMotionSeconds, player.dodge.slowMotionScale);
       }
     }
-
     this.combat.update(dt, scale);
+    return { frozen: false, ...this.steer(move, wish) };
+  }
 
-    let forcedVelocity: { x: number; z: number } | undefined;
+  /** Bewegung und Blick des Spielers: Ausweichen, Angriffsschritt, Kampfstellung oder frei. */
+  private steer(move: MoveWish, wish: { x: number; z: number }): Omit<BattleStep, 'frozen'> {
+    const { player } = this.deps.combat;
+    const { playerCombat } = this;
+    const focus = move.sprint ? null : this.combat.target(player.stance.range, { x: 0, z: 0 });
+    this.stance = focus ? wish : null;
+    const faceYaw = focus ? yawTo(this.deps.player.centers.current, focus.center) : undefined;
+
+    this.focus = faceYaw ?? null;
     if (playerCombat.dodging) {
-      const speed = combat.player.dodge.distance / combat.player.dodge.duration;
-      forcedVelocity = { x: this.dodgeDir.x * speed, z: this.dodgeDir.z * speed };
-    } else if (playerCombat.movementLocked) {
-      forcedVelocity = { x: 0, z: 0 };
+      const speed = player.dodge.distance / player.dodge.duration;
+      return {
+        faceYaw,
+        forcedVelocity: { x: this.dodgeDir.x * speed, z: this.dodgeDir.z * speed },
+      };
     }
-    return { frozen: false, forcedVelocity };
+    const attack = playerCombat.attack;
+    if (attack) {
+      const { yaw, travel } = this.lunge;
+      const speed = lungeSpeed(attack.def, attack.elapsedSeconds, travel);
+      return {
+        faceYaw: yaw,
+        forcedVelocity: { x: -Math.sin(yaw) * speed, z: -Math.cos(yaw) * speed },
+      };
+    }
+    if (playerCombat.movementLocked) return { faceYaw, forcedVelocity: { x: 0, z: 0 } };
+    const { speedScale, guardSpeedScale } = player.stance;
+    const guarding = playerCombat.state === 'guard';
+    return { faceYaw, speedScale: guarding ? guardSpeedScale : focus ? speedScale : 1 };
   }
 
   /** Darstellung der Gegner für den Zeitpunkt `alpha`. */
@@ -169,27 +206,24 @@ export class Battle {
     this.effects.update(rawSeconds);
     this.playerSpring.update(rawSeconds);
     this.updateDeath(rawSeconds);
-    this.hud.update(this.snapshot());
+    this.hud.update(hudSnapshot(this.playerCombat, this.combat, this.deps.project));
   }
 
-  /** Clip für den Spieler, wenn der Kampf eine Pose verlangt. `null` = Bewegungszustand gilt. */
-  playerClip(): string | null {
-    const attack = this.playerCombat.attack;
-    if (attack && this.playerCombat.state === 'attack') return attack.def.pose;
-    switch (this.playerCombat.state) {
-      case 'dodge':
-        return 'dodge';
-      case 'guard':
-        return 'guard';
-      case 'hurt':
-        return 'hitLight';
-      case 'stagger':
-        return 'stagger';
-      case 'dead':
-        return 'knockdown';
-      default:
-        return null;
-    }
+  /** Clip für die Spielerfigur, wenn der Kampf einen verlangt. `null` = Bewegungszustand gilt. */
+  playerMotion(): Motion | null {
+    return this.motion.current(this.stance, this.deps.player.facingYaw);
+  }
+
+  /** Richtung zum nahen Gegner (Gierwinkel), damit die Kamera ihm folgen kann. */
+  get focusYaw(): number | null {
+    return this.focus;
+  }
+
+  /** Kameramodus zur Lage: nah beim Finisher, weiter in Kampfstellung. */
+  get cameraMode(): CameraModeName {
+    if (this.playerCombat.attack?.def.id === this.deps.combat.player.finisher)
+      return 'assassination';
+    return this.stance ? 'combat' : 'explore';
   }
 
   /** Der Spieler wird getroffen, blockt oder pariert: Stoß, Funken am Schild bzw. Körper. */
@@ -201,27 +235,22 @@ export class Battle {
     this.playerSpring.trigger(
       hitPeak(hitFrame(push, this.deps.player.facingYaw), this.deps.animations.hitReaction),
     );
+    if (kind !== 'hit') this.motion.guardHit();
     const height = kind === 'hit' ? 0.1 : 0.15;
     this.effects.burst({ x: p.x + push.x * 0.45, y: p.y + height, z: p.z + push.z * 0.45 }, push);
   }
 
-  /** Auslenkungen der Spielerfigur: Treffer-Feder und Ausweichen (Neigung in Ausweichrichtung). */
-  playerOffsets(): HitOffset[] {
-    const offsets: HitOffset[] = [];
-    const spring = this.playerSpring.offset();
-    if (spring) offsets.push(spring);
-    if (this.playerCombat.state === 'dodge') {
-      const frame = hitFrame(this.dodgeDir, this.deps.player.facingYaw);
-      const feel = this.deps.animations.hitReaction;
-      offsets.push(hitPeak(frame, { ...feel, tiltDeg: feel.tiltDeg * 2, recoilMeters: 0 }));
-    }
-    return offsets;
+  /** Auslenkung der Spielerfigur durch Treffer, Block und Parade. */
+  playerOffset(): HitOffset | null {
+    return this.playerSpring.offset();
   }
 
-  /** Waffe schlägt gerade im Trefferfenster (für die Schweiflinie). */
+  /** Waffe schwingt gerade: kurz vor und während der Trefferzeit (für den Schweif). */
   get playerSwinging(): boolean {
     const attack = this.playerCombat.attack;
-    return attack !== null && attack.hitActive;
+    return (
+      attack !== null && (attack.hitActive || isBetween(attack.secondsToImpact, 0, TRAIL_LEAD))
+    );
   }
 
   /** Kamera-Versatz durch Treffer. */
@@ -236,7 +265,7 @@ export class Battle {
     this.time.reset();
     this.shake.reset();
     this.deathLeft = 0;
-    this.queued = { light: false, heavy: false, dodge: false, parry: false };
+    this.buffer.clear();
     const [x, y, z] = this.deps.playerConfig.spawn;
     this.deps.player.teleport({ x, y, z });
   }
@@ -258,14 +287,23 @@ export class Battle {
       this.dodgeDir.x = Math.sin(yaw);
       this.dodgeDir.z = Math.cos(yaw);
     }
+    this.motion.startDodge(this.dodgeDir.x, this.dodgeDir.z, this.deps.player.facingYaw);
   }
 
-  /** Lock-on: die Figur dreht sich beim Angriff zum nächsten Gegner im Bereich. */
-  private lockOn(): void {
-    const target = this.combat.lockTarget(this.deps.combat.player.lockOnRange);
-    if (!target) return;
+  /** Angriff beginnt: Ziel anvisieren, Schrittweite festlegen, Gegner vorwarnen. */
+  private startAttack(
+    def: AttackDef,
+    target: Enemy | null,
+    wish: { readonly x: number; readonly z: number },
+  ): void {
     const p = this.deps.player.centers.current;
-    this.deps.player.snapFacing(Math.atan2(-(target.x - p.x), -(target.z - p.z)));
+    const { lungeGap, stance, finisher } = this.deps.combat.player;
+    const distance = target ? Math.hypot(target.center.x - p.x, target.center.z - p.z) : null;
+    const free = Math.hypot(wish.x, wish.z) > 0 ? Math.atan2(-wish.x, -wish.z) : null;
+    const yaw = target ? yawTo(p, target.center) : (free ?? this.deps.player.facingYaw);
+    this.lunge = { yaw, travel: lungeTravel(def, distance, lungeGap) };
+    if (def.id === finisher) target?.holdDown(def.windup + def.active);
+    this.combat.announceAttack(stance.range);
   }
 
   private updateDeath(rawSeconds: number): void {
@@ -277,39 +315,12 @@ export class Battle {
     this.deathLeft = Math.max(0, this.deathLeft - rawSeconds);
     if (this.deathLeft === 0) this.reset();
   }
+}
 
-  private snapshot(): HudSnapshot {
-    const { playerCombat, combat } = this;
-    const enemies: HudEnemy[] = combat.enemyViews().map((view) => {
-      const p = this.deps.project({
-        x: view.center.x,
-        y: view.center.y + LOCK_ON_HEIGHT,
-        z: view.center.z,
-      });
-      return {
-        x: p.x,
-        y: p.y,
-        visible: p.visible,
-        health: view.health,
-        maxHealth: view.maxHealth,
-        stance: view.stance,
-        maxStance: view.maxStance,
-      };
-    });
-    const dead = playerCombat.state === 'dead';
-    const won = combat.waves.finished;
-    const message = dead ? 'Gefallen' : won ? 'Sieg' : null;
-    return {
-      health: playerCombat.vitals.health,
-      maxHealth: playerCombat.vitals.maxHealth,
-      stance: playerCombat.vitals.stance,
-      maxStance: playerCombat.vitals.maxStance,
-      adrenaline: playerCombat.adrenaline.value,
-      adrenalineSegments: playerCombat.adrenaline.segments,
-      wave: combat.waves.waveNumber,
-      totalWaves: combat.waves.totalWaves,
-      message,
-      enemies,
-    };
-  }
+function yawTo(from: Vec3, to: Vec3): number {
+  return Math.atan2(-(to.x - from.x), -(to.z - from.z));
+}
+
+function isBetween(value: number, min: number, max: number): boolean {
+  return value > min && value <= max;
 }

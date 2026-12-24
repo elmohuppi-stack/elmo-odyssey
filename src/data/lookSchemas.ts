@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ProportionsSchema } from './motionSchemas';
 
 /** Zod-Schemas für `look.json`: Licht, Himmel, Dunst und Figuren-Outfits (ART_PASS.md §4). */
 
@@ -165,6 +166,8 @@ export const LookConfigSchema = z.object({
   figures: z.object({
     skin: HexColor,
     eye: HexColor,
+    /** Körpermaße. Nach einer Änderung `npm run bake:motions` ausführen. */
+    proportions: ProportionsSchema,
     /** Glanz des Kunststoffs (0 = Spiegel, 1 = matt). */
     plasticRoughness: z.number().min(0).max(1),
     /** Nebenbewegung: Umhang schwingt nach (Feder) und Kontur angreifender Gegner. */

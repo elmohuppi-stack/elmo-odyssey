@@ -9,6 +9,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint . && tsc --noEmit",
+    "bake:motions": "node tools/bakeMotions.js",
     "format": "prettier --write \"src/**/*.{ts,json,css,html}\" \"tests/**/*.ts\""
   },
   "dependencies": {

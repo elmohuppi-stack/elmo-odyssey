@@ -84,6 +84,14 @@ export const CameraConfigSchema = z
     lookSpeed: z.object({ mouse: Positive, stick: Positive }),
     smoothing: z.object({ follow: Positive, zoomIn: Positive, zoomOut: Positive }),
     collision: z.object({ radius: Positive, margin: NonNegative, minDistance: Positive }),
+    /** Kamera folgt dem Gegner im Kampf, außer kurz nach eigener Kamerabewegung. */
+    combatFollow: z.object({
+      /** Winkel zwischen Blick und Gegner: darunter verdeckt ihn die Figur, darüber fehlt er im Bild. */
+      minDeg: NonNegative,
+      maxDeg: NonNegative,
+      rate: NonNegative,
+      pauseSeconds: NonNegative,
+    }),
     transitionSeconds: NonNegative,
     modes: z.object({
       explore: CameraModeSchema,
@@ -130,6 +138,9 @@ export const PoseSchema = z.object({
   wristR: JointSchema,
   kneeL: JointSchema,
   kneeR: JointSchema,
+  /** Fußgelenke. Standard 0. */
+  ankleL: JointSchema,
+  ankleR: JointSchema,
 });
 export type Pose = z.infer<typeof PoseSchema>;
 
@@ -196,6 +207,8 @@ export const AnimationsConfigSchema = z
       bounce: z.number().min(0).max(1),
       lifetimeSeconds: Positive,
       shrinkSeconds: NonNegative,
+      /** So lange fällt die Figur, bevor sie zerfällt. */
+      delaySeconds: NonNegative,
     }),
     stateClips: z.object(
       Object.fromEntries(LocomotionStateNames.map((name) => [name, z.string().min(1)])) as Record<
@@ -216,10 +229,22 @@ export const AnimationsConfigSchema = z
       }
     }
   });
-export type AnimationsConfig = z.infer<typeof AnimationsConfigSchema>;
+export type KeyedAnimations = z.infer<typeof AnimationsConfigSchema>;
+/** Alle Clips: handgesetzte Keyframes (`animations.json`) und übertragene Bewegungen (`motions.json`). */
+export type AnimationsConfig = Omit<KeyedAnimations, 'clips'> & {
+  readonly clips: Readonly<Record<string, AnyClip>>;
+};
 export type LocomotionStateName = (typeof LocomotionStateNames)[number];
 export { LocomotionStateNames };
 export type AnimationClip = z.infer<typeof ClipSchema>;
+/** Übertragener Clip: ein Bild je 1/fps Sekunden (siehe motionSchemas.ts). */
+export interface BakedClip {
+  readonly loop: boolean;
+  readonly duration: number;
+  readonly fps: number;
+  readonly frames: readonly Pose[];
+}
+export type AnyClip = AnimationClip | BakedClip;
 
 // -------------------------------------------------------- testWorld.json
 

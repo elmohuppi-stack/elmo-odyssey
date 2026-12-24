@@ -12,7 +12,8 @@
     "gravity": 14,
     "bounce": 0.35,
     "lifetimeSeconds": 2.2,
-    "shrinkSeconds": 0.5
+    "shrinkSeconds": 0.5,
+    "delaySeconds": 0.7
   },
   "stateClips": {
     "idle": "idle",

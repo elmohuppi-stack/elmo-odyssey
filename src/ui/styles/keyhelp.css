@@ -1,0 +1,57 @@
+/* Tasten-Hilfe oben rechts. Liegt über dem HUD, aber unter dem Pausenmenü. */
+
+.keyhelp {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  color: #f1f4f8;
+  font:
+    13px/1.35 ui-monospace,
+    SFMono-Regular,
+    Menlo,
+    monospace;
+  user-select: none;
+}
+
+.keyhelp-toggle {
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: rgba(20, 28, 42, 0.7);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.keyhelp-toggle:hover {
+  background: rgba(20, 28, 42, 0.9);
+}
+
+.keyhelp-list {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 6px 18px;
+  max-height: calc(100vh - 70px);
+  margin: 0;
+  padding: 14px 16px;
+  overflow: auto;
+  border-radius: 6px;
+  background: rgba(20, 28, 42, 0.88);
+}
+
+.keyhelp-list[hidden] {
+  display: none;
+}
+
+.keyhelp-list dt {
+  font-weight: 700;
+}
+
+.keyhelp-list dd {
+  margin: 0;
+}

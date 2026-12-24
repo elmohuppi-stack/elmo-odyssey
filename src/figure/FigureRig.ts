@@ -2,26 +2,17 @@ import * as THREE from 'three';
 import { DEG_TO_RAD } from '../core/math';
 import type { Pose } from '../data/schemas';
 import type { LookConfig, Outfit } from '../data/lookSchemas';
+import type { Proportions } from '../data/motionSchemas';
 import { EquipmentVisuals, type FigureMaterials, type HeadFrame } from './EquipmentVisuals';
 import { PartBuilder } from './PartBuilder';
 import { CapeSway } from '../animation/CapeSway';
 import { StatusMarker } from './StatusMarker';
 
-/** Gelenkhöhen relativ zum Körper-Mittelpunkt (Capsule). Füße liegen bei −0,9 m. */
+/** Höhen relativ zum Körper-Mittelpunkt (Capsule). Füße liegen bei −0,9 m. */
 const FEET_Y = -0.9;
-const HIPS_REST_Y = -0.15;
 const TORSO_TOP_Y = 0.6;
 const SHOULDER_Y = 0.52;
 const SHOULDER_X = 0.27;
-const HIP_X = 0.12;
-const LEG_LENGTH = 0.75;
-const ARM_LENGTH = 0.6;
-/** Oberarm und Unterarm teilen die Armlänge am Ellbogen. */
-const UPPER_ARM = 0.3;
-const FOREARM = ARM_LENGTH - UPPER_ARM;
-/** Oberschenkel und Unterschenkel teilen die Beinlänge am Knie. */
-const THIGH = LEG_LENGTH / 2;
-const SHIN = LEG_LENGTH - THIGH;
 
 /** Kopf relativ zum Kopf-Gelenk. Gesicht und Helm leiten sich vom Kopfradius ab. */
 const HEAD_RADIUS = 0.26;
@@ -32,10 +23,14 @@ const EYE_Y = HEAD_RADIUS + 0.02;
 const FACE_Z = -(HEAD_RADIUS - 0.03);
 const MOUTH_Y = HEAD_RADIUS - 0.1;
 
+/** Parierstange und Klingenspitze unter dem Handgelenk. */
+const WEAPON_BASE_Y = -0.15;
+const WEAPON_TIP_Y = -0.75;
+
 /** Farben und Glanz, die für alle Figuren gleich sind. */
 export type FigureStyle = Pick<
   LookConfig['figures'],
-  'skin' | 'eye' | 'plasticRoughness' | 'secondary'
+  'skin' | 'eye' | 'plasticRoughness' | 'secondary' | 'proportions'
 >;
 
 /**
@@ -59,6 +54,13 @@ export class FigureRig {
   private readonly wristR = new THREE.Group();
   private readonly kneeL = new THREE.Group();
   private readonly kneeR = new THREE.Group();
+  private readonly ankleL = new THREE.Group();
+  private readonly ankleR = new THREE.Group();
+  /** Kopfteile, kleiner skaliert als das Gelenk selbst. */
+  private readonly skull = new THREE.Group();
+  private readonly size: Proportions;
+  /** Beckenhöhe in Ruhe: Beinlänge plus Fuß über dem Boden. */
+  private readonly hipsRestY: number;
 
   /** Umhang-Gruppe und ihre Nachschwing-Feder (nur mit Umhang). */
   private capeGroup: THREE.Object3D | null = null;
@@ -76,8 +78,12 @@ export class FigureRig {
 
   constructor(outfit: Outfit, style: FigureStyle) {
     this.parts = new PartBuilder(style.plasticRoughness);
+    this.size = style.proportions;
+    this.hipsRestY = FEET_Y + this.size.legLength + this.size.soleDrop;
     this.buildHierarchy(outfit.scale);
-    this.marker = new StatusMarker((TORSO_TOP_Y + HEAD_RADIUS * 2 + 0.2) * outfit.scale);
+    this.marker = new StatusMarker(
+      (this.hipsRestY + TORSO_TOP_Y + HEAD_RADIUS * 2 * this.size.headScale + 0.35) * outfit.scale,
+    );
     this.root.add(this.marker.object);
 
     const m: FigureMaterials = {
@@ -99,20 +105,19 @@ export class FigureRig {
     const frame: HeadFrame = {
       radius: HEAD_RADIUS,
       faceZ: FACE_Z,
-      armLength: ARM_LENGTH,
-      upperArmLength: UPPER_ARM,
     };
     const equipment = new EquipmentVisuals(this.parts, m, frame);
-    equipment.helmet(this.head, outfit);
-    if (outfit.beard !== null) equipment.beard(this.head, outfit.beard, MOUTH_Y);
+    equipment.helmet(this.skull, outfit);
+    if (outfit.beard !== null) equipment.beard(this.skull, outfit.beard, MOUTH_Y);
     if (outfit.armor) equipment.armor(this.torso);
     if (outfit.cape !== null) this.capeGroup = equipment.cape(this.torso, outfit.cape);
     if (outfit.greaves) {
-      equipment.greave(this.kneeL, -0.15, SHIN * 0.84);
-      equipment.greave(this.kneeR, -0.15, SHIN * 0.84);
+      const shin = this.size.legLength / 2;
+      equipment.greave(this.kneeL, -shin * 0.45, shin * 0.84);
+      equipment.greave(this.kneeR, -shin * 0.45, shin * 0.84);
     }
     equipment.weapon(this.wristR, outfit.weapon);
-    if (outfit.shield !== null) equipment.shield(this.elbowL, outfit.shield);
+    if (outfit.shield !== null) equipment.shield(this.wristL, outfit.shield);
     this.glowMaterials = this.parts.bake(this.body);
     this.outlineMaterial = new THREE.MeshBasicMaterial({
       color: style.secondary.outlineColor,
@@ -125,7 +130,7 @@ export class FigureRig {
   /** Setzt alle Gelenke auf eine Pose. Winkel in Grad, Versatz in Metern. `dt` für die Nebenbewegung. */
   applyPose(pose: Pose, dt = 1 / 60): void {
     this.body.position.set(pose.root[0], this.bodyBaseY + pose.root[1], pose.root[2]);
-    this.hips.position.y = HIPS_REST_Y + pose.hipsY;
+    this.hips.position.y = this.hipsRestY + pose.hipsY;
     setJoint(this.hips, pose.hipsRot);
     setJoint(this.torso, pose.torso);
     if (this.capeGroup && this.capeSway) {
@@ -142,6 +147,8 @@ export class FigureRig {
     setJoint(this.legR, pose.legR);
     setJoint(this.kneeL, pose.kneeL);
     setJoint(this.kneeR, pose.kneeR);
+    setJoint(this.ankleL, pose.ankleL);
+    setJoint(this.ankleR, pose.ankleR);
   }
 
   /** Leuchtfarbe für Telegrafie und Treffer. `null` schaltet das Leuchten aus. */
@@ -157,10 +164,13 @@ export class FigureRig {
     }
   }
 
-  /** Weltposition der Waffenspitze (rechte Hand, Waffe zeigt nach unten). */
-  weaponTip(): THREE.Vector3 {
+  /** Klinge in Weltkoordinaten: Parierstange und Spitze (die Waffe zeigt vom Handgelenk nach unten). */
+  weaponBlade(): { base: THREE.Vector3; tip: THREE.Vector3 } {
     this.wristR.updateWorldMatrix(true, false);
-    return this.wristR.localToWorld(new THREE.Vector3(0, -0.2, 0));
+    return {
+      base: this.wristR.localToWorld(new THREE.Vector3(0, WEAPON_BASE_Y, 0)),
+      tip: this.wristR.localToWorld(new THREE.Vector3(0, WEAPON_TIP_Y, 0)),
+    };
   }
 
   /** Gelenkteile, die beim Zerfall als eigene Stücke losfliegen (Kopf zuerst). */
@@ -205,26 +215,31 @@ export class FigureRig {
     this.bodyBaseY = -FEET_Y * (scale - 1);
     this.body.position.y = this.bodyBaseY;
     this.body.add(this.hips);
-    this.hips.position.y = HIPS_REST_Y;
+    this.hips.position.y = this.hipsRestY;
+    const { legLength, armLength, hipWidth, headScale } = this.size;
     this.hips.add(this.torso, this.legL, this.legR);
     this.torso.add(this.head, this.armL, this.armR);
     this.armL.add(this.elbowL);
     this.armR.add(this.elbowR);
     this.elbowL.add(this.wristL);
     this.elbowR.add(this.wristR);
-    this.elbowL.position.y = -UPPER_ARM;
-    this.elbowR.position.y = -UPPER_ARM;
-    this.wristL.position.y = -FOREARM;
-    this.wristR.position.y = -FOREARM;
+    for (const joint of [this.elbowL, this.elbowR, this.wristL, this.wristR]) {
+      joint.position.y = -armLength / 2;
+    }
     this.legL.add(this.kneeL);
     this.legR.add(this.kneeR);
-    this.kneeL.position.y = -THIGH;
-    this.kneeR.position.y = -THIGH;
+    this.kneeL.add(this.ankleL);
+    this.kneeR.add(this.ankleR);
+    for (const joint of [this.kneeL, this.kneeR, this.ankleL, this.ankleR]) {
+      joint.position.y = -legLength / 2;
+    }
+    this.head.add(this.skull);
+    this.skull.scale.setScalar(headScale);
     this.head.position.y = TORSO_TOP_Y - HEAD_SINK;
     this.armL.position.set(-SHOULDER_X, SHOULDER_Y, 0);
     this.armR.position.set(SHOULDER_X, SHOULDER_Y, 0);
-    this.legL.position.set(-HIP_X, 0, 0);
-    this.legR.position.set(HIP_X, 0, 0);
+    this.legL.position.set(-hipWidth, 0, 0);
+    this.legR.position.set(hipWidth, 0, 0);
   }
 
   private buildBody(m: FigureMaterials): void {
@@ -236,8 +251,11 @@ export class FigureRig {
 
     // Kopf: großer Ball, kurzer Hals.
     p.cylinder(this.head, 0.09, 0.1, 0.08, m.skin, [0, 0.0, 0]);
-    p.sphere(this.head, HEAD_RADIUS, m.skin, [0, HEAD_RADIUS, 0]);
+    p.sphere(this.skull, HEAD_RADIUS, m.skin, [0, HEAD_RADIUS, 0]);
 
+    const armPart = this.size.armLength / 2;
+    const { soleDrop, heelZ, toeZ } = this.size;
+    const legPart = this.size.legLength / 2;
     // Arme: Oberarm, Ellbogen, Unterarm, runde Hand am Handgelenk.
     const arms = [
       [this.armL, this.elbowL, this.wristL],
@@ -245,33 +263,33 @@ export class FigureRig {
     ] as const;
     for (const [arm, elbow, wrist] of arms) {
       p.sphere(arm, 0.085, m.tunic, [0, 0, 0]);
-      p.cylinder(arm, 0.075, 0.068, UPPER_ARM, m.tunic, [0, -UPPER_ARM / 2, 0]);
+      p.cylinder(arm, 0.075, 0.068, armPart, m.tunic, [0, -armPart / 2, 0]);
       p.sphere(elbow, 0.068, m.tunic, [0, 0, 0]);
-      p.cylinder(elbow, 0.068, 0.062, FOREARM, m.tunic, [0, -FOREARM / 2, 0]);
+      p.cylinder(elbow, 0.068, 0.062, armPart, m.tunic, [0, -armPart / 2, 0]);
       p.sphere(wrist, 0.072, m.skin, [0, -0.01, 0]);
     }
 
     // Beine: kastig wie bei Spielzeugfiguren, Knie als Gelenk, Sandalen am Fuß.
     const legs = [
-      [this.legL, this.kneeL],
-      [this.legR, this.kneeR],
+      [this.legL, this.kneeL, this.ankleL],
+      [this.legR, this.kneeR, this.ankleR],
     ] as const;
-    for (const [leg, knee] of legs) {
-      p.box(leg, [0.2, THIGH, 0.24], m.legs, [0, -THIGH / 2, 0]);
-      p.box(knee, [0.2, SHIN, 0.24], m.legs, [0, -SHIN / 2, 0]);
-      p.box(knee, [0.21, 0.1, 0.32], m.sandals, [0, -SHIN - 0.02, -0.04]);
+    for (const [leg, knee, ankle] of legs) {
+      p.box(leg, [0.2, legPart, 0.22], m.legs, [0, -legPart / 2, 0]);
+      p.box(knee, [0.17, legPart, 0.19], m.legs, [0, -legPart / 2, 0]);
+      p.box(ankle, [0.2, 0.1, heelZ - toeZ], m.sandals, [0, 0.05 - soleDrop, (heelZ + toeZ) / 2]);
     }
   }
 
   /** Augen und Mund: `cheerful` lächelt, `grim` runzelt die Stirn. */
   private buildFace(outfit: Outfit, m: FigureMaterials): void {
     const p = this.parts;
-    p.sphere(this.head, EYE_RADIUS, m.dark, [-EYE_X, EYE_Y, FACE_Z]);
-    p.sphere(this.head, EYE_RADIUS, m.dark, [EYE_X, EYE_Y, FACE_Z]);
+    p.sphere(this.skull, EYE_RADIUS, m.dark, [-EYE_X, EYE_Y, FACE_Z]);
+    p.sphere(this.skull, EYE_RADIUS, m.dark, [EYE_X, EYE_Y, FACE_Z]);
     const grim = outfit.expression === 'grim';
     const mouth = new THREE.TorusGeometry(EYE_X * 0.6, 0.012, 8, 14, Math.PI);
     p.add(
-      this.head,
+      this.skull,
       mouth,
       m.dark,
       [0, grim ? MOUTH_Y - 0.02 : MOUTH_Y, FACE_Z],

@@ -1,6 +1,6 @@
 import type { AnimationsConfig, LocomotionStateName, Pose } from '../data/schemas';
 import { clamp01 } from '../core/math';
-import { lerpPose, sampleClip } from './ClipSampler';
+import { blendPose, sampleClip } from './ClipSampler';
 
 /**
  * Spielt den Clip zum Bewegungszustand ab und blendet beim Wechsel über `blendSeconds`.
@@ -11,6 +11,7 @@ export class Animator {
   private time = 0;
   private from: Pose | null = null;
   private blendElapsed = 0;
+  private token: unknown = null;
 
   constructor(private readonly config: AnimationsConfig) {
     this.clipName = config.stateClips.idle;
@@ -37,6 +38,17 @@ export class Animator {
     this.clipName = name;
     this.time = 0;
     this.blendElapsed = 0;
+    this.token = null;
+  }
+
+  /**
+   * Spielt einen Clip, der einem Vorgang (`token`) gehört. Ein neuer Vorgang startet den Clip neu.
+   * `time` setzt die Clip-Zeit fest, damit Angriffe genau der Simulation folgen.
+   */
+  follow(name: string, token: unknown, time: number | null = null): void {
+    if (token !== this.token || name !== this.clipName) this.play(name);
+    this.token = token;
+    if (time !== null) this.time = time;
   }
 
   /** Clip ist bis zum Ende gelaufen (nur für Clips ohne Schleife aussagekräftig). */
@@ -62,6 +74,6 @@ export class Animator {
       this.from = null;
       return sampled;
     }
-    return lerpPose(this.from, sampled, clamp01(this.blendElapsed / blend));
+    return blendPose(this.from, sampled, clamp01(this.blendElapsed / blend));
   }
 }

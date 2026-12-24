@@ -7,7 +7,7 @@
   "jump": { "height": 1.3, "coyoteTime": 0.12, "bufferTime": 0.12 },
   "intensity": { "run": 0.6, "idleSpeed": 0.2 },
   "landTime": 0.18,
-  "turnSpeedDeg": 720,
+  "turnSpeedDeg": 1000,
   "controller": {
     "offset": 0.02,
     "stepHeight": 0.35,

@@ -11,6 +11,10 @@ export interface EnemyBrainInput {
   readonly distance: number;
   /** Gegner ist gerade in einem Angriff oder wehrlos. Dann trifft die Entscheidung der Figur nicht zu. */
   readonly busy: boolean;
+  /** Reichweite des geplanten Angriffs. Standard: `attackRange`. */
+  readonly range?: number;
+  /** Innerhalb dieses Abstands wartet der Gegner seine Pause ab, statt heranzulaufen. */
+  readonly ring?: number;
 }
 
 export interface EnemyBrainOutput {
@@ -45,14 +49,23 @@ export class EnemyBrain {
     }
 
     if (input.busy) return { mode: 'hold', wantsAttack: false };
-    if (input.distance > this.rules.attackRange) return { mode: 'approach', wantsAttack: false };
+    if (this.cooldown > 0 && input.distance <= (input.ring ?? 0)) {
+      return { mode: 'hold', wantsAttack: false };
+    }
+    if (input.distance > (input.range ?? this.rules.attackRange))
+      return { mode: 'approach', wantsAttack: false };
     if (this.cooldown > 0) return { mode: 'hold', wantsAttack: false };
     return { mode: 'hold', wantsAttack: true };
   }
 
   /** Aufruf, wenn ein Angriff vorbei ist. Startet die Pause bis zum nächsten. */
-  notifyAttackEnded(): void {
-    this.cooldown = this.rules.cooldownSeconds;
+  notifyAttackEnded(pause = this.rules.cooldownSeconds): void {
+    this.cooldown = pause;
+  }
+
+  /** Pause sofort beenden, z. B. nach einem geblockten Schlag (Gegenangriff). */
+  ready(): void {
+    this.cooldown = 0;
   }
 
   reset(): void {

@@ -176,11 +176,25 @@ Parade wird **beim Treffer** geprüft: Das Paradefenster (`Defense.parryOpen`, D
 
 ## 7. Figuren und Animation (Klötzchen)
 
-- **FigureRig:** `Object3D`-Hierarchie: `root → hips → (torso → head, arm_l → hand_l, arm_r → hand_r), leg_l, leg_r`. Jedes Teil ein eigenes Mesh, Materialien geteilt.
+- **FigureRig:** `Object3D`-Hierarchie: `root → hips → (torso → head, arm → elbow → wrist), leg → knee → ankle`. Jedes Teil ein eigenes Mesh, Materialien geteilt.
 - **Posen** als JSON (Euler-Winkel je Gelenk + Root-Offset). Clips = Folgen von Posen mit Zeiten und Easing.
 - **Animator:** spielt Clips, blendet (Crossfade 0,08–0,15 s), additive Schichten (Atmen, Treffer-Wackler), Squash & Stretch über Skalierung.
 - **Animation Events** (z. B. `hitbox_on`, `footstep`) kommen aus der Angriffsdefinition, **nicht** aus der Animation – Logik bleibt autoritativ.
 - Viele Figuren: gleiche Teilgeometrie → später `InstancedMesh` je Teiltyp (ab > 30 Figuren).
+
+### 7.2 Übertragene Bewegungen und Kampfzüge (Spezifikation: [specs/COMBAT_MOVES.md](specs/COMBAT_MOVES.md))
+
+- **Werkzeug statt Laufzeit-Import:** `tools/bakeMotions.js` rechnet CC0-Bewegungen auf unsere Gelenke um und schreibt `data/motions.json`. Das Spiel lädt keine GLB-Dateien und kennt keine fremden Skelette.
+- **Clips:** `AnyClip` = Keyframe-Clip (`animations.json`) oder übertragener Clip (`BakedClip`). `loadAnimationsConfig` führt beide zusammen, bei gleichem Namen gewinnt der übertragene.
+- **Überblendung** zwischen Clips läuft auf dem kürzesten Drehweg (`core/quat.ts`).
+- **`FigureRig`:** zusätzliche Gelenke `ankleL/R`; Maße aus `look.json` → `figures.proportions`; Schild an der linken Hand.
+- **Angriff und Clip:** `animation/AttackClip.ts` bildet die Simulationszeit auf die Clip-Zeit ab. Die Simulation bleibt maßgeblich.
+- **`combat/MoveSelector.ts`** wählt den Angriff aus der Situation, **`combat/Lunge.ts`** liefert den Schritt nach vorn. Beide sind rein und getestet.
+- **Gegner:** `enemy/AttackPlan.ts` (nächster Angriff), `enemy/Footwork.ts` (Umkreisen), `enemy/EnemyFigure.ts` (Darstellung, aus `Enemy.ts` herausgelöst).
+- **`combat/PlayerMotion.ts`** übersetzt den Kampfzustand in Clips, **`combat/InputBuffer.ts`** merkt Tasten vor, **`combat/Targeting.ts`** wählt das Ziel, **`combat/hudSnapshot.ts`** fasst den Zustand fürs HUD zusammen.
+- **Modus:** `GameOptions.mode` (`arena` oder `duel`) bestimmt Wellen und Testwelt (`arena.json` → `duel`).
+- **Tasten-Hilfe:** `ui/KeyHelp.ts`, Aktion `help` (H). Reine Anzeige, pausiert nicht.
+- **Kampfstellung:** `animation/StanceClips.ts` wählt Seitwärts-, Rückwärts- und Vorwärtslauf relativ zum Gegner.
 
 ### 7.1 Kampfanimation (geplant, Spezifikation: [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md))
 

@@ -35,6 +35,10 @@ export class FigureShatter {
     this.scene.updateMatrixWorld(true);
     parts.forEach((part, i) => {
       this.scene.attach(part);
+      // Trümmer fliegen nur kurz: ohne Schatten halbieren sich ihre Zeichenaufrufe.
+      part.traverse((object) => {
+        object.castShadow = false;
+      });
       // Gleichmäßig um den Körper verteilt, damit jeder Zerfall gleich aussieht.
       const angle = (i / parts.length) * Math.PI * 2;
       const outX = Math.cos(angle);

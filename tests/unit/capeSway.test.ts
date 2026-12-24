@@ -37,6 +37,15 @@ describe('CapeSway', () => {
     let max = 0;
     sway.step(1 / 60, 0);
     for (let i = 0; i < 60; i++) max = Math.max(max, Math.abs(sway.step(1 / 60, -i * 50)));
-    expect(max).toBeLessThanOrEqual(config.capeMaxDeg * 2);
+    expect(max).toBeLessThanOrEqual(config.capeMaxDeg);
+  });
+
+  it('bleibt auch bei langen Bildern stabil', () => {
+    const sway = new CapeSway(config);
+    sway.step(0.4, 0);
+    sway.step(0.4, -20);
+    let angle = 0;
+    for (let i = 0; i < 100; i++) angle = sway.step(0.4, -20);
+    expect(Math.abs(angle)).toBeLessThan(1);
   });
 });

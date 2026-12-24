@@ -19,14 +19,10 @@ export interface FigureMaterials {
   readonly dark: THREE.MeshStandardMaterial;
 }
 
-/** Maße des Kopfes und der Arme, aus denen sich die Ausrüstung ableitet. */
+/** Maße des Kopfes, aus denen sich die Ausrüstung ableitet. */
 export interface HeadFrame {
   readonly radius: number;
   readonly faceZ: number;
-  /** Ganze Armlänge (Schulter bis Hand). */
-  readonly armLength: number;
-  /** Oberarm, vom Schulter- bis zum Ellbogen-Gelenk. */
-  readonly upperArmLength: number;
 }
 
 const WOOD = '#7a5230';
@@ -149,7 +145,7 @@ export class EquipmentVisuals {
   /** Beinschiene über dem Unterschenkel. */
   /** Beinschiene am Knie-Gelenk; `centerY` und `height` in Metern relativ zum Knie. */
   greave(knee: THREE.Object3D, centerY: number, height: number): void {
-    this.p.box(knee, [0.22, height, 0.26], this.m.metal, [0, centerY, 0]);
+    this.p.box(knee, [0.2, height, 0.22], this.m.metal, [0, centerY, 0]);
   }
 
   /** Waffe in der rechten Hand. Steht in Ruhe leicht nach vorn geneigt. */
@@ -184,12 +180,11 @@ export class EquipmentVisuals {
     }
   }
 
-  /** Rundschild am linken Arm, Vorderseite nach außen und etwas nach vorn. Emblem: Sonnenscheibe. */
+  /** Rundschild an der linken Hand, Vorderseite auf dem Handrücken. Emblem: Sonnenscheibe. */
   shield(arm: THREE.Object3D, colors: NonNullable<Outfit['shield']>): void {
     const { p, m } = this;
     const group = new THREE.Group();
-    group.position.set(-0.11, -this.f.armLength * 0.58 + this.f.upperArmLength, 0);
-    group.rotation.y = -0.35;
+    group.position.set(-0.11, 0.06, 0);
     arm.add(group);
     const face = p.plastic(colors.face);
     const emblem = p.plastic(colors.emblem);

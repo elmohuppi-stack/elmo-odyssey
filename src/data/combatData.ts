@@ -49,9 +49,21 @@ export function validateCombatReferences(
   };
   for (const id of combat.player.lightChain) checkAttack(id, 'combat.player.lightChain');
   checkAttack(combat.player.heavyAttack, 'combat.player.heavyAttack');
-  for (const enemy of enemies.enemies) checkAttack(enemy.attack, `enemies.${enemy.id}.attack`);
+  checkAttack(combat.player.finisher, 'combat.player.finisher');
+  for (const rule of combat.player.moves) checkAttack(rule.attack, 'combat.player.moves');
+  for (const enemy of enemies.enemies) {
+    for (const option of enemy.attacks) checkAttack(option.id, `enemies.${enemy.id}.attacks`);
+  }
+  const { stance, dodge } = combat.player;
+  for (const clip of [...Object.values(stance.clips), ...Object.values(dodge.clips)]) {
+    if (!(clip in animations.clips)) problems.push(`combat.player: Clip "${clip}" fehlt`);
+  }
 
+  const allAttackIds = new Set(attacks.attacks.map((a) => a.id));
   for (const attack of attacks.attacks) {
+    if (attack.followUp !== undefined && !allAttackIds.has(attack.followUp)) {
+      problems.push(`attacks.${attack.id}.followUp: Angriff "${attack.followUp}" unbekannt`);
+    }
     if (!(attack.pose in animations.clips)) {
       problems.push(`attacks.${attack.id}.pose: Clip "${attack.pose}" fehlt in animations.json`);
     }
@@ -61,7 +73,7 @@ export function validateCombatReferences(
       );
     }
   }
-  for (const [i, wave] of arena.waves.entries()) {
+  for (const [i, wave] of [...arena.waves, ...arena.duel.waves].entries()) {
     for (const id of wave.enemies) {
       if (!enemyIds.has(id)) problems.push(`arena.waves[${String(i)}]: Gegner "${id}" unbekannt`);
     }

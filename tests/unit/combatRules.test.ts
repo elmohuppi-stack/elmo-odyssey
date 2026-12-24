@@ -22,6 +22,8 @@ const attack: AttackDef = {
   hitStop: 0.05,
   pose: 'slash',
   reaction: 'hitLight',
+  radial: false,
+  guardBreak: false,
 };
 const red: AttackDef = { ...attack, id: 'enemy_heavy', parryable: false, damage: 20 };
 

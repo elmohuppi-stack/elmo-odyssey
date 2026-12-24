@@ -29,15 +29,24 @@
   "figures": {
     "skin": "#f7d2ad",
     "eye": "#1d1d22",
+    "proportions": {
+      "legLength": 0.84,
+      "armLength": 0.66,
+      "headScale": 0.8,
+      "hipWidth": 0.13,
+      "soleDrop": 0.07,
+      "heelZ": 0.12,
+      "toeZ": -0.2
+    },
     "plasticRoughness": 0.36,
-  "secondary": {
-    "capeStiffness": 60,
-    "capeDamping": 8,
-    "capeLagSeconds": 0.15,
-    "capeMaxDeg": 25,
-    "outlineScale": 1.06,
-    "outlineColor": "#9b1d14"
-  },
+    "secondary": {
+      "capeStiffness": 60,
+      "capeDamping": 8,
+      "capeLagSeconds": 0.15,
+      "capeMaxDeg": 25,
+      "outlineScale": 1.06,
+      "outlineColor": "#9b1d14"
+    },
     "player": {
       "expression": "cheerful",
       "scale": 1,
@@ -107,6 +116,30 @@
         "beard": "#3a2a1e",
         "weapon": "club",
         "shield": null
+      },
+      "captain": {
+        "expression": "grim",
+        "scale": 1,
+        "tunic": "#2f5d86",
+        "trim": "#c9ccd2",
+        "legs": "#22304a",
+        "sandals": "#2b2420",
+        "metal": {
+          "color": "#8c97a3",
+          "metalness": 0.6,
+          "roughness": 0.35
+        },
+        "helmet": "crestLong",
+        "crest": "#d9d2c0",
+        "armor": true,
+        "greaves": false,
+        "cape": "#1d3f66",
+        "beard": null,
+        "weapon": "sword",
+        "shield": {
+          "face": "#2f5d86",
+          "emblem": "#c9ccd2"
+        }
       }
     }
   },

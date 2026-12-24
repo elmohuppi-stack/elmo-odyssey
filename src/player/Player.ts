@@ -17,6 +17,10 @@ export interface MoveIntent {
   readonly jumpPressed: boolean;
   /** Erzwingt die Horizontalgeschwindigkeit (Ausweichen, Angriff). Ohne Angabe gilt die normale Bewegung. */
   readonly forcedVelocity?: { readonly x: number; readonly z: number };
+  /** Blick auf ein Ziel statt in Laufrichtung (Kampfstellung, Angriff). */
+  readonly faceYaw?: number;
+  /** Faktor auf das Lauftempo (Kampfstellung). */
+  readonly speedScale?: number;
 }
 
 const FACING_THRESHOLD = 0.05;
@@ -86,11 +90,6 @@ export class Player {
     return this.currentCenter.y - (this.config.capsule.halfHeight + this.config.capsule.radius);
   }
 
-  /** Setzt die Blickrichtung direkt (Lock-on: Figur dreht sich zum Ziel). */
-  snapFacing(yaw: number): void {
-    this.facing = yaw;
-  }
-
   teleport(position: Vec3): void {
     this.body.teleport(position);
     this.horizontal = { x: 0, z: 0 };
@@ -112,7 +111,9 @@ export class Player {
 
     const strength = clamp01(intent.intensity);
     const dir = normalizeDirection(intent.dirX, intent.dirZ);
-    const speed = targetSpeed(strength, intent.sprint, intent.crouch, speeds, intensity.run);
+    const speed =
+      targetSpeed(strength, intent.sprint, intent.crouch, speeds, intensity.run) *
+      (intent.speedScale ?? 1);
     const goal = { x: dir.x * speed, z: dir.z * speed };
     const accel = (wasGrounded ? acceleration.ground : acceleration.air) * dt;
     if (intent.forcedVelocity) {
@@ -144,9 +145,12 @@ export class Player {
     }
     this.currentCenter = this.body.center;
 
-    if (strength > FACING_THRESHOLD && (dir.x !== 0 || dir.z !== 0)) {
+    const turn = ((turnSpeedDeg * Math.PI) / 180) * dt;
+    if (intent.faceYaw !== undefined) {
+      this.facing = approachAngle(this.facing, intent.faceYaw, turn);
+    } else if (strength > FACING_THRESHOLD && (dir.x !== 0 || dir.z !== 0)) {
       const target = Math.atan2(-dir.x, -dir.z);
-      this.facing = approachAngle(this.facing, target, ((turnSpeedDeg * Math.PI) / 180) * dt);
+      this.facing = approachAngle(this.facing, target, turn);
     }
 
     const horizontalSpeed = dt > 0 ? Math.hypot(applied.x, applied.z) / dt : 0;

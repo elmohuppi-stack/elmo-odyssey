@@ -2,6 +2,8 @@ export interface DodgeRules {
   readonly duration: number;
   readonly invulnerable: number;
   readonly perfectWindow: number;
+  /** Ab dieser Zeit darf ein Angriff das Ausweichen abbrechen. Ohne Angabe: gar nicht. */
+  readonly attackFrom?: number;
 }
 
 /**
@@ -20,6 +22,11 @@ export class Dodge {
 
   get invulnerable(): boolean {
     return this.active && this.elapsed < this.rules.invulnerable;
+  }
+
+  /** Ob ein Angriff das laufende Ausweichen jetzt abbrechen darf. */
+  get attackAllowed(): boolean {
+    return this.active && this.elapsed >= (this.rules.attackFrom ?? Infinity);
   }
 
   /** Ob das aktuelle Ausweichen beim Start in das perfekte Fenster fiel. */
