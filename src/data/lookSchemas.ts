@@ -41,9 +41,13 @@ export const FigureModelLookSchema = z.object({
 });
 export type FigureModelLook = z.infer<typeof FigureModelLookSchema>;
 
+/** Namen der Modelle in `src/assets/`. */
+export const ModelNameSchema = z.enum(['hero', 'soldier', 'captain', 'heavy']);
+export type ModelName = z.infer<typeof ModelNameSchema>;
+
 export const OutfitSchema = z.object({
   /** Modellierte Figur statt Klötzchenteilen. */
-  model: z.enum(['hero']).optional(),
+  model: ModelNameSchema.optional(),
   expression: ExpressionSchema,
   /** Sichtbare Größe; die Kollisionskapsel bleibt gleich. */
   scale: z.number().min(0.5).max(2),
@@ -212,7 +216,7 @@ export const LookConfigSchema = z.object({
     }),
   }),
   figures: z.object({
-    models: z.object({ hero: FigureModelLookSchema }),
+    models: z.record(ModelNameSchema, FigureModelLookSchema),
     skin: HexColor,
     eye: HexColor,
     /** Körpermaße. Nach einer Änderung `npm run bake:motions` ausführen. */

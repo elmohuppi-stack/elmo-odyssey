@@ -200,10 +200,11 @@ Parade wird **beim Treffer** geprüft: Das Paradefenster (`Defense.parryOpen`, D
 - **Tasten-Hilfe:** `ui/KeyHelp.ts`, Aktion `help` (H). Reine Anzeige, pausiert nicht.
 - **Kampfstellung:** `animation/StanceClips.ts` wählt Seitwärts-, Rückwärts- und Vorwärtslauf relativ zum Gegner.
 
-### 7.3 Modellierte Spielfigur (Spezifikation: [specs/HERO_FIGURE.md](specs/HERO_FIGURE.md))
+### 7.3 Modellierte Figuren (Spezifikation: [specs/HERO_FIGURE.md](specs/HERO_FIGURE.md))
 
-- Ausnahme von §7.2 („keine GLB zur Laufzeit“): `src/assets/hero.glb` enthält **nur starre Netze** je Gelenk, kein Skelett, keine Animationen. Die Bewegungen bleiben unsere Posen.
-- `figure/FigureModel.ts` lädt die Datei einmal beim Start (`GLTFLoader` aus Three.js) und liefert Netze je Gelenk. `FigureRig` hängt sie an seine Gelenke; ohne Modell baut es wie bisher die Klötzchenfigur.
+- Ausnahme von §7.2 („keine GLB zur Laufzeit“): `src/assets/hero.glb` sowie die Wachen `soldier.glb`, `captain.glb`, `heavy.glb` enthalten **nur starre Netze** je Gelenk, kein Skelett, keine Animationen. Die Bewegungen bleiben unsere Posen.
+- Die Wachen entstehen aus demselben Bauplan wie die Spielfigur (`tools/blender/figure_style.py`, Umgebungsvariable `FIGUR`). Ihre Farben müssen zu den Outfits in `look.json` passen.
+- `figure/FigureModel.ts` lädt jede Datei einmal beim Start (`GLTFLoader` aus Three.js) und liefert Netze je Gelenk. `FigureRig` hängt sie an seine Gelenke; ohne Modell baut es wie bisher die Klötzchenfigur.
 - Auswahl über `outfit.model` in `look.json`.
 
 ### 7.1 Kampfanimation (geplant, Spezifikation: [specs/COMBAT_ANIMATION.md](specs/COMBAT_ANIMATION.md))

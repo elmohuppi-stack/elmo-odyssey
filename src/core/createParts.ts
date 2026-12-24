@@ -32,8 +32,7 @@ import { CameraRig } from '../camera/CameraRig';
 import { type ExploreData } from './Exploration';
 import { Animator } from '../animation/Animator';
 import { FigureRig } from '../figure/FigureRig';
-import { loadFigureModel } from '../figure/FigureModel';
-import heroModelUrl from '../assets/hero.glb?url';
+import { loadFigureModels } from '../figure/FigureModel';
 import { Player } from '../player/Player';
 import { Battle, type ScreenPoint } from '../combat/Battle';
 import { type Vec3 } from './math';
@@ -121,10 +120,9 @@ export async function createParts(
 
   const steps = new StepSmoother(data.camera.smoothing.steps);
   const outfit = data.look.figures.player;
-  const model = outfit.model
-    ? await loadFigureModel(heroModelUrl, data.look.figures.models[outfit.model])
-    : null;
-  const figure = new FigureRig(outfit, data.look.figures, model);
+  const models = await loadFigureModels(data.look.figures.models);
+  const modelFor = (name: typeof outfit.model) => (name ? (models.get(name) ?? null) : null);
+  const figure = new FigureRig(outfit, data.look.figures, modelFor(outfit.model));
   renderer.scene.add(figure.root);
 
   const project = (point: Vec3): ScreenPoint => {
@@ -160,7 +158,7 @@ export async function createParts(
     createEnemyFigure: (typeId) => {
       const outfit = data.look.figures.enemies[typeId];
       if (outfit === undefined) throw new Error(`Kein Outfit für Gegner ${typeId}`);
-      return new FigureRig(outfit, data.look.figures);
+      return new FigureRig(outfit, data.look.figures, modelFor(outfit.model));
     },
   });
 

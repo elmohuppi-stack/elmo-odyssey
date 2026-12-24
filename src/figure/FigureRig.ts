@@ -266,8 +266,12 @@ export class FigureRig {
     });
     for (const object of objects) {
       if (!(object instanceof THREE.Mesh)) continue;
-      const shell = new THREE.Mesh(object.geometry as THREE.BufferGeometry, material);
+      const geometry = object.geometry as THREE.BufferGeometry;
+      const shell = new THREE.Mesh(geometry, material);
       shell.scale.setScalar(scale);
+      // Um die Mitte des Teils vergrößern, nicht um das Gelenk, sonst verrutscht die Kontur.
+      geometry.computeBoundingBox();
+      geometry.boundingBox?.getCenter(shell.position).multiplyScalar(1 - scale);
       shell.castShadow = false;
       shell.visible = false;
       object.add(shell);

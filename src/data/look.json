@@ -43,6 +43,39 @@
   },
   "figures": {
     "models": {
+      "soldier": {
+        "shoulderX": 0.255,
+        "shoulderY": 0.47,
+        "headY": 0.53,
+        "hipWidth": 0.115,
+        "gripDrop": 0.055,
+        "surfaces": {
+          "matt": { "metalness": 0, "roughness": 0.65 },
+          "metall": { "metalness": 0.5, "roughness": 0.42 }
+        }
+      },
+      "heavy": {
+        "shoulderX": 0.255,
+        "shoulderY": 0.47,
+        "headY": 0.53,
+        "hipWidth": 0.115,
+        "gripDrop": 0.055,
+        "surfaces": {
+          "matt": { "metalness": 0, "roughness": 0.65 },
+          "metall": { "metalness": 0.5, "roughness": 0.42 }
+        }
+      },
+      "captain": {
+        "shoulderX": 0.255,
+        "shoulderY": 0.47,
+        "headY": 0.53,
+        "hipWidth": 0.115,
+        "gripDrop": 0.055,
+        "surfaces": {
+          "matt": { "metalness": 0, "roughness": 0.65 },
+          "metall": { "metalness": 0.5, "roughness": 0.42 }
+        }
+      },
       "hero": {
         "shoulderX": 0.255,
         "shoulderY": 0.47,
@@ -102,6 +135,7 @@
     },
     "enemies": {
       "soldier": {
+        "model": "soldier",
         "expression": "grim",
         "scale": 1,
         "tunic": "#2f5d86",
@@ -126,6 +160,7 @@
         }
       },
       "heavy": {
+        "model": "heavy",
         "expression": "grim",
         "scale": 1.2,
         "tunic": "#4b5a2f",
@@ -147,6 +182,7 @@
         "shield": null
       },
       "captain": {
+        "model": "captain",
         "expression": "grim",
         "scale": 1,
         "tunic": "#2f5d86",

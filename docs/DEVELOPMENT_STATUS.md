@@ -244,8 +244,8 @@ Zum Testen startet `?modus=kalos&ort=…` an einem Ort: `beach`, `village`, `doc
 - [x] Gras am Haupttor lag am Patrouillenweg, verschoben; Test hält Verstecke abseits der Wege. Auf `main`
 - [x] C/Strg schaltet Schleichen ein und aus; Springen und Sprinten richten auf
 - [x] Handgesetzte Clips (Schleichen, Ducken, Sprint, Sprung, Fall, Landen, Klettern, Schwimmen) hatten vertauschte Gelenk-Vorzeichen (Rücklage, Knie nach vorn); korrigiert, Test dazu. Auf `main`
-- [ ] Laufen und Schleichen sehen seltsam aus (Laufen: KayKit-Bewegung für andere Proportionen, vermutet; Schleichen: 4 eigene Posen)
-- [ ] Wachen passen stilistisch nicht zur Spielfigur. Vorschlag: aus der Spielfigur in Blender ableiten, Bewegungen aus der Universal Animation Library (CC0); Entscheidung offen
+- [ ] Ob Laufen und Schleichen jetzt gut aussehen, muss gespielt werden; sonst Bewegungen aus der Universal Animation Library (CC0)
+- [x] Wachen (Soldat, Hauptmann, Schwerer) aus der Spielfigur abgeleitet (`tools/blender/`, `FIGUR=…`), je rund 330 KB, Werte in `look.json`. 296 Draw Calls am Wachposten. Selbst modelliert, keine fremden Assets. Auf `main`
 
 ## Offene Entscheidungen
 - [x] E1 Klötzchen-Look bestätigen: ja, griechische Krieger im Spielzeug-Look mit Gesichtern und Ausrüstung (19.12.2026, [specs/ART_PASS.md](specs/ART_PASS.md))

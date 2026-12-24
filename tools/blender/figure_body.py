@@ -6,9 +6,11 @@ import numpy as np
 from figure_joints import ARM_X, LEG_X
 from figure_sdf import band, bead, blend, cap, chain, chain2d, curve, ell, loft, make, smax, smin
 
-SKIN, TUNIC, GOLD = "#d08a5e", "#a81a1c", "#b58a45"
-RIM, LEATHER, LEATHER_EDGE = "#cba052", "#5d3421", "#7d4a2c"
-BOOT = "#5a3220"
+from figure_style import STYLE
+
+SKIN, TUNIC, GOLD = STYLE["skin"], STYLE["tunic"], STYLE["armor"]
+RIM, LEATHER, LEATHER_EDGE = STYLE["rim"], STYLE["leather"], STYLE["leather_edge"]
+BOOT = STYLE["boot"]
 
 TORSO = [(0.90, 0.160, 0.120, 0.112), (1.00, 0.152, 0.114, 0.106), (1.12, 0.164, 0.118, 0.110),
          (1.25, 0.200, 0.130, 0.122), (1.34, 0.206, 0.124, 0.122), (1.42, 0.176, 0.100, 0.104),
@@ -77,7 +79,7 @@ def torso():
         return smax(smax(d, p[:, 1] - 0.02, 0.005), 1.03 - p[:, 2], 0.004)
 
     make("torso", "tunika", tunic, *box, TUNIC, tris=700)
-    make("torso", "kragen", collar, *box, "#b8201f", voxel=0.0025, tris=500, ao=0.008)
+    make("torso", "kragen", collar, *box, STYLE["collar"], voxel=0.0025, tris=500, ao=0.008)
     make("torso", "panzer", plate, *box, GOLD, voxel=0.0028, tris=3600, metal=True, rough=0.44, ao=0.020)
     make("torso", "panzerrand", rim, *box, RIM, voxel=0.0024, tris=1700, metal=True, rough=0.38, ao=0)
     make("torso", "gurt", strap, *box, LEATHER, voxel=0.0024, tris=500, ao=0.008)
@@ -165,9 +167,9 @@ def skirt():
         q = np.stack([np.abs(p[:, 0]), p[:, 1], p[:, 2]], axis=1)
         return smin(ell(p, (0, 0, 0.900), (0.140, 0.104, 0.080)), ell(q, (0.100, 0, 0.835), (0.092, 0.092, 0.085)), 0.03)
 
-    make("hips", "hose", shorts, *box, "#7c1214", tris=600)
+    make("hips", "hose", shorts, *box, STYLE["shorts"], tris=600)
     make("hips", "rock", cloth, *box, TUNIC, voxel=0.0032, tris=2200, ao=0.016)
-    make("hips", "saum", hem, *box, "#8f1416", voxel=0.0022, tris=700, ao=0)
+    make("hips", "saum", hem, *box, STYLE["hem"], voxel=0.0022, tris=700, ao=0)
     make("hips", "streifen", strips, *box, LEATHER, voxel=0.0026, tris=3000, ao=0.012)
     make("hips", "streifenrand", strip_edges, *box, LEATHER_EDGE, voxel=0.0022, tris=3000, ao=0)
     make("hips", "nieten", studs, *box, RIM, voxel=0.0022, tris=1000, metal=True, rough=0.38, ao=0)
@@ -303,7 +305,8 @@ def leg(side, s):
     make(thigh, "schenkel", upper, (x - 0.11, -0.11, 0.41), (x + 0.11, 0.11, 0.99), SKIN, voxel=0.0035, tris=900)
     make(knee, "wade", lower, (x - 0.08, -0.08, 0.24), (x + 0.08, 0.09, 0.57), SKIN, voxel=0.0035, tris=500)
     boot(knee, ankle, x)
-    greave(knee, x)
+    if STYLE["greaves"]:
+        greave(knee, x)
 
 
 def boot(knee, ankle, x):
@@ -345,7 +348,7 @@ def boot(knee, ankle, x):
     make(knee, "schaftriemen", cuffs, *shaft_box, LEATHER_EDGE, voxel=0.0024, tris=900, ao=0.008)
     make(ankle, "fuss", foot, *foot_box, BOOT, tris=900, ao=0.014)
     make(ankle, "fussriemen", strap, *foot_box, LEATHER_EDGE, voxel=0.0024, tris=400, ao=0.008)
-    make(ankle, "sohle", sole, *foot_box, "#3a2015", voxel=0.0026, tris=400, ao=0)
+    make(ankle, "sohle", sole, *foot_box, STYLE["sole"], voxel=0.0026, tris=400, ao=0)
 
 
 def greave(joint, x):

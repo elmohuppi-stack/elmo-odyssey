@@ -4,9 +4,15 @@ import math
 import numpy as np
 
 from figure_body import SKIN
+from figure_helmet import helmet
 from figure_sdf import bead, blend, cap, chain, chain2d, ell, make, rgb, smax, smin
+from figure_style import STYLE
 
-HAIR, BROW = "#35241c", "#2a1a13"
+HAIR, BROW = STYLE["hair"], STYLE["brow"]
+# Brauen: freundlich gewölbt oder innen heruntergezogen (Punkte: x, z, Breite)
+BROWS = ([(0.020, 1.6440, 0.0088), (0.044, 1.6540, 0.0100), (0.068, 1.6610, 0.0090), (0.089, 1.6560, 0.0045)]
+         if STYLE["grim"] else
+         [(0.022, 1.6535, 0.0082), (0.044, 1.6572, 0.0096), (0.068, 1.6566, 0.0088), (0.089, 1.6490, 0.0045)])
 EYE = (0.0475, -0.0835, 1.618)
 EYE_R = 0.0300
 BOX = ((-0.17, -0.18, 1.38), (0.17, 0.18, 1.86))
@@ -111,7 +117,7 @@ def eyes():
 
     def brows(p):
         q = mirror(p)
-        shape = chain2d(q, [(0.022, 1.6535, 0.0082), (0.044, 1.6572, 0.0096), (0.068, 1.6566, 0.0088), (0.089, 1.6490, 0.0045)])
+        shape = chain2d(q, BROWS)
         d = smax(np.abs(face(p) - 0.0025) - 0.0060, shape, 0.006)
         return smax(d, p[:, 1] + 0.04, 0.004)
 
@@ -152,6 +158,17 @@ def beard():
                  chain(q, [(0.000, -0.126, 1.5270, 0.0095), (0.024, -0.123, 1.5295, 0.0088), (0.044, -0.113, 1.5310, 0.0060)])]
         return blend(parts, 0.004) + 0.0007 * np.sin(q[:, 0] * 420 + p[:, 2] * 260)
 
+    box = ((-0.15, -0.17, 1.39), (0.15, 0.06, 1.67))
+    make("head", "bart", shortened(full), *box, HAIR, voxel=0.0022, tris=3200, ao=0.010)
+    make("head", "schnurrbart", shortened(moustache), (-0.08, -0.16, 1.49), (0.08, -0.07, 1.57), HAIR, voxel=0.0014, tris=1200, ao=0.007)
+
+
+CORNERS = ([(0, 1.5190, 0.0009), (0.020, 1.5180, 0.0010), (0.034, 1.5135, 0.0009)] if STYLE["grim"]
+           else [(0, 1.5180, 0.0007), (0.020, 1.5200, 0.0010), (0.034, 1.5262, 0.0009)])
+
+
+def mouth_line():
+    """Unterlippe und Mundlinie: lächelnd oder bei Wachen mit hängenden Winkeln."""
     def lip(p):
         q = mirror(p)
         shape = chain2d(q, [(0, 1.5135, 0.0054), (0.014, 1.5150, 0.0050), (0.028, 1.5215, 0.0020)])
@@ -159,12 +176,9 @@ def beard():
 
     def smile(p):
         q = mirror(p)
-        shape = chain2d(q, [(0, 1.5180, 0.0007), (0.020, 1.5200, 0.0010), (0.034, 1.5262, 0.0009)])
+        shape = chain2d(q, CORNERS)
         return np.maximum(np.abs(skull(p) - 0.003) - 0.0045, np.maximum(shape, p[:, 1] + 0.06))
 
-    box = ((-0.15, -0.17, 1.39), (0.15, 0.06, 1.67))
-    make("head", "bart", shortened(full), *box, HAIR, voxel=0.0022, tris=3200, ao=0.010)
-    make("head", "schnurrbart", shortened(moustache), (-0.08, -0.16, 1.49), (0.08, -0.07, 1.57), HAIR, voxel=0.0014, tris=1200, ao=0.007)
     make("head", "lippe", shortened(lip), (-0.05, -0.16, 1.48), (0.05, -0.05, 1.53), "#b8654f", voxel=0.0011, tris=400, ao=0)
     make("head", "laecheln", shortened(smile), (-0.06, -0.16, 1.49), (0.06, -0.05, 1.54), "#6e3226", voxel=0.0009, tris=400, ao=0)
 
@@ -234,5 +248,10 @@ def head():
     make("head", "hals", neck, (-0.1, -0.1, 1.35), (0.1, 0.1, 1.64), SKIN, voxel=0.0035, tris=400)
     make("head", "gesicht", shortened(face), *BOX, SKIN, voxel=0.0021, tris=6000, tint=skin_tint, ao=0.009, rough=0.5)
     eyes()
-    beard()
-    hair()
+    mouth_line()
+    if STYLE["beard"]:
+        beard()
+    if STYLE["hair_show"]:
+        hair()
+    if STYLE["helmet"]:
+        helmet()

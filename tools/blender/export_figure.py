@@ -1,4 +1,4 @@
-"""Vereinfacht das gebaute Modell und schreibt es als `src/assets/hero.glb`.
+"""Vereinfacht das gebaute Modell und schreibt es als `src/assets/<FIGUR>.glb`.
 
 Aufruf (nach `make_figure.py ... kopf` und `... koerper` in denselben Ordner):
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
@@ -10,11 +10,16 @@ from pathlib import Path
 import bpy
 from mathutils import Matrix
 
-OUT = Path(__file__).resolve().parents[2] / "src" / "assets" / "hero.glb"
+sys.path.append(str(Path(__file__).parent))
+from figure_style import NAME  # noqa: E402
+
+OUT = Path(__file__).resolve().parents[2] / "src" / "assets" / f"{NAME}.glb"
 
 # Anteil der Dreiecke, die je Teil bleiben
 KEEP = {"haare": 0.30, "bart": 0.30, "gesicht": 0.40}
 KEEP_HEAD, KEEP_BODY = 0.55, 0.32
+# Wachen sieht man selten aus der Nähe, und es stehen mehrere im Bild
+LIGHTER = 1.0 if NAME == "hero" else 0.55
 
 # Glieder auf die Spielmaße strecken: Faktor für alles unterhalb des Gelenks
 STRETCH = {"arm": 0.33 / 0.32, "elbow": 0.33 / 0.27, "knee": 0.42 / 0.40, "ankle": 0.07 / 0.09}
@@ -34,7 +39,7 @@ def simplify(obj):
     name = name.split(".")[0]
     keep = KEEP.get(name, KEEP_HEAD if joint == "head" else KEEP_BODY)
     reduce = obj.modifiers.new("d", "DECIMATE")
-    reduce.ratio = keep
+    reduce.ratio = keep * LIGHTER
     mesh = bpy.data.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     obj.modifiers.clear()
     obj.data = mesh

@@ -1,4 +1,4 @@
-"""Baut die Spielfigur (Krieger mit Bart) und rendert Ansichten.
+"""Baut die Spielfigur (Krieger mit Bart) oder eine Wache (FIGUR=soldier|captain|heavy) und rendert Ansichten.
 
 Aufruf:
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
