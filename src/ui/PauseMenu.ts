@@ -7,6 +7,12 @@ import { buildSoundOptions } from './SoundOptions';
 /** Adresse der Spieleübersicht (Hub), von der aus Pelagos gestartet wird. */
 const HUB_URL = 'https://games.elmarhepp.de/';
 
+/** Rechtliches: öffnet in einem neuen Tab, damit das Spiel offen bleibt. */
+const LEGAL_LINKS = [
+  ['Impressum', 'https://elmarhepp.de/impressum'],
+  ['Datenschutz', 'https://games.elmarhepp.de/datenschutz.html'],
+] as const;
+
 type ModeId = 'kalos' | 'arena' | 'duel';
 
 type TabId = 'menu' | 'controls' | 'sound';
@@ -197,8 +203,24 @@ export class PauseMenu {
       this.secondaryRow(fresh),
       this.heading('Üben'),
       this.secondaryRow(training),
+      this.legalLinks(),
     );
     return page;
+  }
+
+  private legalLinks(): HTMLParagraphElement {
+    const line = document.createElement('p');
+    line.className = 'menu-legal';
+    for (const [label, url] of LEGAL_LINKS) {
+      const link = document.createElement('a');
+      link.textContent = label;
+      link.href = url;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      if (line.childNodes.length > 0) line.append(' · ');
+      line.append(link);
+    }
+    return line;
   }
 
   /** Beschriftung je nach Lage: Start oder Pause. */
