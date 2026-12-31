@@ -65,6 +65,10 @@ Danach http://localhost:5173 öffnen. Weitere Befehle (Tests, Build, Asset-Pipel
 
 Vollständige Belegung inkl. Gamepad: [docs/GAME_DESIGN.md](docs/GAME_DESIGN.md) §3.
 
+## Handy
+
+Auf Touch-Geräten blendet `public/touch.js` eine Steuerung ein: Stick links, rechts wischen zum Umsehen, Knöpfe für die Aktionen. Sie erzeugt Tasten- und Mausereignisse und bildet die Maus-Sperre nach, der Spielcode bleibt unverändert. Die Belegung steht oben in der Datei. Am Desktop mit `?touch=1` testen. Wer Tasten ändert oder hinzufügt, führt sie dort nach.
+
 ## Rechtliches
 
 Eigenständiges Projekt. Keine Verbindung zu Ubisoft, LEGO oder PLAYMOBIL. Alle Namen, Figuren und Assets sind eigene Werke oder in [docs/ASSETS_LICENSES.md](docs/ASSETS_LICENSES.md) mit Lizenz aufgeführt.

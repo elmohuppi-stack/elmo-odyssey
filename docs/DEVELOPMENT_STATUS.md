@@ -3,6 +3,8 @@
 Letzte Aktualisierung: 24.12.2026
 
 ## Aktuelle Phase
+**Handy-Steuerung** (31.12.2026, auf Wunsch des Auftraggebers): `public/touch.js` blendet auf Touch-Geräten Stick, Umsehen per Wischen und Knöpfe ein und passt die Anzeige an. Offen: auf echten Handys spielen.
+
 **Hügel zu Fuß begehbar** (24.12.2026, nach dem Urteil, die Stufen erschwerten das Gehen):
 - Auf Hügeln liegt kein Feld mehr als 3 Platten (0,48 m) über einem Nachbarn (`kalos.json` → `terrain.maxRise`, `Terrain.limitRise`). Küste und Randberge bleiben Sperren.
 - Figur und Wachen steigen 0,48 m ohne Sprung (`player.json` `stepHeight` 0,48, `stepMinWidth` 0,3; `stealth.json` `maxStepPlates` 3). Niedrige Sockel von einem Baustein sind damit auch begehbar.
